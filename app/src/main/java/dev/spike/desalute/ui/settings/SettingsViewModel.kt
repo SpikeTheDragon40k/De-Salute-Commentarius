@@ -1,0 +1,78 @@
+package dev.spike.desalute.ui.settings
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import dev.spike.desalute.AppContainer
+import dev.spike.desalute.data.AppLanguage
+import dev.spike.desalute.data.AppSettings
+import dev.spike.desalute.data.AutoLockTimeout
+import dev.spike.desalute.data.SettingsRepository
+import dev.spike.desalute.reminder.ReminderScheduler
+import dev.spike.desalute.ui.components.AppLocales
+import dev.spike.desalute.ui.theme.ThemeOption
+import java.time.DayOfWeek
+import java.time.LocalTime
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+
+class SettingsViewModel(
+    private val repository: SettingsRepository,
+    private val scheduler: ReminderScheduler,
+    val settings: StateFlow<AppSettings?>,
+    private val applyLanguage: (AppLanguage) -> Unit,
+    currentLanguage: () -> AppLanguage,
+) : ViewModel() {
+    init {
+        // The language can also be changed in the system settings; keep ours in step for backups.
+        val inEffect = currentLanguage()
+        update { if (it.language != inEffect) it.copy(language = inEffect) else it }
+    }
+
+    fun selectLanguage(language: AppLanguage) {
+        update { it.copy(language = language) }
+        applyLanguage(language)
+    }
+
+    fun unlockRomanus() = update { it.copy(romanusUnlocked = true) }
+
+    fun selectTheme(option: ThemeOption) = update { it.copy(theme = option) }
+
+    fun setPdfName(name: String) = update { it.copy(pdfName = name.take(80)) }
+
+    fun selectAutoLock(timeout: AutoLockTimeout) = update { it.copy(autoLock = timeout) }
+
+    fun setReminderEnabled(enabled: Boolean) = update(reschedule = true) { it.copy(reminderEnabled = enabled) }
+
+    fun setReminderDay(day: DayOfWeek) = update(reschedule = true) { it.copy(reminderDay = day) }
+
+    fun setReminderTime(time: LocalTime) = update(reschedule = true) { it.copy(reminderTime = time) }
+
+    /** First-run reminder step: save the choice and never show the step again. */
+    fun finishReminderOnboarding(enabled: Boolean) = update(reschedule = true) {
+        it.copy(reminderEnabled = enabled, reminderOnboardingDone = true)
+    }
+
+    private fun update(reschedule: Boolean = false, change: (AppSettings) -> AppSettings) {
+        viewModelScope.launch {
+            repository.update(change)
+            if (reschedule) scheduler.sync()
+        }
+    }
+
+    companion object {
+        fun factory(container: AppContainer): ViewModelProvider.Factory = viewModelFactory {
+            initializer {
+                SettingsViewModel(
+                    repository = container.settings,
+                    scheduler = container.reminderScheduler,
+                    settings = container.currentSettings,
+                    applyLanguage = { AppLocales.apply(container.appContext, it) },
+                    currentLanguage = { AppLocales.current(container.appContext) },
+                )
+            }
+        }
+    }
+}

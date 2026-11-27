@@ -1,0 +1,102 @@
+package dev.spike.desalute.ui
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import dev.spike.desalute.AppContainer
+import dev.spike.desalute.security.AutoLock
+import dev.spike.desalute.security.Session
+import dev.spike.desalute.ui.export.ExportScreen
+import dev.spike.desalute.ui.export.ExportViewModel
+import dev.spike.desalute.ui.diary.DiaryScreen
+import dev.spike.desalute.ui.diary.DiaryViewModel
+import dev.spike.desalute.ui.entry.EntryScreen
+import dev.spike.desalute.ui.entry.EntryViewModel
+import dev.spike.desalute.backup.BackupManager
+import dev.spike.desalute.ui.components.AppLocales
+import dev.spike.desalute.ui.settings.BackupViewModel
+import kotlinx.coroutines.launch
+import dev.spike.desalute.ui.settings.SettingsScreen
+import dev.spike.desalute.ui.settings.SettingsViewModel
+
+object Routes {
+    const val DIARY = "diary"
+    const val SETTINGS = "settings"
+    const val EXPORT = "export"
+    const val NEW_ENTRY = "entry/new"
+    const val EDIT_ENTRY = "entry/{id}"
+
+    fun editEntry(id: Long) = "entry/$id"
+}
+
+@Composable
+fun AppNavHost(container: AppContainer, session: Session) {
+    val navController = rememberNavController()
+    val pendingAddEntry by container.pendingAddEntry.collectAsStateWithLifecycle()
+    LaunchedEffect(pendingAddEntry) {
+        if (pendingAddEntry) {
+            container.pendingAddEntry.value = false
+            navController.navigate(Routes.NEW_ENTRY) { launchSingleTop = true }
+        }
+    }
+    NavHost(navController = navController, startDestination = Routes.DIARY) {
+        composable(Routes.DIARY) {
+            val vm: DiaryViewModel = viewModel(factory = DiaryViewModel.factory(session.entries, container.clock))
+            DiaryScreen(
+                viewModel = vm,
+                onAddEntry = { navController.navigate(Routes.NEW_ENTRY) },
+                onOpenEntry = { navController.navigate(Routes.editEntry(it)) },
+                onOpenSettings = { navController.navigate(Routes.SETTINGS) },
+                onOpenExport = { navController.navigate(Routes.EXPORT) },
+            )
+        }
+        composable(Routes.NEW_ENTRY) {
+            val vm: EntryViewModel = viewModel(factory = EntryViewModel.factory(session.entries, null, container.clock))
+            EntryScreen(vm, onClose = { navController.popBackStack() })
+        }
+        composable(
+            Routes.EDIT_ENTRY,
+            arguments = listOf(navArgument("id") { type = NavType.LongType }),
+        ) { backStackEntry ->
+            val id = backStackEntry.arguments?.getLong("id")
+            val vm: EntryViewModel = viewModel(factory = EntryViewModel.factory(session.entries, id, container.clock))
+            EntryScreen(vm, onClose = { navController.popBackStack() })
+        }
+        composable(Routes.EXPORT) {
+            val vm: ExportViewModel = viewModel(
+                factory = ExportViewModel.factory(container.appContext as android.app.Application, session.entries, container.settings, container.clock),
+            )
+            ExportScreen(
+                viewModel = vm,
+                onBeforeShare = { container.autoLock.allowNextAbsence(AutoLock.OWN_ACTIVITY_ALLOWANCE_MS) },
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable(Routes.SETTINGS) {
+            val vm: SettingsViewModel = viewModel(factory = SettingsViewModel.factory(container))
+            val backupVm: BackupViewModel = viewModel(
+                factory = BackupViewModel.factory(
+                    container.appContext as android.app.Application,
+                    BackupManager(session.entries, container.settings, container.clock),
+                    onRestored = { restored ->
+                        AppLocales.apply(container.appContext, restored.language)
+                        container.appScope.launch { container.reminderScheduler.sync() }
+                    },
+                ),
+            )
+            SettingsScreen(
+                viewModel = vm,
+                backupViewModel = backupVm,
+                onBeforePicker = { container.autoLock.allowNextAbsence(AutoLock.OWN_ACTIVITY_ALLOWANCE_MS) },
+                onBack = { navController.popBackStack() },
+            )
+        }
+    }
+}

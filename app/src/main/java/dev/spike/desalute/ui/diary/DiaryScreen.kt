@@ -1,0 +1,228 @@
+package dev.spike.desalute.ui.diary
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.spike.desalute.R
+import dev.spike.desalute.ui.components.dateFormatter
+import dev.spike.desalute.ui.theme.LocalPalette
+import dev.spike.desalute.ui.theme.Palette
+import dev.spike.desalute.ui.theme.RomanNumerals
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DiaryScreen(
+    viewModel: DiaryViewModel,
+    onAddEntry: () -> Unit,
+    onOpenEntry: (Long) -> Unit,
+    onOpenSettings: () -> Unit,
+    onOpenExport: () -> Unit,
+) {
+    val rows by viewModel.rows.collectAsStateWithLifecycle()
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (LocalPalette.current == Palette.ROMANUS) {
+                            Icon(
+                                painterResource(R.drawable.ic_laurel),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.secondary,
+                                modifier = Modifier.padding(end = 8.dp),
+                            )
+                        }
+                        Text(stringResource(R.string.diary_title))
+                    }
+                },
+                actions = {
+                    IconButton(onClick = onOpenExport) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_share),
+                            contentDescription = stringResource(R.string.export_title),
+                        )
+                    }
+                    IconButton(onClick = onOpenSettings) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_settings),
+                            contentDescription = stringResource(R.string.nav_settings),
+                        )
+                    }
+                },
+            )
+        },
+        floatingActionButton = {
+            FloatingActionButton(onClick = onAddEntry) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_add),
+                    contentDescription = stringResource(R.string.diary_add_entry),
+                )
+            }
+        },
+    ) { padding ->
+        val current = rows
+        when {
+            current == null -> Unit
+            current.isEmpty() -> EmptyDiary(Modifier.padding(padding))
+            else -> DiaryTable(current, padding, onOpenEntry)
+        }
+    }
+}
+
+@Composable
+private fun EmptyDiary(modifier: Modifier) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(32.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = stringResource(R.string.diary_empty_title),
+            style = MaterialTheme.typography.titleLarge,
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            text = stringResource(R.string.diary_empty_body),
+            style = MaterialTheme.typography.bodyLarge,
+            textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 12.dp),
+        )
+    }
+}
+
+private val NoteColumnWidth = 24.dp
+
+@Composable
+private fun RowScope.Cell(
+    text: String,
+    weight: Float,
+    style: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.bodyLarge,
+    color: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.onSurface,
+    align: TextAlign = TextAlign.End,
+) {
+    Text(text, Modifier.weight(weight), style = style, color = color, textAlign = align)
+}
+
+@Composable
+private fun DiaryTable(rows: List<DiaryRow>, padding: PaddingValues, onOpenEntry: (Long) -> Unit) {
+    val dates = dateFormatter()
+    LazyColumn(
+        contentPadding = PaddingValues(
+            top = padding.calculateTopPadding(),
+            bottom = padding.calculateBottomPadding() + 88.dp, // keep the last row clear of the + button
+        ),
+        modifier = Modifier.fillMaxSize(),
+    ) {
+        item(key = "header") {
+            val header = MaterialTheme.typography.labelMedium
+            val muted = MaterialTheme.colorScheme.onSurfaceVariant
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.Bottom,
+            ) {
+                Cell(stringResource(R.string.col_date), 1.5f, header, muted, TextAlign.Start)
+                Cell(stringResource(R.string.col_glucose), 1f, header, muted)
+                Cell(stringResource(R.string.col_pressure), 1.2f, header, muted)
+                Cell(stringResource(R.string.col_pulse), 0.8f, header, muted)
+                Box(Modifier.size(NoteColumnWidth))
+            }
+            HorizontalDivider()
+        }
+        items(
+            rows,
+            key = { row ->
+                when (row) {
+                    is DiaryRow.EntryRow -> "e${row.item.entry.id}"
+                    is DiaryRow.MissedRow -> "w${row.week.monday}"
+                }
+            },
+        ) { row ->
+            when (row) {
+                is DiaryRow.EntryRow -> {
+                    val e = row.item.entry
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable { onOpenEntry(e.id) }
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Cell(row.at.format(dates), 1.5f, align = TextAlign.Start)
+                        Cell(row.item.fastingGlucose?.valueMgDl?.toString() ?: "–", 1f)
+                        Cell(stringResource(R.string.pressure_value, e.systolic, e.diastolic), 1.2f)
+                        Cell(e.pulse.toString(), 0.8f)
+                        Box(Modifier.size(NoteColumnWidth), contentAlignment = Alignment.Center) {
+                            if (!e.note.isNullOrBlank()) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_note),
+                                    contentDescription = stringResource(R.string.diary_has_note),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+                is DiaryRow.MissedRow -> {
+                    val muted = MaterialTheme.colorScheme.outline
+                    val label = if (LocalPalette.current == Palette.ROMANUS) {
+                        stringResource(R.string.diary_missed_week_roman, RomanNumerals.of(row.week.number))
+                    } else {
+                        stringResource(R.string.diary_missed_week, row.week.number)
+                    }
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 10.dp)
+                            .semantics(mergeDescendants = true) { contentDescription = label },
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        val small = MaterialTheme.typography.bodyMedium
+                        Cell(row.week.monday.format(dates), 1.5f, small, muted, TextAlign.Start)
+                        Cell(label, 3f, small, muted, TextAlign.Start)
+                        Box(Modifier.size(NoteColumnWidth))
+                    }
+                }
+            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        }
+    }
+}

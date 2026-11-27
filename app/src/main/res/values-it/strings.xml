@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Navigation -->
+    <string name="nav_back">Indietro</string>
+    <string name="nav_settings">Impostazioni</string>
+
+    <!-- Diary -->
+    <string name="diary_title">Diario</string>
+    <string name="diary_empty_title">Ancora nessuna misurazione</string>
+    <string name="diary_empty_body">Una volta alla settimana annota glicemia a digiuno, pressione e battito. Tutto resta su questo telefono.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Impostazioni</string>
+    <string name="settings_section_appearance">Aspetto</string>
+    <string name="settings_theme">Tema</string>
+    <string name="theme_system">Segui il sistema</string>
+    <string name="theme_light">Chiaro</string>
+    <string name="theme_dark">Scuro</string>
+    <string name="theme_dracula">Dracula</string>
+    <string name="settings_section_about">Informazioni</string>
+    <string name="about_version">Versione %1$s</string>
+    <string name="about_privacy">Questa app non ha accesso a internet. I tuoi dati non lasciano mai il telefono, a meno che non sia tu a esportarli.</string>
+    <string name="about_licence">Software libero distribuito con licenza GNU General Public License v3.0.</string>
+    <!-- Common -->
+    <string name="action_cancel">Annulla</string>
+
+    <!-- First run -->
+    <string name="setup_title">Ti diamo il benvenuto</string>
+    <string name="setup_what">Questo diario raccoglie una misurazione alla settimana: glicemia a digiuno, pressione e battito.</string>
+    <string name="setup_privacy">Tutto resta su questo telefono. L\'app non ha accesso a internet.</string>
+    <string name="setup_lock">Il diario è cifrato e si apre solo con la tua impronta o con il blocco schermo.</string>
+    <string name="setup_backup">Senza un backup, il diario non può essere recuperato se perdi il telefono o rimuovi il blocco schermo. Puoi creare un backup cifrato in qualsiasi momento dalle Impostazioni.</string>
+    <string name="setup_continue">Continua</string>
+
+    <!-- Lock -->
+    <string name="lock_body">Il diario è bloccato.</string>
+    <string name="lock_unlock">Sblocca</string>
+    <string name="prompt_setup_title">Proteggi il diario</string>
+    <string name="prompt_unlock_title">Sblocca il diario</string>
+    <string name="prompt_subtitle">Usa l\'impronta o il blocco schermo</string>
+    <string name="auth_error">Sblocco non riuscito: %1$s</string>
+
+    <!-- No screen lock -->
+    <string name="nolock_title">Imposta prima un blocco schermo</string>
+    <string name="nolock_body">Il diario è cifrato con una chiave che solo il blocco schermo (PIN, sequenza, password o impronta) può sbloccare. Impostane uno nelle impostazioni di sistema, poi torna qui.</string>
+    <string name="nolock_open_settings">Apri impostazioni di sicurezza</string>
+    <string name="nolock_recheck">Ho impostato il blocco schermo</string>
+
+    <!-- Key lost -->
+    <string name="keylost_title">Impossibile aprire il diario</string>
+    <string name="keylost_body">La chiave che protegge il diario non è più disponibile. Succede quando si rimuove il blocco schermo o si azzera l\'archivio sicuro del telefono. Senza questa chiave il diario cifrato non può essere letto.</string>
+    <string name="keylost_restore_hint">Se hai un file di backup, crea un nuovo diario e ripristina il backup dalle Impostazioni.</string>
+    <string name="keylost_start_over">Crea un nuovo diario</string>
+    <string name="keylost_confirm_title">Eliminare il vecchio diario?</string>
+    <string name="keylost_confirm_body">Il vecchio diario, ormai illeggibile, sarà eliminato definitivamente. L\'operazione non può essere annullata.</string>
+    <string name="keylost_confirm_delete">Elimina e ricomincia</string>
+    <!-- Diary table -->
+    <string name="diary_add_entry">Aggiungi misurazione</string>
+    <string name="diary_has_note">Contiene una nota</string>
+    <string name="diary_missed_week">Nessuna misurazione, settimana %1$d</string>
+    <string name="col_date">Data</string>
+    <string name="col_glucose">Glicemia\nmg/dL</string>
+    <string name="col_pressure">Pressione\nmmHg</string>
+    <string name="col_pulse">Battito\nbpm</string>
+    <string name="pressure_value">%1$d/%2$d</string>
+
+    <!-- Entry form -->
+    <string name="entry_title_new">Nuova misurazione</string>
+    <string name="entry_title_edit">Modifica misurazione</string>
+    <string name="field_glucose">Glicemia a digiuno (mg/dL)</string>
+    <string name="field_systolic">Sistolica (mmHg)</string>
+    <string name="field_diastolic">Diastolica (mmHg)</string>
+    <string name="field_pulse">Battito (bpm)</string>
+    <string name="field_note">Nota (facoltativa)</string>
+    <string name="note_counter">%1$d/%2$d</string>
+    <string name="entry_save">Salva</string>
+    <string name="entry_delete">Elimina</string>
+    <string name="entry_delete_confirm_title">Eliminare questa misurazione?</string>
+    <string name="entry_delete_confirm_body">La misurazione sarà rimossa dal diario. L\'operazione non può essere annullata.</string>
+    <string name="action_ok">OK</string>
+
+    <!-- Validation -->
+    <string name="error_required">Obbligatorio</string>
+    <string name="error_not_a_number">Solo numeri interi</string>
+    <string name="error_out_of_range">Inserisci un valore tra %1$d e %2$d</string>
+    <string name="error_diastolic_not_below_systolic">Deve essere inferiore alla sistolica</string>
+    <string name="error_too_long">Lunghezza massima: %1$d</string>
+    <string name="error_in_future">La data non può essere nel futuro</string>
+    <!-- Settings: reminder and security -->
+    <string name="settings_section_reminder">Promemoria</string>
+    <string name="reminder_weekly">Promemoria settimanale</string>
+    <string name="reminder_notifications_off">Le notifiche sono disattivate per questa app, quindi il promemoria non può essere mostrato.</string>
+    <string name="reminder_open_notification_settings">Consenti le notifiche</string>
+    <string name="settings_section_security">Sicurezza</string>
+    <string name="settings_autolock">Blocca il diario dopo aver lasciato l\'app</string>
+    <string name="autolock_immediately">Subito</string>
+    <string name="autolock_one_minute">Dopo 1 minuto</string>
+    <string name="autolock_five_minutes">Dopo 5 minuti</string>
+
+    <!-- Reminder -->
+    <string name="reminder_channel_name">Promemoria settimanale</string>
+    <string name="reminder_channel_description">Una volta alla settimana, un promemoria per la misurazione.</string>
+    <string name="reminder_text">È ora della misurazione settimanale</string>
+    <string name="reminder_setup_title">Promemoria settimanale</string>
+    <string name="reminder_setup_body">Scegli il giorno e l\'ora in cui di solito misuri. L\'app te lo ricorderà una volta alla settimana. La notifica non mostra mai alcun valore.</string>
+    <string name="reminder_setup_turn_on">Attiva il promemoria</string>
+    <string name="reminder_setup_skip">Non ora</string>
+    <!-- Export -->
+    <string name="export_title">Esporta</string>
+    <string name="export_range">Periodo</string>
+    <string name="export_range_3_months">Ultimi 3 mesi</string>
+    <string name="export_range_year">Ultimo anno</string>
+    <string name="export_range_all">Tutto</string>
+    <string name="export_range_custom">Scegli le date</string>
+    <string name="export_format">Formato</string>
+    <string name="export_format_pdf">Report PDF (per il medico)</string>
+    <string name="export_format_csv">CSV (per un foglio di calcolo)</string>
+    <string name="export_privacy_note">Il file non è cifrato. Viene creato solo quando lo condividi e la copia sul telefono viene poi eliminata.</string>
+    <string name="export_action">Crea e condividi</string>
+    <string name="export_share_title">Condividi esportazione</string>
+    <string name="export_failed">Impossibile creare il file.</string>
+    <string name="settings_pdf_name">Nome sul report PDF (facoltativo)</string>
+
+    <!-- PDF report -->
+    <string name="report_period">Periodo: %1$s – %2$s</string>
+    <string name="report_from_start">prima misurazione</string>
+    <string name="report_generated">Generato il %1$s</string>
+    <string name="report_col_date">Data</string>
+    <string name="report_col_glucose">Glicemia (mg/dL)</string>
+    <string name="report_col_pressure">Pressione (mmHg)</string>
+    <string name="report_col_pulse">Battito</string>
+    <string name="report_col_note">Nota</string>
+    <string name="report_no_entry">Nessuna misurazione (settimana %1$d)</string>
+    <string name="report_summary_counts">Misurazioni: %1$d · Settimane mancanti: %2$d</string>
+    <string name="report_summary_averages">Medie: glicemia %1$s mg/dL · pressione %2$s mmHg · battito %3$d bpm</string>
+    <string name="report_no_entries">Nessuna misurazione in questo periodo.</string>
+    <string name="report_footer">Generato sul dispositivo, nessun dato inviato online</string>
+    <string name="report_page">Pagina %1$d di %2$d</string>
+    <string name="settings_section_reports">Report</string>
+    <!-- Backup -->
+    <string name="settings_section_backup">Backup</string>
+    <string name="backup_none_warning">Nessun backup. Se perdi il telefono o rimuovi il blocco schermo, senza un backup il diario non può essere recuperato.</string>
+    <string name="backup_old_warning">Ultimo backup il %1$s. Valuta di farne uno nuovo.</string>
+    <string name="backup_last">Ultimo backup: %1$s</string>
+    <string name="backup_create">Crea backup</string>
+    <string name="backup_restore">Ripristina</string>
+    <string name="backup_created">Backup salvato.</string>
+    <string name="backup_passphrase_create_title">Proteggi il backup</string>
+    <string name="backup_passphrase_create_body">Scegli una passphrase. Non viene mai salvata: senza di essa nessuno, nemmeno tu, potrà aprire il backup.</string>
+    <string name="backup_passphrase_restore_title">Passphrase del backup</string>
+    <string name="backup_passphrase">Passphrase</string>
+    <string name="backup_passphrase_repeat">Ripeti la passphrase</string>
+    <string name="backup_passphrase_too_short">Lunghezza minima: %1$d</string>
+    <string name="backup_passphrase_mismatch">Le passphrase non coincidono</string>
+    <string name="backup_restore_confirm_title">Sostituire il diario?</string>
+    <string name="backup_restore_confirm">Sostituisci</string>
+    <string name="backup_error_not_backup">Questo file non è un backup di De Salute Commentarius.</string>
+    <string name="backup_error_version">Questo backup è stato creato da una versione più recente dell\'app. Aggiorna prima l\'app.</string>
+    <string name="backup_error_damaged">Il file di backup è danneggiato o incompleto.</string>
+    <string name="backup_error_passphrase">Passphrase errata, oppure il file è stato modificato.</string>
+    <string name="backup_error_content">Il backup contiene dati che l\'app non può accettare.</string>
+    <string name="backup_error_io">Impossibile leggere o scrivere il file.</string>
+    <plurals name="backup_restored">
+        <item quantity="one">Diario ripristinato: %1$d misurazione.</item>
+        <item quantity="many">Diario ripristinato: %1$d misurazioni.</item>
+        <item quantity="other">Diario ripristinato: %1$d misurazioni.</item>
+    </plurals>
+    <plurals name="backup_restore_confirm_body">
+        <item quantity="one">Il backup del %4$s contiene %1$d misurazione (%2$s). Il ripristino sostituisce tutto il contenuto attuale del diario e le preferenze. L\'operazione non può essere annullata.</item>
+        <item quantity="many">Il backup del %4$s contiene %1$d misurazioni (%2$s – %3$s). Il ripristino sostituisce tutto il contenuto attuale del diario e le preferenze. L\'operazione non può essere annullata.</item>
+        <item quantity="other">Il backup del %4$s contiene %1$d misurazioni (%2$s – %3$s). Il ripristino sostituisce tutto il contenuto attuale del diario e le preferenze. L\'operazione non può essere annullata.</item>
+    </plurals>
+    <!-- Language, look and licences -->
+    <string name="settings_language">Lingua</string>
+    <string name="language_system">Segui il sistema</string>
+    <string name="diary_missed_week_roman">Nessuna misurazione, settimana %1$s</string>
+    <plurals name="romanus_countdown">
+        <item quantity="one">Ancora %1$d…</item>
+        <item quantity="many">Ancora %1$d…</item>
+        <item quantity="other">Ancora %1$d…</item>
+    </plurals>
+    <string name="romanus_unlocked">Ave! Tema Romano sbloccato</string>
+    <string name="about_third_party">Realizzata con AndroidX, Kotlin e Okio (Apache License 2.0), SQLCipher (licenza in stile BSD) e il font Cinzel (SIL Open Font License 1.1).</string>
+</resources>

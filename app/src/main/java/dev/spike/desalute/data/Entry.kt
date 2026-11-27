@@ -1,0 +1,50 @@
+package dev.spike.desalute.data
+
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.PrimaryKey
+
+/** One weekly diary entry. Glucose values live in [GlucoseReading]. */
+@Entity(tableName = "entries", indices = [Index("measuredAt")])
+data class Entry(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    /** Epoch milliseconds, UTC. */
+    val measuredAt: Long,
+    /** Time zone at the moment of entry, for correct display after travel. */
+    val zoneId: String,
+    /** mmHg */
+    val systolic: Int,
+    /** mmHg */
+    val diastolic: Int,
+    /** bpm */
+    val pulse: Int,
+    val note: String?,
+    val createdAt: Long,
+    val updatedAt: Long,
+)
+
+/** When a glucose value was measured relative to meals. Stored by name: never rename a constant. */
+enum class GlucoseContext { FASTING, PRE_MEAL, POST_MEAL, BEDTIME, OTHER }
+
+@Entity(
+    tableName = "glucose_readings",
+    foreignKeys = [
+        androidx.room.ForeignKey(
+            entity = Entry::class,
+            parentColumns = ["id"],
+            childColumns = ["entryId"],
+            onDelete = androidx.room.ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("entryId")],
+)
+data class GlucoseReading(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val entryId: Long = 0,
+    val context: GlucoseContext,
+    /** mg/dL */
+    val valueMgDl: Int,
+    /** Epoch milliseconds, UTC; null means the same time as the entry. */
+    @ColumnInfo(defaultValue = "NULL") val measuredAt: Long? = null,
+)

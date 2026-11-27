@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name" translatable="false">De Salute Commentarius</string>
+
+    <!-- Navigation -->
+    <string name="nav_back">Back</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Diary -->
+    <string name="diary_title">Diary</string>
+    <string name="diary_empty_title">No entries yet</string>
+    <string name="diary_empty_body">Once a week, write down your fasting glucose, blood pressure and pulse. Everything stays on this phone.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_theme">Theme</string>
+    <string name="theme_system">Follow system</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_dracula">Dracula</string>
+    <string name="settings_section_about">About</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_privacy">This app has no internet access. Your data never leaves the phone unless you export it yourself.</string>
+    <string name="about_licence">Free software under the GNU General Public License v3.0.</string>
+    <!-- Common -->
+    <string name="action_cancel">Cancel</string>
+
+    <!-- First run -->
+    <string name="setup_title">Welcome</string>
+    <string name="setup_what">This diary keeps one entry a week: fasting glucose, blood pressure and pulse.</string>
+    <string name="setup_privacy">Everything stays on this phone. The app has no internet access.</string>
+    <string name="setup_lock">The diary is encrypted and opens only with your fingerprint or screen lock.</string>
+    <string name="setup_backup">Without a backup, the diary cannot be recovered if you lose this phone or remove its screen lock. You can create an encrypted backup at any time in Settings.</string>
+    <string name="setup_continue">Continue</string>
+
+    <!-- Lock -->
+    <string name="lock_body">Your diary is locked.</string>
+    <string name="lock_unlock">Unlock</string>
+    <string name="prompt_setup_title">Protect your diary</string>
+    <string name="prompt_unlock_title">Unlock diary</string>
+    <string name="prompt_subtitle">Use your fingerprint or screen lock</string>
+    <string name="auth_error">Could not unlock: %1$s</string>
+
+    <!-- No screen lock -->
+    <string name="nolock_title">Set a screen lock first</string>
+    <string name="nolock_body">The diary is encrypted with a key that only your screen lock (PIN, pattern, password or fingerprint) can release. Set one up in the system settings, then come back.</string>
+    <string name="nolock_open_settings">Open security settings</string>
+    <string name="nolock_recheck">I have set a screen lock</string>
+
+    <!-- Key lost -->
+    <string name="keylost_title">The diary can\'t be opened</string>
+    <string name="keylost_body">The key that protects the diary is no longer available. This happens when the screen lock is removed or the phone\'s secure storage is reset. The encrypted diary cannot be read without it.</string>
+    <string name="keylost_restore_hint">If you have a backup file, start a new diary and restore the backup from Settings.</string>
+    <string name="keylost_start_over">Start a new diary</string>
+    <string name="keylost_confirm_title">Delete the old diary?</string>
+    <string name="keylost_confirm_body">The old, unreadable diary will be permanently deleted. This cannot be undone.</string>
+    <string name="keylost_confirm_delete">Delete and start over</string>
+    <!-- Diary table -->
+    <string name="diary_add_entry">Add entry</string>
+    <string name="diary_has_note">Has a note</string>
+    <string name="diary_missed_week">No entry, week %1$d</string>
+    <string name="col_date">Date</string>
+    <string name="col_glucose">Glucose\nmg/dL</string>
+    <string name="col_pressure">Pressure\nmmHg</string>
+    <string name="col_pulse">Pulse\nbpm</string>
+    <string name="pressure_value">%1$d/%2$d</string>
+
+    <!-- Entry form -->
+    <string name="entry_title_new">New entry</string>
+    <string name="entry_title_edit">Edit entry</string>
+    <string name="field_glucose">Fasting glucose (mg/dL)</string>
+    <string name="field_systolic">Systolic (mmHg)</string>
+    <string name="field_diastolic">Diastolic (mmHg)</string>
+    <string name="field_pulse">Pulse (bpm)</string>
+    <string name="field_note">Note (optional)</string>
+    <string name="note_counter">%1$d/%2$d</string>
+    <string name="entry_save">Save</string>
+    <string name="entry_delete">Delete</string>
+    <string name="entry_delete_confirm_title">Delete this entry?</string>
+    <string name="entry_delete_confirm_body">The entry will be removed from the diary. This cannot be undone.</string>
+    <string name="action_ok">OK</string>
+
+    <!-- Validation -->
+    <string name="error_required">Required</string>
+    <string name="error_not_a_number">Whole numbers only</string>
+    <string name="error_out_of_range" tools:ignore="PluralsCandidate">Enter a value between %1$d and %2$d</string>
+    <string name="error_diastolic_not_below_systolic">Must be lower than systolic</string>
+    <string name="error_too_long">Maximum length: %1$d</string>
+    <string name="error_in_future">The date can\'t be in the future</string>
+    <!-- Settings: reminder and security -->
+    <string name="settings_section_reminder">Reminder</string>
+    <string name="reminder_weekly">Weekly reminder</string>
+    <string name="reminder_notifications_off">Notifications are turned off for this app, so the reminder can\'t be shown.</string>
+    <string name="reminder_open_notification_settings">Allow notifications</string>
+    <string name="settings_section_security">Security</string>
+    <string name="settings_autolock">Lock the diary after leaving the app</string>
+    <string name="autolock_immediately">Immediately</string>
+    <string name="autolock_one_minute">After 1 minute</string>
+    <string name="autolock_five_minutes">After 5 minutes</string>
+
+    <!-- Reminder -->
+    <string name="reminder_channel_name">Weekly reminder</string>
+    <string name="reminder_channel_description">Once a week, a reminder to write your entry.</string>
+    <string name="reminder_text">Time for your weekly entry</string>
+    <string name="reminder_setup_title">Weekly reminder</string>
+    <string name="reminder_setup_body">Choose the day and time you usually measure. The app will remind you once a week. The notification never shows any values.</string>
+    <string name="reminder_setup_turn_on">Turn on reminder</string>
+    <string name="reminder_setup_skip">Not now</string>
+    <!-- Export -->
+    <string name="export_title">Export</string>
+    <string name="export_range">Period</string>
+    <string name="export_range_3_months">Last 3 months</string>
+    <string name="export_range_year">Last year</string>
+    <string name="export_range_all">Everything</string>
+    <string name="export_range_custom">Choose dates</string>
+    <string name="export_format">Format</string>
+    <string name="export_format_pdf">PDF report (for your doctor)</string>
+    <string name="export_format_csv">CSV (for a spreadsheet)</string>
+    <string name="export_privacy_note">The file is not encrypted. It is created only when you share it, and the copy on this phone is deleted afterwards.</string>
+    <string name="export_action">Create and share</string>
+    <string name="export_share_title">Share export</string>
+    <string name="export_failed">The file could not be created.</string>
+    <string name="settings_pdf_name">Name on the PDF report (optional)</string>
+
+    <!-- PDF report -->
+    <string name="report_period">Period: %1$s – %2$s</string>
+    <string name="report_from_start">first entry</string>
+    <string name="report_generated">Generated on %1$s</string>
+    <string name="report_col_date">Date</string>
+    <string name="report_col_glucose">Glucose (mg/dL)</string>
+    <string name="report_col_pressure">BP (mmHg)</string>
+    <string name="report_col_pulse">Pulse</string>
+    <string name="report_col_note">Note</string>
+    <string name="report_no_entry">No entry (week %1$d)</string>
+    <string name="report_summary_counts" tools:ignore="PluralsCandidate">Entries: %1$d · Missed weeks: %2$d</string>
+    <string name="report_summary_averages">Averages: glucose %1$s mg/dL · pressure %2$s mmHg · pulse %3$d bpm</string>
+    <string name="report_no_entries">No entries in this period.</string>
+    <string name="report_footer">Generated on device, no data sent online</string>
+    <string name="report_page">Page %1$d of %2$d</string>
+    <string name="settings_section_reports">Reports</string>
+    <!-- Backup -->
+    <string name="settings_section_backup">Backup</string>
+    <string name="backup_none_warning">No backup yet. If this phone is lost or its screen lock is removed, the diary cannot be recovered without one.</string>
+    <string name="backup_old_warning">Last backup on %1$s. Consider making a new one.</string>
+    <string name="backup_last">Last backup: %1$s</string>
+    <string name="backup_create">Create backup</string>
+    <string name="backup_restore">Restore</string>
+    <string name="backup_created">Backup saved.</string>
+    <string name="backup_passphrase_create_title">Protect the backup</string>
+    <string name="backup_passphrase_create_body">Choose a passphrase. It is never stored: without it the backup cannot be opened, by anyone, including you.</string>
+    <string name="backup_passphrase_restore_title">Backup passphrase</string>
+    <string name="backup_passphrase">Passphrase</string>
+    <string name="backup_passphrase_repeat">Repeat passphrase</string>
+    <string name="backup_passphrase_too_short">Minimum length: %1$d</string>
+    <string name="backup_passphrase_mismatch">The passphrases don\'t match</string>
+    <string name="backup_restore_confirm_title">Replace the diary?</string>
+    <string name="backup_restore_confirm">Replace</string>
+    <string name="backup_error_not_backup">This file is not a De Salute Commentarius backup.</string>
+    <string name="backup_error_version">This backup was made by a newer version of the app. Update the app first.</string>
+    <string name="backup_error_damaged">The backup file is damaged or incomplete.</string>
+    <string name="backup_error_passphrase">Wrong passphrase, or the file has been changed.</string>
+    <string name="backup_error_content">The backup contains data this app cannot accept.</string>
+    <string name="backup_error_io">The file could not be read or written.</string>
+    <plurals name="backup_restored">
+        <item quantity="one">Diary restored: %1$d entry.</item>
+        <item quantity="other">Diary restored: %1$d entries.</item>
+    </plurals>
+    <plurals name="backup_restore_confirm_body">
+        <item quantity="one">The backup from %4$s contains %1$d entry (%2$s). Restoring replaces everything currently in the diary and your preferences. This cannot be undone.</item>
+        <item quantity="other">The backup from %4$s contains %1$d entries (%2$s – %3$s). Restoring replaces everything currently in the diary and your preferences. This cannot be undone.</item>
+    </plurals>
+    <!-- Language, look and licences -->
+    <string name="settings_language">Language</string>
+    <string name="language_system">Follow system</string>
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_italian" translatable="false">Italiano</string>
+    <string name="theme_romanus" translatable="false">Romanus</string>
+    <string name="diary_missed_week_roman">No entry, week %1$s</string>
+    <plurals name="romanus_countdown">
+        <item quantity="one">%1$d more…</item>
+        <item quantity="other">%1$d more…</item>
+    </plurals>
+    <string name="romanus_unlocked">Ave! Roman theme unlocked</string>
+    <string name="about_third_party">Built with AndroidX, Kotlin and Okio (Apache License 2.0), SQLCipher (BSD-style licence) and the Cinzel font (SIL Open Font License 1.1).</string>
+</resources>

@@ -1,0 +1,128 @@
+# De Salute Commentarius
+
+Private, offline Android diary for one weekly health entry: fasting glucose (mg/dL),
+blood pressure (systolic/diastolic, mmHg), pulse (bpm), optional note.
+Open source (GPL-3.0), meant for anyone to install on their own phone: no accounts,
+nothing personal hard-coded, first run must be self-explanatory.
+Full spec: https://claude.ai/artifact/Tp6MBeXc9esZtrehkLmyh4
+
+## Non-negotiable rules
+
+- **Never add the `INTERNET` permission**, or any library that needs network access
+  (analytics, crash reporting, ads, remote config, fonts from the web). CI fails the
+  build if `INTERNET` appears in the merged manifest.
+- Never log health values, passphrases or keys. No `println`/`Log` with user data.
+- All user data lives in the SQLCipher database or encrypted DataStore. No plaintext
+  files except temporary exports in `cache/exports/`, deleted after sharing.
+- `android:allowBackup="false"` and `dataExtractionRules` excluding everything stay in place.
+- `FLAG_SECURE` stays on `MainActivity`.
+- Every component `exported="false"` except the launcher activity.
+- Ask before adding any new dependency; prefer platform APIs. Pin versions in
+  `gradle/libs.versions.toml` and keep Gradle dependency verification enabled.
+- Never change the Room schema without a hand-written migration and a migration test.
+- No hard-coded UI strings: everything in `res/values/strings.xml` (English) and
+  `res/values-it/strings.xml` (Italian). Add both translations in the same change.
+
+## Stack
+
+- Kotlin, Jetpack Compose, Material 3, single activity, MVVM (ViewModel + StateFlow),
+  Navigation Compose, manual DI via `AppContainer` (no Hilt).
+- minSdk 33, targetSdk = latest stable, Gradle Kotlin DSL, R8 on release.
+- Room + SQLCipher (`net.zetetic:sqlcipher-android`) for storage.
+- Android Keystore AES-256-GCM key (`setUserAuthenticationRequired(true)`,
+  `AUTH_BIOMETRIC_STRONG or AUTH_DEVICE_CREDENTIAL`, `setUnlockedDeviceRequired(true)`,
+  StrongBox when available, `setInvalidatedByBiometricEnrollment(false)`) wraps a random
+  32-byte DB passphrase. Unlock via BiometricPrompt with a `CryptoObject`; zero the
+  passphrase bytes after opening the DB.
+- WorkManager one-time work, rescheduled after each fire, for the weekly reminder.
+- `android.graphics.pdf.PdfDocument` for the PDF report; hand-written CSV writer.
+- Storage Access Framework for backup files; FileProvider + share sheet for exports.
+- Backup: `DSC1` format, AES-256-GCM, PBKDF2-HMAC-SHA256 with 600,000 iterations,
+  16-byte salt, 12-byte IV, JSON payload.
+
+## Layout
+
+```
+app/src/main/java/dev/spike/desalute/
+  MainActivity.kt, AppContainer.kt
+  data/       Entry, EntryDao, AppDatabase, migrations, EntryRepository
+  security/   KeystoreManager, DbKeyProvider, BiometricAuthenticator, LockState
+  reminder/   ReminderScheduler, ReminderWorker, BootReceiver
+  export/     PdfReportWriter, CsvWriter, ShareHelper
+  backup/     BackupFormat, BackupCrypto, BackupManager
+  ui/         lock/, diary/, entry/, export/, settings/, onboarding/, theme/
+app/schemas/  Room schema JSON (exportSchema = true)
+```
+
+## Data model
+
+- `Entry`: measuredAt, zoneId, systolic, diastolic, pulse, note, createdAt, updatedAt.
+- `GlucoseReading`: entryId (FK, cascade delete), context enum
+  (`FASTING`, `PRE_MEAL`, `POST_MEAL`, `BEDTIME`, `OTHER`), valueMgDl, measuredAt?.
+  v1 UI creates exactly one `FASTING` reading per Entry; keep the model general.
+- Missed weeks are computed, never stored: an ISO week (Mon–Sun) with no Entry between
+  the first Entry and the last completed week. Shown as muted rows in the diary and
+  as "no entry" rows plus a count in the PDF.
+- Settings (encrypted DataStore): reminder day/time, language, theme, Romanus-unlocked flag, auto-lock,
+  optional PDF name (empty by default), last backup date.
+
+## Validation (input plausibility, not medical targets)
+
+glucose 20–600 mg/dL · systolic 60–260 · diastolic 30–160 and < systolic ·
+pulse 30–220 · note ≤ 500 chars · date not in the future.
+
+## Look and feel
+
+- Default themes: follow system (Light/Dark), Light, Dark, Dracula (official Dracula
+  palette). Plain Material 3 look and neutral launcher icon.
+- Easter egg: 15 taps on the app version in Settings › About unlock the hidden
+  **Romanus** theme. Countdown toast from tap 10 ("5 more…"); at 15 the toast says
+  "Ave! Roman theme unlocked" / "Ave! Tema Romano sbloccato". Tap counter resets after
+  a 2-second pause. Unlock flag persists in settings; Romanus then shows in the theme
+  picker and can be switched off like any theme. Never mention it elsewhere in the UI.
+- Romanus: marble white background, terracotta + bronze accents, Cinzel for title and
+  headings only (bundled in `res/font`, OFL, never downloaded), laurel-wreath
+  decoration, Roman-numeral week numbers in headings. Optional laurel launcher icon
+  via `activity-alias` while Romanus is active.
+- Body text and numbers in a plain, legible font in every theme.
+
+## Key loss
+
+Backups are optional. If the Keystore key is invalidated, explain it and offer restore.
+Settings shows a persistent warning while no backup exists; first run mentions it once.
+
+## Commands
+
+```
+./gradlew assembleDebug
+./gradlew testDebugUnitTest
+./gradlew connectedDebugAndroidTest
+./gradlew lint
+./gradlew checkManifestHardening   # no INTERNET, no backup, only launcher exported
+./gradlew assembleRelease
+# after any dependency change, regenerate verification metadata with an EMPTY Gradle cache
+# (a warm cache hides some BOM/parent POMs and CI then fails), then re-check from empty:
+export GRADLE_USER_HOME=$(mktemp -d)
+./gradlew --no-configuration-cache --write-verification-metadata sha256 assembleRelease
+./gradlew --no-configuration-cache --write-verification-metadata sha256 lint testDebugUnitTest assembleDebug assembleDebugAndroidTest check
+export GRADLE_USER_HOME=$(mktemp -d) && ./gradlew clean assembleRelease
+# signed release: DSC_KEYSTORE_FILE, DSC_KEYSTORE_PASSWORD, DSC_KEY_ALIAS, DSC_KEY_PASSWORD
+# from env or git-ignored keystore.properties; CI signs and publishes on tags v* (see README)
+```
+
+## Licence and release
+
+- GPL-3.0 (`LICENSE` in repo root). Only add dependencies with GPL-3.0-compatible licences.
+- Public on GitHub, mirrored to Codeberg. Signed APKs on GitHub Releases (Obtainium);
+  aim for reproducible builds so F-Droid is possible later.
+- README: privacy model (no internet permission), install, backup/restore.
+
+## Working style
+
+- The owner knows Python well and is newer to Kotlin/Android: explain non-obvious
+  Android or Kotlin concepts briefly in commit messages or PR notes, not in code comments.
+- Work milestone by milestone (see spec): 1 skeleton + hardening + CI, 2 encrypted
+  storage + lock, 3 diary, 4 reminder, 5 export, 6 backup, 7 i18n/polish/tests/APK.
+- Each milestone ends with passing unit tests and a debug build.
+- Security-sensitive code (security/, backup/) gets tests for failure paths: wrong
+  passphrase, tampered file, missing key.
