@@ -4,6 +4,8 @@
 
     <!-- No network permission, ever. The build fails if one appears in the merged manifest. -->
 
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+
     <application
         android:name=".DeSaluteApp"
         android:allowBackup="false"

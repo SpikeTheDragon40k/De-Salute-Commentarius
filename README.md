@@ -3,15 +3,17 @@
 A private, offline Android diary for one weekly health entry: fasting glucose, blood pressure
 and pulse, with an optional note.
 
-> **Status:** early development (milestone 1 of 7). Not ready for real use yet.
+> **Status:** early development (milestone 2 of 7). Not ready for real use yet.
 
 ## Privacy model
 
 - **No internet permission.** The app cannot reach the network. The build fails if
   `android.permission.INTERNET` ever appears in the merged manifest, including when a library
   tries to add it.
-- **Encrypted at rest** (from milestone 2): the diary lives in a SQLCipher database whose key is
-  released by the Android Keystore only after you unlock with your fingerprint or device PIN.
+- **Encrypted at rest:** the diary lives in a SQLCipher database. Its random 256-bit key is
+  stored only wrapped by an Android Keystore key (hardware-backed, StrongBox when available) that
+  works only right after you unlock with your fingerprint or screen lock. The app refuses to set
+  up on a phone without a screen lock, and locks itself after a minute in the background.
 - **No Android backup or device transfer:** `allowBackup="false"` and data-extraction rules
   that exclude everything. Use the app's own passphrase-encrypted backup instead.
 - **No screenshots or recents preview** (`FLAG_SECURE`).

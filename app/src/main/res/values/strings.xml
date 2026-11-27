@@ -23,4 +23,37 @@
     <string name="about_version">Version %1$s</string>
     <string name="about_privacy">This app has no internet access. Your data never leaves the phone unless you export it yourself.</string>
     <string name="about_licence">Free software under the GNU General Public License v3.0.</string>
+    <!-- Common -->
+    <string name="action_cancel">Cancel</string>
+
+    <!-- First run -->
+    <string name="setup_title">Welcome</string>
+    <string name="setup_what">This diary keeps one entry a week: fasting glucose, blood pressure and pulse.</string>
+    <string name="setup_privacy">Everything stays on this phone. The app has no internet access.</string>
+    <string name="setup_lock">The diary is encrypted and opens only with your fingerprint or screen lock.</string>
+    <string name="setup_backup">Without a backup, the diary cannot be recovered if you lose this phone or remove its screen lock. You can create an encrypted backup at any time in Settings.</string>
+    <string name="setup_continue">Continue</string>
+
+    <!-- Lock -->
+    <string name="lock_body">Your diary is locked.</string>
+    <string name="lock_unlock">Unlock</string>
+    <string name="prompt_setup_title">Protect your diary</string>
+    <string name="prompt_unlock_title">Unlock diary</string>
+    <string name="prompt_subtitle">Use your fingerprint or screen lock</string>
+    <string name="auth_error">Could not unlock: %1$s</string>
+
+    <!-- No screen lock -->
+    <string name="nolock_title">Set a screen lock first</string>
+    <string name="nolock_body">The diary is encrypted with a key that only your screen lock (PIN, pattern, password or fingerprint) can release. Set one up in the system settings, then come back.</string>
+    <string name="nolock_open_settings">Open security settings</string>
+    <string name="nolock_recheck">I have set a screen lock</string>
+
+    <!-- Key lost -->
+    <string name="keylost_title">The diary can\'t be opened</string>
+    <string name="keylost_body">The key that protects the diary is no longer available. This happens when the screen lock is removed or the phone\'s secure storage is reset. The encrypted diary cannot be read without it.</string>
+    <string name="keylost_restore_hint">If you have a backup file, start a new diary and restore the backup from Settings.</string>
+    <string name="keylost_start_over">Start a new diary</string>
+    <string name="keylost_confirm_title">Delete the old diary?</string>
+    <string name="keylost_confirm_body">The old, unreadable diary will be permanently deleted. This cannot be undone.</string>
+    <string name="keylost_confirm_delete">Delete and start over</string>
 </resources>

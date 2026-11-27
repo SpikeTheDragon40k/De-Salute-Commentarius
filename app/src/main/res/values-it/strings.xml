@@ -21,4 +21,37 @@
     <string name="about_version">Versione %1$s</string>
     <string name="about_privacy">Questa app non ha accesso a internet. I tuoi dati non lasciano mai il telefono, a meno che non sia tu a esportarli.</string>
     <string name="about_licence">Software libero distribuito con licenza GNU General Public License v3.0.</string>
+    <!-- Common -->
+    <string name="action_cancel">Annulla</string>
+
+    <!-- First run -->
+    <string name="setup_title">Ti diamo il benvenuto</string>
+    <string name="setup_what">Questo diario raccoglie una misurazione alla settimana: glicemia a digiuno, pressione e battito.</string>
+    <string name="setup_privacy">Tutto resta su questo telefono. L\'app non ha accesso a internet.</string>
+    <string name="setup_lock">Il diario è cifrato e si apre solo con la tua impronta o con il blocco schermo.</string>
+    <string name="setup_backup">Senza un backup, il diario non può essere recuperato se perdi il telefono o rimuovi il blocco schermo. Puoi creare un backup cifrato in qualsiasi momento dalle Impostazioni.</string>
+    <string name="setup_continue">Continua</string>
+
+    <!-- Lock -->
+    <string name="lock_body">Il diario è bloccato.</string>
+    <string name="lock_unlock">Sblocca</string>
+    <string name="prompt_setup_title">Proteggi il diario</string>
+    <string name="prompt_unlock_title">Sblocca il diario</string>
+    <string name="prompt_subtitle">Usa l\'impronta o il blocco schermo</string>
+    <string name="auth_error">Sblocco non riuscito: %1$s</string>
+
+    <!-- No screen lock -->
+    <string name="nolock_title">Imposta prima un blocco schermo</string>
+    <string name="nolock_body">Il diario è cifrato con una chiave che solo il blocco schermo (PIN, sequenza, password o impronta) può sbloccare. Impostane uno nelle impostazioni di sistema, poi torna qui.</string>
+    <string name="nolock_open_settings">Apri impostazioni di sicurezza</string>
+    <string name="nolock_recheck">Ho impostato il blocco schermo</string>
+
+    <!-- Key lost -->
+    <string name="keylost_title">Impossibile aprire il diario</string>
+    <string name="keylost_body">La chiave che protegge il diario non è più disponibile. Succede quando si rimuove il blocco schermo o si azzera l\'archivio sicuro del telefono. Senza questa chiave il diario cifrato non può essere letto.</string>
+    <string name="keylost_restore_hint">Se hai un file di backup, crea un nuovo diario e ripristina il backup dalle Impostazioni.</string>
+    <string name="keylost_start_over">Crea un nuovo diario</string>
+    <string name="keylost_confirm_title">Eliminare il vecchio diario?</string>
+    <string name="keylost_confirm_body">Il vecchio diario, ormai illeggibile, sarà eliminato definitivamente. L\'operazione non può essere annullata.</string>
+    <string name="keylost_confirm_delete">Elimina e ricomincia</string>
 </resources>
