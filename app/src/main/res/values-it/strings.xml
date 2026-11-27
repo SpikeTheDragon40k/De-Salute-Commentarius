@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Navigation -->
+    <string name="nav_back">Indietro</string>
+    <string name="nav_settings">Impostazioni</string>
+
+    <!-- Diary -->
+    <string name="diary_title">Diario</string>
+    <string name="diary_empty_title">Ancora nessuna misurazione</string>
+    <string name="diary_empty_body">Una volta alla settimana annota glicemia a digiuno, pressione e battito. Tutto resta su questo telefono.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Impostazioni</string>
+    <string name="settings_section_appearance">Aspetto</string>
+    <string name="settings_theme">Tema</string>
+    <string name="theme_system">Segui il sistema</string>
+    <string name="theme_light">Chiaro</string>
+    <string name="theme_dark">Scuro</string>
+    <string name="theme_dracula">Dracula</string>
+    <string name="settings_section_about">Informazioni</string>
+    <string name="about_version">Versione %1$s</string>
+    <string name="about_privacy">Questa app non ha accesso a internet. I tuoi dati non lasciano mai il telefono, a meno che non sia tu a esportarli.</string>
+    <string name="about_licence">Software libero distribuito con licenza GNU General Public License v3.0.</string>
+</resources>

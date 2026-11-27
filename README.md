@@ -1,1 +1,52 @@
-# De-Salute-Commentarius
+# De Salute Commentarius
+
+A private, offline Android diary for one weekly health entry: fasting glucose, blood pressure
+and pulse, with an optional note.
+
+> **Status:** early development (milestone 1 of 7). Not ready for real use yet.
+
+## Privacy model
+
+- **No internet permission.** The app cannot reach the network. The build fails if
+  `android.permission.INTERNET` ever appears in the merged manifest, including when a library
+  tries to add it.
+- **Encrypted at rest** (from milestone 2): the diary lives in a SQLCipher database whose key is
+  released by the Android Keystore only after you unlock with your fingerprint or device PIN.
+- **No Android backup or device transfer:** `allowBackup="false"` and data-extraction rules
+  that exclude everything. Use the app's own passphrase-encrypted backup instead.
+- **No screenshots or recents preview** (`FLAG_SECURE`).
+- No accounts, analytics, crash reporting or ads. No personal data is hard-coded.
+
+## Install
+
+Signed APKs will be published on GitHub Releases and can be installed and kept up to date with
+[Obtainium](https://github.com/ImranR98/Obtainium). Requires Android 13 or later.
+
+## Backup and restore
+
+Planned for milestone 6: a manual backup file encrypted with a passphrase you choose
+(AES-256-GCM, PBKDF2-HMAC-SHA256, 600,000 iterations), saved wherever you pick. Without a backup,
+losing your phone or removing its screen lock means losing the diary.
+
+## Building
+
+Requires JDK 17+ and the Android SDK (`sdk.dir` in `local.properties` or `ANDROID_HOME`).
+
+```
+./gradlew assembleDebug
+./gradlew testDebugUnitTest
+./gradlew lint
+./gradlew checkManifestHardening
+./gradlew assembleRelease
+```
+
+Dependencies are pinned in `gradle/libs.versions.toml` and checked against
+`gradle/verification-metadata.xml`. After changing a dependency, regenerate it with:
+
+```
+./gradlew --write-verification-metadata sha256 lint testDebugUnitTest assembleDebug assembleRelease
+```
+
+## Licence
+
+GNU General Public License v3.0, see [LICENSE](LICENSE).

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">De Salute Commentarius</string>
+
+    <!-- Navigation -->
+    <string name="nav_back">Back</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Diary -->
+    <string name="diary_title">Diary</string>
+    <string name="diary_empty_title">No entries yet</string>
+    <string name="diary_empty_body">Once a week, write down your fasting glucose, blood pressure and pulse. Everything stays on this phone.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_theme">Theme</string>
+    <string name="theme_system">Follow system</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_dracula">Dracula</string>
+    <string name="settings_section_about">About</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_privacy">This app has no internet access. Your data never leaves the phone unless you export it yourself.</string>
+    <string name="about_licence">Free software under the GNU General Public License v3.0.</string>
+</resources>
