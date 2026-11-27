@@ -105,4 +105,36 @@
     <string name="reminder_setup_body">Scegli il giorno e l\'ora in cui di solito misuri. L\'app te lo ricorderà una volta alla settimana. La notifica non mostra mai alcun valore.</string>
     <string name="reminder_setup_turn_on">Attiva il promemoria</string>
     <string name="reminder_setup_skip">Non ora</string>
+    <!-- Export -->
+    <string name="export_title">Esporta</string>
+    <string name="export_range">Periodo</string>
+    <string name="export_range_3_months">Ultimi 3 mesi</string>
+    <string name="export_range_year">Ultimo anno</string>
+    <string name="export_range_all">Tutto</string>
+    <string name="export_range_custom">Scegli le date</string>
+    <string name="export_format">Formato</string>
+    <string name="export_format_pdf">Report PDF (per il medico)</string>
+    <string name="export_format_csv">CSV (per un foglio di calcolo)</string>
+    <string name="export_privacy_note">Il file non è cifrato. Viene creato solo quando lo condividi e la copia sul telefono viene poi eliminata.</string>
+    <string name="export_action">Crea e condividi</string>
+    <string name="export_share_title">Condividi esportazione</string>
+    <string name="export_failed">Impossibile creare il file.</string>
+    <string name="settings_pdf_name">Nome sul report PDF (facoltativo)</string>
+
+    <!-- PDF report -->
+    <string name="report_period">Periodo: %1$s – %2$s</string>
+    <string name="report_from_start">prima misurazione</string>
+    <string name="report_generated">Generato il %1$s</string>
+    <string name="report_col_date">Data</string>
+    <string name="report_col_glucose">Glicemia (mg/dL)</string>
+    <string name="report_col_pressure">Pressione (mmHg)</string>
+    <string name="report_col_pulse">Battito</string>
+    <string name="report_col_note">Nota</string>
+    <string name="report_no_entry">Nessuna misurazione (settimana %1$d)</string>
+    <string name="report_summary_counts">Misurazioni: %1$d · Settimane mancanti: %2$d</string>
+    <string name="report_summary_averages">Medie: glicemia %1$s mg/dL · pressione %2$s mmHg · battito %3$d bpm</string>
+    <string name="report_no_entries">Nessuna misurazione in questo periodo.</string>
+    <string name="report_footer">Generato sul dispositivo, nessun dato inviato online</string>
+    <string name="report_page">Pagina %1$d di %2$d</string>
+    <string name="settings_section_reports">Report</string>
 </resources>

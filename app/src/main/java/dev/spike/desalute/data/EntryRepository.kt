@@ -8,6 +8,9 @@ class EntryRepository(
 ) {
     fun observeAll(): Flow<List<EntryWithReadings>> = dao.observeAll()
 
+    /** Oldest first. */
+    suspend fun getAll(): List<EntryWithReadings> = dao.getAll()
+
     suspend fun get(id: Long): EntryWithReadings? = dao.get(id)
 
     suspend fun add(entry: Entry, readings: List<GlucoseReading>): Long {

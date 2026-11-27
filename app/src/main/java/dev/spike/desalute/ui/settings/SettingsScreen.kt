@@ -18,6 +18,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
@@ -130,6 +131,23 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
                     }) { Text(stringResource(R.string.reminder_open_notification_settings)) }
                 }
             }
+
+            HorizontalDivider(Modifier.padding(vertical = 16.dp))
+
+            SectionHeader(R.string.settings_section_reports)
+            var pdfName by remember { mutableStateOf(s.pdfName) }
+            OutlinedTextField(
+                value = pdfName,
+                onValueChange = {
+                    pdfName = it.take(80)
+                    viewModel.setPdfName(pdfName)
+                },
+                label = { Text(stringResource(R.string.settings_pdf_name)) },
+                singleLine = true,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+            )
 
             HorizontalDivider(Modifier.padding(vertical = 16.dp))
 

@@ -1,5 +1,6 @@
 package dev.spike.desalute.security
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -37,5 +38,33 @@ class AutoLockTest {
         a.onBackground(0)
         assertTrue(a.onForeground(20))
         assertFalse(a.onForeground(40))
+    }
+
+    @Test
+    fun allowanceExtendsOnlyTheNextAbsence() {
+        val a = AutoLock({ 0 })
+        a.allowNextAbsence(300_000)
+        a.onBackground(0)
+        assertEquals(300_000, a.delayMs)
+        assertFalse(a.onForeground(299_999))
+        a.onBackground(400_000)
+        assertTrue(a.onForeground(400_000))
+    }
+
+    @Test
+    fun allowanceNeverShortensALongerSetting() {
+        val a = AutoLock({ 600_000 })
+        a.allowNextAbsence(300_000)
+        a.onBackground(0)
+        assertFalse(a.onForeground(599_999))
+    }
+
+    @Test
+    fun timeoutChangesApplyToTheNextAbsence() {
+        var t = 0L
+        val a = AutoLock({ t })
+        t = 60_000
+        a.onBackground(0)
+        assertFalse(a.onForeground(59_000))
     }
 }

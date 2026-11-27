@@ -43,6 +43,7 @@ fun DiaryScreen(
     onAddEntry: () -> Unit,
     onOpenEntry: (Long) -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenExport: () -> Unit,
 ) {
     val rows by viewModel.rows.collectAsStateWithLifecycle()
 
@@ -51,6 +52,12 @@ fun DiaryScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.diary_title)) },
                 actions = {
+                    IconButton(onClick = onOpenExport) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_share),
+                            contentDescription = stringResource(R.string.export_title),
+                        )
+                    }
                     IconButton(onClick = onOpenSettings) {
                         Icon(
                             painter = painterResource(R.drawable.ic_settings),

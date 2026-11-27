@@ -1,0 +1,43 @@
+package dev.spike.desalute.export
+
+import java.time.format.DateTimeFormatter
+
+/**
+ * RFC 4180 CSV with a fixed English header, ISO 8601 dates and a UTF-8 BOM (so Excel detects the
+ * encoding). Missed weeks are not rows in the CSV: it is for spreadsheets, not reading.
+ */
+object CsvWriter {
+    const val HEADER = "date,glucose_mg_dl,systolic_mmhg,diastolic_mmhg,pulse_bpm,note"
+    private val BOM = Char(0xFEFF).toString()
+
+    /** Semicolon for an Italian UI, so Excel in an Italian locale splits the columns. */
+    fun delimiterFor(languageTag: String): Char = if (languageTag.startsWith("it")) ';' else ','
+
+    fun write(entries: List<ReportRow.EntryRow>, delimiter: Char): String {
+        val sb = StringBuilder(BOM)
+        sb.append(HEADER.replace(',', delimiter)).append("\r\n")
+        for (e in entries) {
+            val fields = listOf(
+                e.at.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME),
+                e.glucose?.toString().orEmpty(),
+                e.systolic.toString(),
+                e.diastolic.toString(),
+                e.pulse.toString(),
+                text(e.note.orEmpty()),
+            )
+            fields.joinTo(sb, delimiter.toString()) { field(it, delimiter) }
+            sb.append("\r\n")
+        }
+        return sb.toString()
+    }
+
+    /** Neutralises text a spreadsheet would run as a formula (CSV injection). */
+    internal fun text(value: String): String =
+        if (value.isNotEmpty() && value[0] in "=+-@\t\r") "'$value" else value
+
+    internal fun field(value: String, delimiter: Char): String {
+        val needsQuotes = value.any { it == delimiter || it == '"' || it == '\n' || it == '\r' } ||
+            value.startsWith(' ') || value.endsWith(' ')
+        return if (needsQuotes) "\"" + value.replace("\"", "\"\"") + "\"" else value
+    }
+}

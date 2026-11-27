@@ -28,7 +28,7 @@ import kotlinx.coroutines.flow.stateIn
 
 /** Manual dependency wiring for the whole app. One instance lives in [DeSaluteApp]. */
 class AppContainer(context: Context) {
-    private val appContext = context.applicationContext
+    val appContext: Context = context.applicationContext
 
     /** Lives as long as the process; for work that must outlive a screen. */
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)

@@ -24,6 +24,8 @@ class SettingsViewModel(
 
     fun selectTheme(option: ThemeOption) = update { it.copy(theme = option) }
 
+    fun setPdfName(name: String) = update { it.copy(pdfName = name.take(80)) }
+
     fun selectAutoLock(timeout: AutoLockTimeout) = update { it.copy(autoLock = timeout) }
 
     fun setReminderEnabled(enabled: Boolean) = update(reschedule = true) { it.copy(reminderEnabled = enabled) }

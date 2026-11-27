@@ -107,4 +107,36 @@
     <string name="reminder_setup_body">Choose the day and time you usually measure. The app will remind you once a week. The notification never shows any values.</string>
     <string name="reminder_setup_turn_on">Turn on reminder</string>
     <string name="reminder_setup_skip">Not now</string>
+    <!-- Export -->
+    <string name="export_title">Export</string>
+    <string name="export_range">Period</string>
+    <string name="export_range_3_months">Last 3 months</string>
+    <string name="export_range_year">Last year</string>
+    <string name="export_range_all">Everything</string>
+    <string name="export_range_custom">Choose dates</string>
+    <string name="export_format">Format</string>
+    <string name="export_format_pdf">PDF report (for your doctor)</string>
+    <string name="export_format_csv">CSV (for a spreadsheet)</string>
+    <string name="export_privacy_note">The file is not encrypted. It is created only when you share it, and the copy on this phone is deleted afterwards.</string>
+    <string name="export_action">Create and share</string>
+    <string name="export_share_title">Share export</string>
+    <string name="export_failed">The file could not be created.</string>
+    <string name="settings_pdf_name">Name on the PDF report (optional)</string>
+
+    <!-- PDF report -->
+    <string name="report_period">Period: %1$s – %2$s</string>
+    <string name="report_from_start">first entry</string>
+    <string name="report_generated">Generated on %1$s</string>
+    <string name="report_col_date">Date</string>
+    <string name="report_col_glucose">Glucose (mg/dL)</string>
+    <string name="report_col_pressure">BP (mmHg)</string>
+    <string name="report_col_pulse">Pulse</string>
+    <string name="report_col_note">Note</string>
+    <string name="report_no_entry">No entry (week %1$d)</string>
+    <string name="report_summary_counts" tools:ignore="PluralsCandidate">Entries: %1$d · Missed weeks: %2$d</string>
+    <string name="report_summary_averages">Averages: glucose %1$s mg/dL · pressure %2$s mmHg · pulse %3$d bpm</string>
+    <string name="report_no_entries">No entries in this period.</string>
+    <string name="report_footer">Generated on device, no data sent online</string>
+    <string name="report_page">Page %1$d of %2$d</string>
+    <string name="settings_section_reports">Reports</string>
 </resources>

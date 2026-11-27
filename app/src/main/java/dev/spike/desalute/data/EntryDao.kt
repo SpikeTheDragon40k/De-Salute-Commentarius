@@ -17,6 +17,13 @@ interface EntryDao {
     @Query("SELECT * FROM entries WHERE id = :id")
     suspend fun get(id: Long): EntryWithReadings?
 
+    @Transaction
+    @Query("SELECT * FROM entries ORDER BY measuredAt ASC")
+    suspend fun getAll(): List<EntryWithReadings>
+
+    @Query("DELETE FROM entries")
+    suspend fun deleteAll()
+
     @Query("SELECT COUNT(*) FROM entries")
     suspend fun count(): Int
 
