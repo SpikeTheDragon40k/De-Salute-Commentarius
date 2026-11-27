@@ -43,10 +43,13 @@ Requires JDK 17+ and the Android SDK (`sdk.dir` in `local.properties` or `ANDROI
 ```
 
 Dependencies are pinned in `gradle/libs.versions.toml` and checked against
-`gradle/verification-metadata.xml`. After changing a dependency, regenerate it with:
+`gradle/verification-metadata.xml`. After changing a dependency, regenerate it starting from an
+empty Gradle cache (a warm cache can hide some metadata files that CI then rejects):
 
 ```
-./gradlew --write-verification-metadata sha256 lint testDebugUnitTest assembleDebug assembleRelease
+export GRADLE_USER_HOME=$(mktemp -d)
+./gradlew --no-configuration-cache --write-verification-metadata sha256 assembleRelease
+./gradlew --no-configuration-cache --write-verification-metadata sha256 lint testDebugUnitTest assembleDebug assembleDebugAndroidTest check
 ```
 
 ## Licence

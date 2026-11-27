@@ -100,8 +100,12 @@ Settings shows a persistent warning while no backup exists; first run mentions i
 ./gradlew lint
 ./gradlew checkManifestHardening   # no INTERNET, no backup, only launcher exported
 ./gradlew assembleRelease
-# after any dependency change, regenerate verification metadata:
-./gradlew --write-verification-metadata sha256 lint testDebugUnitTest assembleDebug assembleRelease
+# after any dependency change, regenerate verification metadata with an EMPTY Gradle cache
+# (a warm cache hides some BOM/parent POMs and CI then fails), then re-check from empty:
+export GRADLE_USER_HOME=$(mktemp -d)
+./gradlew --no-configuration-cache --write-verification-metadata sha256 assembleRelease
+./gradlew --no-configuration-cache --write-verification-metadata sha256 lint testDebugUnitTest assembleDebug assembleDebugAndroidTest check
+export GRADLE_USER_HOME=$(mktemp -d) && ./gradlew clean assembleRelease
 ```
 
 ## Licence and release
