@@ -62,7 +62,12 @@ private fun AutoLockTimeout.labelRes(): Int = when (this) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
+fun SettingsScreen(
+    viewModel: SettingsViewModel,
+    backupViewModel: BackupViewModel,
+    onBeforePicker: () -> Unit,
+    onBack: () -> Unit,
+) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val s = settings ?: return
     val context = LocalContext.current
@@ -89,6 +94,11 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
                 .padding(padding)
                 .verticalScroll(rememberScrollState()),
         ) {
+            SectionHeader(R.string.settings_section_backup)
+            BackupSection(s, backupViewModel, onBeforePicker)
+
+            HorizontalDivider(Modifier.padding(vertical = 16.dp))
+
             SectionHeader(R.string.settings_section_reminder)
             Row(
                 Modifier

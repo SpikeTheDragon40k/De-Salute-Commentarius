@@ -1,0 +1,103 @@
+package dev.spike.desalute.backup
+
+import dev.spike.desalute.data.AppLanguage
+import dev.spike.desalute.data.AppSettings
+import dev.spike.desalute.data.AutoLockTimeout
+import dev.spike.desalute.data.Entry
+import dev.spike.desalute.data.EntryWithReadings
+import dev.spike.desalute.data.GlucoseContext
+import dev.spike.desalute.data.GlucoseReading
+import dev.spike.desalute.ui.theme.ThemeOption
+import java.time.DayOfWeek
+import java.time.LocalTime
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
+import org.junit.Test
+
+class BackupCodecTest {
+    private val now = 1_790_000_000_000L
+
+    private fun entry(
+        at: Long = now - 86_400_000,
+        sys: Int = 130,
+        dia: Int = 85,
+        pulse: Int = 70,
+        note: String? = "note \"quoted\"\nline",
+        readings: List<GlucoseReading> = listOf(GlucoseReading(context = GlucoseContext.FASTING, valueMgDl = 95)),
+    ) = EntryWithReadings(Entry(0, at, "Europe/Rome", sys, dia, pulse, note, at, at + 5), readings)
+
+    private val settings = AppSettings(
+        reminderEnabled = false, reminderDay = DayOfWeek.SUNDAY, reminderTime = LocalTime.of(7, 15),
+        language = AppLanguage.ITALIAN, theme = ThemeOption.DRACULA, romanusUnlocked = true,
+        autoLock = AutoLockTimeout.FIVE_MINUTES, pdfName = "Mario",
+    )
+
+    private fun payload(vararg e: EntryWithReadings) = BackupPayload(now, e.toList(), settings)
+
+    private fun roundTrip(p: BackupPayload) = BackupCodec.decode(BackupCodec.encode(p), now)
+
+    private fun invalid(p: BackupPayload) = assertEquals(
+        BackupException.Reason.INVALID_CONTENT,
+        assertThrows(BackupException::class.java) { roundTrip(p) }.reason,
+    )
+
+    @Test
+    fun roundTripsEntriesAndSettings() {
+        val p = payload(entry(), entry(note = null, readings = listOf(
+            GlucoseReading(context = GlucoseContext.FASTING, valueMgDl = 20),
+            GlucoseReading(context = GlucoseContext.POST_MEAL, valueMgDl = 600, measuredAt = now - 1000),
+        )))
+        val back = roundTrip(p)
+        assertEquals(p.createdAt, back.createdAt)
+        assertEquals(p.entries, back.entries)
+        assertEquals(settings, back.settings)
+    }
+
+    @Test
+    fun deviceSpecificSettingsAreNotRestored() {
+        val p = BackupPayload(now, emptyList(), settings.copy(lastBackupAt = 5, reminderOnboardingDone = true))
+        val back = roundTrip(p).settings
+        assertEquals(null, back.lastBackupAt)
+        assertEquals(false, back.reminderOnboardingDone)
+    }
+
+    @Test
+    fun rejectsImplausibleValues() {
+        invalid(payload(entry(sys = 300)))
+        invalid(payload(entry(sys = 120, dia = 120)))
+        invalid(payload(entry(pulse = 10)))
+        invalid(payload(entry(note = "x".repeat(501))))
+        invalid(payload(entry(at = now + 3 * 86_400_000L)))
+        invalid(payload(entry(readings = listOf(GlucoseReading(context = GlucoseContext.FASTING, valueMgDl = 900)))))
+        invalid(payload(entry(readings = emptyList())))
+        invalid(payload(entry(readings = List(2) { GlucoseReading(context = GlucoseContext.FASTING, valueMgDl = 90) })))
+    }
+
+    private fun decodeText(json: String) = assertThrows(BackupException::class.java) {
+        BackupCodec.decode(json.toByteArray(), now)
+    }.reason
+
+    @Test
+    fun rejectsMalformedDocuments() {
+        assertEquals(BackupException.Reason.INVALID_CONTENT, decodeText("not json"))
+        assertEquals(BackupException.Reason.INVALID_CONTENT, decodeText("[]"))
+        assertEquals(BackupException.Reason.INVALID_CONTENT, decodeText("{\"payloadVersion\":1}"))
+        val good = String(BackupCodec.encode(payload(entry())))
+        assertEquals(BackupException.Reason.INVALID_CONTENT, decodeText(good.replace("\"Europe/Rome\"", "\"Mars/Olympus\"")))
+        assertEquals(BackupException.Reason.INVALID_CONTENT, decodeText(good.replace("\"FASTING\"", "\"SNACK\"")))
+        assertEquals(BackupException.Reason.INVALID_CONTENT, decodeText(good.replace("\"systolic\":130", "\"systolic\":\"130\"")))
+    }
+
+    @Test
+    fun newerPayloadVersionIsRefused() {
+        val good = String(BackupCodec.encode(payload()))
+        assertEquals(BackupException.Reason.UNSUPPORTED_VERSION, decodeText(good.replace("\"payloadVersion\":1", "\"payloadVersion\":2")))
+    }
+
+    @Test
+    fun unknownSettingNamesFallBackToDefaults() {
+        val good = String(BackupCodec.encode(payload()))
+        val back = BackupCodec.decode(good.replace("\"DRACULA\"", "\"NEON\"").toByteArray(), now)
+        assertEquals(ThemeOption.SYSTEM, back.settings.theme)
+    }
+}

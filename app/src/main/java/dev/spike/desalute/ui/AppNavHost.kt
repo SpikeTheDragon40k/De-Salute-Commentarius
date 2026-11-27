@@ -19,6 +19,8 @@ import dev.spike.desalute.ui.diary.DiaryScreen
 import dev.spike.desalute.ui.diary.DiaryViewModel
 import dev.spike.desalute.ui.entry.EntryScreen
 import dev.spike.desalute.ui.entry.EntryViewModel
+import dev.spike.desalute.backup.BackupManager
+import dev.spike.desalute.ui.settings.BackupViewModel
 import dev.spike.desalute.ui.settings.SettingsScreen
 import dev.spike.desalute.ui.settings.SettingsViewModel
 
@@ -77,7 +79,18 @@ fun AppNavHost(container: AppContainer, session: Session) {
         }
         composable(Routes.SETTINGS) {
             val vm: SettingsViewModel = viewModel(factory = SettingsViewModel.factory(container))
-            SettingsScreen(viewModel = vm, onBack = { navController.popBackStack() })
+            val backupVm: BackupViewModel = viewModel(
+                factory = BackupViewModel.factory(
+                    container.appContext as android.app.Application,
+                    BackupManager(session.entries, container.settings, container.clock),
+                ),
+            )
+            SettingsScreen(
+                viewModel = vm,
+                backupViewModel = backupVm,
+                onBeforePicker = { container.autoLock.allowNextAbsence(AutoLock.OWN_ACTIVITY_ALLOWANCE_MS) },
+                onBack = { navController.popBackStack() },
+            )
         }
     }
 }

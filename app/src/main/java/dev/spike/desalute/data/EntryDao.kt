@@ -50,6 +50,12 @@ interface EntryDao {
     }
 
     @Transaction
+    suspend fun replaceAll(items: List<EntryWithReadings>) {
+        deleteAll()
+        for (item in items) insertWithReadings(item.entry.copy(id = 0), item.readings)
+    }
+
+    @Transaction
     suspend fun updateWithReadings(entry: Entry, readings: List<GlucoseReading>) {
         updateEntry(entry)
         deleteReadingsOf(entry.id)

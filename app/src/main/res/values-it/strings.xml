@@ -137,4 +137,37 @@
     <string name="report_footer">Generato sul dispositivo, nessun dato inviato online</string>
     <string name="report_page">Pagina %1$d di %2$d</string>
     <string name="settings_section_reports">Report</string>
+    <!-- Backup -->
+    <string name="settings_section_backup">Backup</string>
+    <string name="backup_none_warning">Nessun backup. Se perdi il telefono o rimuovi il blocco schermo, senza un backup il diario non può essere recuperato.</string>
+    <string name="backup_old_warning">Ultimo backup il %1$s. Valuta di farne uno nuovo.</string>
+    <string name="backup_last">Ultimo backup: %1$s</string>
+    <string name="backup_create">Crea backup</string>
+    <string name="backup_restore">Ripristina</string>
+    <string name="backup_created">Backup salvato.</string>
+    <string name="backup_passphrase_create_title">Proteggi il backup</string>
+    <string name="backup_passphrase_create_body">Scegli una passphrase. Non viene mai salvata: senza di essa nessuno, nemmeno tu, potrà aprire il backup.</string>
+    <string name="backup_passphrase_restore_title">Passphrase del backup</string>
+    <string name="backup_passphrase">Passphrase</string>
+    <string name="backup_passphrase_repeat">Ripeti la passphrase</string>
+    <string name="backup_passphrase_too_short">Lunghezza minima: %1$d</string>
+    <string name="backup_passphrase_mismatch">Le passphrase non coincidono</string>
+    <string name="backup_restore_confirm_title">Sostituire il diario?</string>
+    <string name="backup_restore_confirm">Sostituisci</string>
+    <string name="backup_error_not_backup">Questo file non è un backup di De Salute Commentarius.</string>
+    <string name="backup_error_version">Questo backup è stato creato da una versione più recente dell\'app. Aggiorna prima l\'app.</string>
+    <string name="backup_error_damaged">Il file di backup è danneggiato o incompleto.</string>
+    <string name="backup_error_passphrase">Passphrase errata, oppure il file è stato modificato.</string>
+    <string name="backup_error_content">Il backup contiene dati che l\'app non può accettare.</string>
+    <string name="backup_error_io">Impossibile leggere o scrivere il file.</string>
+    <plurals name="backup_restored">
+        <item quantity="one">Diario ripristinato: %1$d misurazione.</item>
+        <item quantity="many">Diario ripristinato: %1$d misurazioni.</item>
+        <item quantity="other">Diario ripristinato: %1$d misurazioni.</item>
+    </plurals>
+    <plurals name="backup_restore_confirm_body">
+        <item quantity="one">Il backup del %4$s contiene %1$d misurazione (%2$s). Il ripristino sostituisce tutto il contenuto attuale del diario e le preferenze. L\'operazione non può essere annullata.</item>
+        <item quantity="many">Il backup del %4$s contiene %1$d misurazioni (%2$s – %3$s). Il ripristino sostituisce tutto il contenuto attuale del diario e le preferenze. L\'operazione non può essere annullata.</item>
+        <item quantity="other">Il backup del %4$s contiene %1$d misurazioni (%2$s – %3$s). Il ripristino sostituisce tutto il contenuto attuale del diario e le preferenze. L\'operazione non può essere annullata.</item>
+    </plurals>
 </resources>

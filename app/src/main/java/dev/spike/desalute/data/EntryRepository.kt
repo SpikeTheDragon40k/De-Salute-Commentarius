@@ -23,4 +23,7 @@ class EntryRepository(
     }
 
     suspend fun delete(id: Long) = dao.delete(id)
+
+    /** Restore: the diary becomes exactly [items], in one transaction. */
+    suspend fun replaceAll(items: List<EntryWithReadings>) = dao.replaceAll(items)
 }

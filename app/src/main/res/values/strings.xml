@@ -139,4 +139,35 @@
     <string name="report_footer">Generated on device, no data sent online</string>
     <string name="report_page">Page %1$d of %2$d</string>
     <string name="settings_section_reports">Reports</string>
+    <!-- Backup -->
+    <string name="settings_section_backup">Backup</string>
+    <string name="backup_none_warning">No backup yet. If this phone is lost or its screen lock is removed, the diary cannot be recovered without one.</string>
+    <string name="backup_old_warning">Last backup on %1$s. Consider making a new one.</string>
+    <string name="backup_last">Last backup: %1$s</string>
+    <string name="backup_create">Create backup</string>
+    <string name="backup_restore">Restore</string>
+    <string name="backup_created">Backup saved.</string>
+    <string name="backup_passphrase_create_title">Protect the backup</string>
+    <string name="backup_passphrase_create_body">Choose a passphrase. It is never stored: without it the backup cannot be opened, by anyone, including you.</string>
+    <string name="backup_passphrase_restore_title">Backup passphrase</string>
+    <string name="backup_passphrase">Passphrase</string>
+    <string name="backup_passphrase_repeat">Repeat passphrase</string>
+    <string name="backup_passphrase_too_short">Minimum length: %1$d</string>
+    <string name="backup_passphrase_mismatch">The passphrases don\'t match</string>
+    <string name="backup_restore_confirm_title">Replace the diary?</string>
+    <string name="backup_restore_confirm">Replace</string>
+    <string name="backup_error_not_backup">This file is not a De Salute Commentarius backup.</string>
+    <string name="backup_error_version">This backup was made by a newer version of the app. Update the app first.</string>
+    <string name="backup_error_damaged">The backup file is damaged or incomplete.</string>
+    <string name="backup_error_passphrase">Wrong passphrase, or the file has been changed.</string>
+    <string name="backup_error_content">The backup contains data this app cannot accept.</string>
+    <string name="backup_error_io">The file could not be read or written.</string>
+    <plurals name="backup_restored">
+        <item quantity="one">Diary restored: %1$d entry.</item>
+        <item quantity="other">Diary restored: %1$d entries.</item>
+    </plurals>
+    <plurals name="backup_restore_confirm_body">
+        <item quantity="one">The backup from %4$s contains %1$d entry (%2$s). Restoring replaces everything currently in the diary and your preferences. This cannot be undone.</item>
+        <item quantity="other">The backup from %4$s contains %1$d entries (%2$s – %3$s). Restoring replaces everything currently in the diary and your preferences. This cannot be undone.</item>
+    </plurals>
 </resources>
