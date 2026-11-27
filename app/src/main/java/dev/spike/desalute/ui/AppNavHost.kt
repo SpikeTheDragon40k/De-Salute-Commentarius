@@ -2,25 +2,53 @@ package dev.spike.desalute.ui
 
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import dev.spike.desalute.AppContainer
+import dev.spike.desalute.security.Session
 import dev.spike.desalute.ui.diary.DiaryScreen
+import dev.spike.desalute.ui.diary.DiaryViewModel
+import dev.spike.desalute.ui.entry.EntryScreen
+import dev.spike.desalute.ui.entry.EntryViewModel
 import dev.spike.desalute.ui.settings.SettingsScreen
 import dev.spike.desalute.ui.settings.SettingsViewModel
 
 object Routes {
     const val DIARY = "diary"
     const val SETTINGS = "settings"
+    const val NEW_ENTRY = "entry/new"
+    const val EDIT_ENTRY = "entry/{id}"
+
+    fun editEntry(id: Long) = "entry/$id"
 }
 
 @Composable
-fun AppNavHost(container: AppContainer) {
+fun AppNavHost(container: AppContainer, session: Session) {
     val navController = rememberNavController()
     NavHost(navController = navController, startDestination = Routes.DIARY) {
         composable(Routes.DIARY) {
-            DiaryScreen(onOpenSettings = { navController.navigate(Routes.SETTINGS) })
+            val vm: DiaryViewModel = viewModel(factory = DiaryViewModel.factory(session.entries, container.clock))
+            DiaryScreen(
+                viewModel = vm,
+                onAddEntry = { navController.navigate(Routes.NEW_ENTRY) },
+                onOpenEntry = { navController.navigate(Routes.editEntry(it)) },
+                onOpenSettings = { navController.navigate(Routes.SETTINGS) },
+            )
+        }
+        composable(Routes.NEW_ENTRY) {
+            val vm: EntryViewModel = viewModel(factory = EntryViewModel.factory(session.entries, null, container.clock))
+            EntryScreen(vm, onClose = { navController.popBackStack() })
+        }
+        composable(
+            Routes.EDIT_ENTRY,
+            arguments = listOf(navArgument("id") { type = NavType.LongType }),
+        ) { backStackEntry ->
+            val id = backStackEntry.arguments?.getLong("id")
+            val vm: EntryViewModel = viewModel(factory = EntryViewModel.factory(session.entries, id, container.clock))
+            EntryScreen(vm, onClose = { navController.popBackStack() })
         }
         composable(Routes.SETTINGS) {
             val vm: SettingsViewModel = viewModel(factory = SettingsViewModel.factory(container))

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name" translatable="false">De Salute Commentarius</string>
 
     <!-- Navigation -->
@@ -56,4 +56,36 @@
     <string name="keylost_confirm_title">Delete the old diary?</string>
     <string name="keylost_confirm_body">The old, unreadable diary will be permanently deleted. This cannot be undone.</string>
     <string name="keylost_confirm_delete">Delete and start over</string>
+    <!-- Diary table -->
+    <string name="diary_add_entry">Add entry</string>
+    <string name="diary_has_note">Has a note</string>
+    <string name="diary_missed_week">No entry, week %1$d</string>
+    <string name="col_date">Date</string>
+    <string name="col_glucose">Glucose\nmg/dL</string>
+    <string name="col_pressure">Pressure\nmmHg</string>
+    <string name="col_pulse">Pulse\nbpm</string>
+    <string name="pressure_value">%1$d/%2$d</string>
+
+    <!-- Entry form -->
+    <string name="entry_title_new">New entry</string>
+    <string name="entry_title_edit">Edit entry</string>
+    <string name="field_glucose">Fasting glucose (mg/dL)</string>
+    <string name="field_systolic">Systolic (mmHg)</string>
+    <string name="field_diastolic">Diastolic (mmHg)</string>
+    <string name="field_pulse">Pulse (bpm)</string>
+    <string name="field_note">Note (optional)</string>
+    <string name="note_counter">%1$d/%2$d</string>
+    <string name="entry_save">Save</string>
+    <string name="entry_delete">Delete</string>
+    <string name="entry_delete_confirm_title">Delete this entry?</string>
+    <string name="entry_delete_confirm_body">The entry will be removed from the diary. This cannot be undone.</string>
+    <string name="action_ok">OK</string>
+
+    <!-- Validation -->
+    <string name="error_required">Required</string>
+    <string name="error_not_a_number">Whole numbers only</string>
+    <string name="error_out_of_range" tools:ignore="PluralsCandidate">Enter a value between %1$d and %2$d</string>
+    <string name="error_diastolic_not_below_systolic">Must be lower than systolic</string>
+    <string name="error_too_long">Maximum length: %1$d</string>
+    <string name="error_in_future">The date can\'t be in the future</string>
 </resources>

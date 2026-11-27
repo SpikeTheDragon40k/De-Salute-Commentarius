@@ -54,4 +54,36 @@
     <string name="keylost_confirm_title">Eliminare il vecchio diario?</string>
     <string name="keylost_confirm_body">Il vecchio diario, ormai illeggibile, sarà eliminato definitivamente. L\'operazione non può essere annullata.</string>
     <string name="keylost_confirm_delete">Elimina e ricomincia</string>
+    <!-- Diary table -->
+    <string name="diary_add_entry">Aggiungi misurazione</string>
+    <string name="diary_has_note">Contiene una nota</string>
+    <string name="diary_missed_week">Nessuna misurazione, settimana %1$d</string>
+    <string name="col_date">Data</string>
+    <string name="col_glucose">Glicemia\nmg/dL</string>
+    <string name="col_pressure">Pressione\nmmHg</string>
+    <string name="col_pulse">Battito\nbpm</string>
+    <string name="pressure_value">%1$d/%2$d</string>
+
+    <!-- Entry form -->
+    <string name="entry_title_new">Nuova misurazione</string>
+    <string name="entry_title_edit">Modifica misurazione</string>
+    <string name="field_glucose">Glicemia a digiuno (mg/dL)</string>
+    <string name="field_systolic">Sistolica (mmHg)</string>
+    <string name="field_diastolic">Diastolica (mmHg)</string>
+    <string name="field_pulse">Battito (bpm)</string>
+    <string name="field_note">Nota (facoltativa)</string>
+    <string name="note_counter">%1$d/%2$d</string>
+    <string name="entry_save">Salva</string>
+    <string name="entry_delete">Elimina</string>
+    <string name="entry_delete_confirm_title">Eliminare questa misurazione?</string>
+    <string name="entry_delete_confirm_body">La misurazione sarà rimossa dal diario. L\'operazione non può essere annullata.</string>
+    <string name="action_ok">OK</string>
+
+    <!-- Validation -->
+    <string name="error_required">Obbligatorio</string>
+    <string name="error_not_a_number">Solo numeri interi</string>
+    <string name="error_out_of_range">Inserisci un valore tra %1$d e %2$d</string>
+    <string name="error_diastolic_not_below_systolic">Deve essere inferiore alla sistolica</string>
+    <string name="error_too_long">Lunghezza massima: %1$d</string>
+    <string name="error_in_future">La data non può essere nel futuro</string>
 </resources>

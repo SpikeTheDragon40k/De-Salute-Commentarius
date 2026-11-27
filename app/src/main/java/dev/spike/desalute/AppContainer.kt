@@ -14,6 +14,7 @@ import dev.spike.desalute.security.SqliteDatabaseFiles
 import dev.spike.desalute.security.WrappedKeyFile
 import dev.spike.desalute.ui.theme.ThemeOption
 import java.io.File
+import java.time.Clock
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -43,6 +44,9 @@ class AppContainer(context: Context) {
     val authenticator = BiometricAuthenticator()
 
     val autoLock = AutoLock(timeoutMs = DEFAULT_AUTO_LOCK_MS)
+
+    /** Read fresh each time so a time-zone change while the app runs is picked up. */
+    val clock: () -> Clock = { Clock.systemDefaultZone() }
 
     private val _themeOption = MutableStateFlow(ThemeOption.SYSTEM)
     val themeOption: StateFlow<ThemeOption> = _themeOption.asStateFlow()
