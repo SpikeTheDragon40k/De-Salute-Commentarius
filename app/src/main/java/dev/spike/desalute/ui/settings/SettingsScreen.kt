@@ -1,6 +1,9 @@
 package dev.spike.desalute.ui.settings
 
 import android.content.Intent
+import android.os.SystemClock
+import android.widget.Toast
+import androidx.compose.foundation.clickable
 import android.provider.Settings
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
@@ -33,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -41,6 +45,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.spike.desalute.R
+import dev.spike.desalute.data.AppLanguage
 import dev.spike.desalute.data.AutoLockTimeout
 import dev.spike.desalute.reminder.ReminderNotifications
 import dev.spike.desalute.ui.theme.ThemeOption
@@ -51,6 +56,14 @@ private fun ThemeOption.labelRes(): Int = when (this) {
     ThemeOption.LIGHT -> R.string.theme_light
     ThemeOption.DARK -> R.string.theme_dark
     ThemeOption.DRACULA -> R.string.theme_dracula
+    ThemeOption.ROMANUS -> R.string.theme_romanus
+}
+
+@StringRes
+private fun AppLanguage.labelRes(): Int = when (this) {
+    AppLanguage.SYSTEM -> R.string.language_system
+    AppLanguage.ENGLISH -> R.string.language_english
+    AppLanguage.ITALIAN -> R.string.language_italian
 }
 
 @StringRes
@@ -177,12 +190,18 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )
-            RadioGroup(ThemeOption.entries, s.theme, { it.labelRes() }, viewModel::selectTheme)
+            RadioGroup(ThemeOption.available(s.romanusUnlocked), s.theme, { it.labelRes() }, viewModel::selectTheme)
+            Text(
+                text = stringResource(R.string.settings_language),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            )
+            RadioGroup(AppLanguage.entries, s.language, { it.labelRes() }, viewModel::selectLanguage)
 
             HorizontalDivider(Modifier.padding(vertical = 16.dp))
 
             SectionHeader(R.string.settings_section_about)
-            AboutSection()
+            AboutSection(romanusUnlocked = s.romanusUnlocked, onUnlockRomanus = viewModel::unlockRomanus)
         }
     }
 }
@@ -220,13 +239,35 @@ private fun SectionHeader(@StringRes title: Int) {
 }
 
 @Composable
-private fun AboutSection() {
+private fun AboutSection(romanusUnlocked: Boolean, onUnlockRomanus: () -> Unit) {
     val context = LocalContext.current
     val versionName = context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
+    val resources = LocalResources.current
+    val counter = remember { VersionTapCounter() }
+    var toast by remember { mutableStateOf<Toast?>(null) }
+    fun show(text: String) {
+        toast?.cancel()
+        toast = Toast.makeText(context, text, Toast.LENGTH_SHORT).also { it.show() }
+    }
     Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
         Text(
             text = stringResource(R.string.about_version, versionName),
             style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(interactionSource = null, indication = null) {
+                    when (val r = counter.tap(SystemClock.uptimeMillis(), romanusUnlocked)) {
+                        VersionTapCounter.Result.Nothing -> Unit
+                        is VersionTapCounter.Result.Countdown -> show(
+                            resources.getQuantityString(R.plurals.romanus_countdown, r.remaining, r.remaining),
+                        )
+                        VersionTapCounter.Result.Unlocked -> {
+                            onUnlockRomanus()
+                            show(resources.getString(R.string.romanus_unlocked))
+                        }
+                    }
+                }
+                .padding(vertical = 4.dp),
         )
         Text(
             text = stringResource(R.string.about_privacy),
@@ -239,6 +280,12 @@ private fun AboutSection() {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 8.dp),
+        )
+        Text(
+            text = stringResource(R.string.about_third_party),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 8.dp, bottom = 24.dp),
         )
     }
 }

@@ -170,4 +170,15 @@
         <item quantity="many">Il backup del %4$s contiene %1$d misurazioni (%2$s – %3$s). Il ripristino sostituisce tutto il contenuto attuale del diario e le preferenze. L\'operazione non può essere annullata.</item>
         <item quantity="other">Il backup del %4$s contiene %1$d misurazioni (%2$s – %3$s). Il ripristino sostituisce tutto il contenuto attuale del diario e le preferenze. L\'operazione non può essere annullata.</item>
     </plurals>
+    <!-- Language, look and licences -->
+    <string name="settings_language">Lingua</string>
+    <string name="language_system">Segui il sistema</string>
+    <string name="diary_missed_week_roman">Nessuna misurazione, settimana %1$s</string>
+    <plurals name="romanus_countdown">
+        <item quantity="one">Ancora %1$d…</item>
+        <item quantity="many">Ancora %1$d…</item>
+        <item quantity="other">Ancora %1$d…</item>
+    </plurals>
+    <string name="romanus_unlocked">Ave! Tema Romano sbloccato</string>
+    <string name="about_third_party">Realizzata con AndroidX, Kotlin e Okio (Apache License 2.0), SQLCipher (licenza in stile BSD) e il font Cinzel (SIL Open Font License 1.1).</string>
 </resources>

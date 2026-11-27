@@ -35,6 +35,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.spike.desalute.R
 import dev.spike.desalute.ui.components.dateFormatter
+import dev.spike.desalute.ui.theme.LocalPalette
+import dev.spike.desalute.ui.theme.Palette
+import dev.spike.desalute.ui.theme.RomanNumerals
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -50,7 +53,19 @@ fun DiaryScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.diary_title)) },
+                title = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (LocalPalette.current == Palette.ROMANUS) {
+                            Icon(
+                                painterResource(R.drawable.ic_laurel),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.secondary,
+                                modifier = Modifier.padding(end = 8.dp),
+                            )
+                        }
+                        Text(stringResource(R.string.diary_title))
+                    }
+                },
                 actions = {
                     IconButton(onClick = onOpenExport) {
                         Icon(
@@ -188,7 +203,11 @@ private fun DiaryTable(rows: List<DiaryRow>, padding: PaddingValues, onOpenEntry
                 }
                 is DiaryRow.MissedRow -> {
                     val muted = MaterialTheme.colorScheme.outline
-                    val label = stringResource(R.string.diary_missed_week, row.week.number)
+                    val label = if (LocalPalette.current == Palette.ROMANUS) {
+                        stringResource(R.string.diary_missed_week_roman, RomanNumerals.of(row.week.number))
+                    } else {
+                        stringResource(R.string.diary_missed_week, row.week.number)
+                    }
                     Row(
                         Modifier
                             .fillMaxWidth()

@@ -106,6 +106,8 @@ export GRADLE_USER_HOME=$(mktemp -d)
 ./gradlew --no-configuration-cache --write-verification-metadata sha256 assembleRelease
 ./gradlew --no-configuration-cache --write-verification-metadata sha256 lint testDebugUnitTest assembleDebug assembleDebugAndroidTest check
 export GRADLE_USER_HOME=$(mktemp -d) && ./gradlew clean assembleRelease
+# signed release: DSC_KEYSTORE_FILE, DSC_KEYSTORE_PASSWORD, DSC_KEY_ALIAS, DSC_KEY_PASSWORD
+# from env or git-ignored keystore.properties; CI signs and publishes on tags v* (see README)
 ```
 
 ## Licence and release

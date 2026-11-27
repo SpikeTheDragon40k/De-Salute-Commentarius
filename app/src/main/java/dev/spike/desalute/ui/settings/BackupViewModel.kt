@@ -11,6 +11,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import dev.spike.desalute.backup.BackupException
 import dev.spike.desalute.backup.BackupManager
 import dev.spike.desalute.backup.RestorePreview
+import dev.spike.desalute.data.AppSettings
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,6 +39,7 @@ data class BackupUiState(
 class BackupViewModel(
     private val app: Application,
     private val manager: BackupManager,
+    private val onRestored: (AppSettings) -> Unit,
 ) : ViewModel() {
     private val _state = MutableStateFlow(BackupUiState())
     val state: StateFlow<BackupUiState> = _state.asStateFlow()
@@ -112,6 +114,7 @@ class BackupViewModel(
         _state.update { it.copy(preview = null, busy = true) }
         viewModelScope.launch {
             val ok = runCatching { withContext(Dispatchers.IO) { manager.restore(preview) } }.isSuccess
+            if (ok) onRestored(preview.payload.settings)
             _state.update {
                 it.copy(
                     busy = false,
@@ -130,8 +133,12 @@ class BackupViewModel(
     }
 
     companion object {
-        fun factory(app: Application, manager: BackupManager): ViewModelProvider.Factory = viewModelFactory {
-            initializer { BackupViewModel(app, manager) }
+        fun factory(
+            app: Application,
+            manager: BackupManager,
+            onRestored: (AppSettings) -> Unit,
+        ): ViewModelProvider.Factory = viewModelFactory {
+            initializer { BackupViewModel(app, manager, onRestored) }
         }
     }
 }

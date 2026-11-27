@@ -6,10 +6,12 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import dev.spike.desalute.AppContainer
+import dev.spike.desalute.data.AppLanguage
 import dev.spike.desalute.data.AppSettings
 import dev.spike.desalute.data.AutoLockTimeout
 import dev.spike.desalute.data.SettingsRepository
 import dev.spike.desalute.reminder.ReminderScheduler
+import dev.spike.desalute.ui.components.AppLocales
 import dev.spike.desalute.ui.theme.ThemeOption
 import java.time.DayOfWeek
 import java.time.LocalTime
@@ -20,7 +22,21 @@ class SettingsViewModel(
     private val repository: SettingsRepository,
     private val scheduler: ReminderScheduler,
     val settings: StateFlow<AppSettings?>,
+    private val applyLanguage: (AppLanguage) -> Unit,
+    currentLanguage: () -> AppLanguage,
 ) : ViewModel() {
+    init {
+        // The language can also be changed in the system settings; keep ours in step for backups.
+        val inEffect = currentLanguage()
+        update { if (it.language != inEffect) it.copy(language = inEffect) else it }
+    }
+
+    fun selectLanguage(language: AppLanguage) {
+        update { it.copy(language = language) }
+        applyLanguage(language)
+    }
+
+    fun unlockRomanus() = update { it.copy(romanusUnlocked = true) }
 
     fun selectTheme(option: ThemeOption) = update { it.copy(theme = option) }
 
@@ -49,7 +65,13 @@ class SettingsViewModel(
     companion object {
         fun factory(container: AppContainer): ViewModelProvider.Factory = viewModelFactory {
             initializer {
-                SettingsViewModel(container.settings, container.reminderScheduler, container.currentSettings)
+                SettingsViewModel(
+                    repository = container.settings,
+                    scheduler = container.reminderScheduler,
+                    settings = container.currentSettings,
+                    applyLanguage = { AppLocales.apply(container.appContext, it) },
+                    currentLanguage = { AppLocales.current(container.appContext) },
+                )
             }
         }
     }

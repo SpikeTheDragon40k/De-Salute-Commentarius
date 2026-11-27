@@ -20,7 +20,9 @@ import dev.spike.desalute.ui.diary.DiaryViewModel
 import dev.spike.desalute.ui.entry.EntryScreen
 import dev.spike.desalute.ui.entry.EntryViewModel
 import dev.spike.desalute.backup.BackupManager
+import dev.spike.desalute.ui.components.AppLocales
 import dev.spike.desalute.ui.settings.BackupViewModel
+import kotlinx.coroutines.launch
 import dev.spike.desalute.ui.settings.SettingsScreen
 import dev.spike.desalute.ui.settings.SettingsViewModel
 
@@ -83,6 +85,10 @@ fun AppNavHost(container: AppContainer, session: Session) {
                 factory = BackupViewModel.factory(
                     container.appContext as android.app.Application,
                     BackupManager(session.entries, container.settings, container.clock),
+                    onRestored = { restored ->
+                        AppLocales.apply(container.appContext, restored.language)
+                        container.appScope.launch { container.reminderScheduler.sync() }
+                    },
                 ),
             )
             SettingsScreen(

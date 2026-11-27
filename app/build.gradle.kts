@@ -1,4 +1,5 @@
 import com.android.build.api.artifact.SingleArtifact
+import java.util.Properties
 import javax.xml.parsers.DocumentBuilderFactory
 import org.w3c.dom.Element
 
@@ -7,6 +8,15 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
 }
+
+// Release signing comes from environment variables (CI) or a git-ignored keystore.properties
+// (local). Without them, assembleRelease still works and produces an unsigned APK.
+val signingProperties = Properties().apply {
+    rootProject.file("keystore.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+}
+
+fun signingValue(key: String): String? =
+    providers.environmentVariable(key).orNull?.takeIf { it.isNotBlank() } ?: signingProperties.getProperty(key)
 
 android {
     namespace = "dev.spike.desalute"
@@ -19,12 +29,25 @@ android {
         minSdk = 33
         targetSdk = 37
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        val storePath = signingValue("DSC_KEYSTORE_FILE")
+        if (storePath != null) {
+            create("release") {
+                storeFile = file(storePath)
+                storePassword = signingValue("DSC_KEYSTORE_PASSWORD")
+                keyAlias = signingValue("DSC_KEY_ALIAS")
+                keyPassword = signingValue("DSC_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -41,6 +64,11 @@ android {
 
     buildFeatures {
         compose = true
+    }
+
+    // Lists English and Italian in the system's per-app language setting.
+    androidResources {
+        generateLocaleConfig = true
     }
 
     // Keep the APK free of the Google-encrypted dependency blob (needed for F-Droid).

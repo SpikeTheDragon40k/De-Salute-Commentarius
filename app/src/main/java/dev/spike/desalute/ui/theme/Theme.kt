@@ -3,10 +3,13 @@ package dev.spike.desalute.ui.theme
 import android.app.Activity
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
@@ -57,7 +60,11 @@ fun Palette.colorScheme(): ColorScheme = when (this) {
     Palette.LIGHT -> LightColors
     Palette.DARK -> DarkColors
     Palette.DRACULA -> DraculaColors
+    Palette.ROMANUS -> RomanusColorScheme
 }
+
+/** The palette in use, for the few places that look different under Romanus. */
+val LocalPalette = staticCompositionLocalOf { Palette.LIGHT }
 
 @Composable
 fun DeSaluteTheme(palette: Palette, content: @Composable () -> Unit) {
@@ -71,5 +78,11 @@ fun DeSaluteTheme(palette: Palette, content: @Composable () -> Unit) {
             }
         }
     }
-    MaterialTheme(colorScheme = palette.colorScheme(), content = content)
+    CompositionLocalProvider(LocalPalette provides palette) {
+        MaterialTheme(
+            colorScheme = palette.colorScheme(),
+            typography = if (palette == Palette.ROMANUS) romanusTypography() else Typography(),
+            content = content,
+        )
+    }
 }

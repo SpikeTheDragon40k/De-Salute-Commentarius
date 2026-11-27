@@ -170,4 +170,17 @@
         <item quantity="one">The backup from %4$s contains %1$d entry (%2$s). Restoring replaces everything currently in the diary and your preferences. This cannot be undone.</item>
         <item quantity="other">The backup from %4$s contains %1$d entries (%2$s – %3$s). Restoring replaces everything currently in the diary and your preferences. This cannot be undone.</item>
     </plurals>
+    <!-- Language, look and licences -->
+    <string name="settings_language">Language</string>
+    <string name="language_system">Follow system</string>
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_italian" translatable="false">Italiano</string>
+    <string name="theme_romanus" translatable="false">Romanus</string>
+    <string name="diary_missed_week_roman">No entry, week %1$s</string>
+    <plurals name="romanus_countdown">
+        <item quantity="one">%1$d more…</item>
+        <item quantity="other">%1$d more…</item>
+    </plurals>
+    <string name="romanus_unlocked">Ave! Roman theme unlocked</string>
+    <string name="about_third_party">Built with AndroidX, Kotlin and Okio (Apache License 2.0), SQLCipher (BSD-style licence) and the Cinzel font (SIL Open Font License 1.1).</string>
 </resources>

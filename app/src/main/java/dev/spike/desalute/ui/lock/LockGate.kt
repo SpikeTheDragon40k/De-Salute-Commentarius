@@ -37,6 +37,10 @@ import dev.spike.desalute.AppContainer
 import dev.spike.desalute.R
 import dev.spike.desalute.security.LockState
 import dev.spike.desalute.ui.onboarding.SetupScreen
+import dev.spike.desalute.ui.theme.LocalPalette
+import dev.spike.desalute.ui.theme.Palette
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.res.painterResource
 import kotlinx.coroutines.launch
 
 /** Everything shown while the diary is not open. */
@@ -121,6 +125,14 @@ fun BusyButton(text: String, busy: Boolean, onClick: () -> Unit) {
 @Composable
 private fun LockScreen(busy: Boolean, error: String?, onUnlock: () -> Unit) {
     GateColumn {
+        if (LocalPalette.current == Palette.ROMANUS) {
+            androidx.compose.material3.Icon(
+                painterResource(R.drawable.ic_laurel),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.secondary,
+                modifier = Modifier.size(width = 96.dp, height = 48.dp),
+            )
+        }
         GateTitle(stringResource(R.string.app_name))
         GateBody(stringResource(R.string.lock_body))
         GateError(error)
