@@ -1,6 +1,9 @@
 package dev.spike.desalute.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -28,6 +31,13 @@ object Routes {
 @Composable
 fun AppNavHost(container: AppContainer, session: Session) {
     val navController = rememberNavController()
+    val pendingAddEntry by container.pendingAddEntry.collectAsStateWithLifecycle()
+    LaunchedEffect(pendingAddEntry) {
+        if (pendingAddEntry) {
+            container.pendingAddEntry.value = false
+            navController.navigate(Routes.NEW_ENTRY) { launchSingleTop = true }
+        }
+    }
     NavHost(navController = navController, startDestination = Routes.DIARY) {
         composable(Routes.DIARY) {
             val vm: DiaryViewModel = viewModel(factory = DiaryViewModel.factory(session.entries, container.clock))

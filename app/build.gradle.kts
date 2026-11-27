@@ -74,6 +74,8 @@ dependencies {
     implementation(libs.androidx.room.runtime)
     ksp(libs.androidx.room.compiler)
     implementation(libs.sqlcipher.android)
+    implementation(libs.androidx.work.runtime)
+    implementation(libs.androidx.datastore)
 
     testImplementation(libs.junit)
 

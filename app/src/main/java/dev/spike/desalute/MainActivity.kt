@@ -1,5 +1,6 @@
 package dev.spike.desalute
 
+import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -18,10 +19,14 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.lifecycle.viewmodel.compose.viewModel
+import dev.spike.desalute.reminder.ReminderNotifications
 import dev.spike.desalute.security.LockState
 import dev.spike.desalute.ui.AppNavHost
 import dev.spike.desalute.ui.components.NoPersonalizedLearning
 import dev.spike.desalute.ui.lock.LockGate
+import dev.spike.desalute.ui.onboarding.ReminderSetupScreen
+import dev.spike.desalute.ui.settings.SettingsViewModel
 import dev.spike.desalute.ui.theme.DeSaluteTheme
 
 class MainActivity : ComponentActivity() {
@@ -36,24 +41,41 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         container = (application as DeSaluteApp).container
+        if (savedInstanceState == null) handleIntent(intent)
         setContent {
-            val themeOption by container.themeOption.collectAsStateWithLifecycle()
+            val settings by container.currentSettings.collectAsStateWithLifecycle()
             val lockState by container.lockManager.state.collectAsStateWithLifecycle()
-            DeSaluteTheme(palette = themeOption.resolve(isSystemInDarkTheme())) {
+            val current = settings ?: return@setContent
+            DeSaluteTheme(palette = current.theme.resolve(isSystemInDarkTheme())) {
                 NoPersonalizedLearning {
-                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    when (val state = lockState) {
-                        is LockState.Unlocked -> key(state.session) {
-                            CompositionLocalProvider(LocalViewModelStoreOwner provides state.session) {
-                                AppNavHost(container = container, session = state.session)
+                    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                        when (val state = lockState) {
+                            is LockState.Unlocked -> key(state.session) {
+                                CompositionLocalProvider(LocalViewModelStoreOwner provides state.session) {
+                                    if (current.reminderOnboardingDone) {
+                                        AppNavHost(container = container, session = state.session)
+                                    } else {
+                                        val vm: SettingsViewModel =
+                                            viewModel(factory = SettingsViewModel.factory(container))
+                                        ReminderSetupScreen(current, vm)
+                                    }
+                                }
                             }
+                            else -> LockGate(state = state, container = container)
                         }
-                        else -> LockGate(state = state, container = container)
                     }
-                }
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleIntent(intent)
+    }
+
+    private fun handleIntent(intent: Intent?) {
+        if (intent?.action == ReminderNotifications.ACTION_ADD_ENTRY) container.pendingAddEntry.value = true
     }
 
     override fun onStart() {

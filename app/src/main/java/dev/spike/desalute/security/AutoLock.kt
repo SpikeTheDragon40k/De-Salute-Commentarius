@@ -1,10 +1,10 @@
 package dev.spike.desalute.security
 
 /** Decides whether to lock when the app comes back, given how long it spent in the background. */
-class AutoLock(private val timeoutMs: Long) {
+class AutoLock(private val timeoutMs: () -> Long) {
     private var backgroundedAt: Long? = null
 
-    val delayMs: Long get() = timeoutMs
+    val delayMs: Long get() = timeoutMs()
 
     fun onBackground(nowMs: Long) {
         backgroundedAt = nowMs
@@ -14,6 +14,6 @@ class AutoLock(private val timeoutMs: Long) {
     fun onForeground(nowMs: Long): Boolean {
         val since = backgroundedAt ?: return false
         backgroundedAt = null
-        return nowMs - since >= timeoutMs
+        return nowMs - since >= timeoutMs()
     }
 }

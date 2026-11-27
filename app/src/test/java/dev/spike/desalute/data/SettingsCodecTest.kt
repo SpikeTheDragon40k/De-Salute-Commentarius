@@ -1,0 +1,92 @@
+package dev.spike.desalute.data
+
+import dev.spike.desalute.security.gcmDecrypt
+import dev.spike.desalute.security.gcmEncrypt
+import dev.spike.desalute.ui.theme.ThemeOption
+import java.io.ByteArrayOutputStream
+import java.io.DataOutputStream
+import java.io.IOException
+import java.security.GeneralSecurityException
+import java.time.DayOfWeek
+import java.time.LocalTime
+import javax.crypto.KeyGenerator
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
+import org.junit.Test
+
+class SettingsCodecTest {
+    private val custom = AppSettings(
+        reminderEnabled = false,
+        reminderDay = DayOfWeek.FRIDAY,
+        reminderTime = LocalTime.of(21, 45),
+        language = AppLanguage.ITALIAN,
+        theme = ThemeOption.DRACULA,
+        romanusUnlocked = true,
+        autoLock = AutoLockTimeout.IMMEDIATELY,
+        pdfName = "Màrio Rossi ✓",
+        lastBackupAt = 1_790_000_000_000,
+        reminderOnboardingDone = true,
+    )
+
+    @Test
+    fun roundTripDefaults() {
+        assertEquals(AppSettings(), SettingsCodec.decode(SettingsCodec.encode(AppSettings())))
+    }
+
+    @Test
+    fun roundTripCustom() {
+        assertEquals(custom, SettingsCodec.decode(SettingsCodec.encode(custom)))
+    }
+
+    @Test
+    fun unknownEnumNamesFallBackToDefaults() {
+        val bytes = ByteArrayOutputStream().also { b ->
+            DataOutputStream(b).use {
+                it.writeInt(1); it.writeBoolean(true); it.writeUTF("FUNDAY"); it.writeInt(480)
+                it.writeUTF("KLINGON"); it.writeUTF("NEON"); it.writeBoolean(false); it.writeUTF("NEVER")
+                it.writeUTF(""); it.writeLong(-1); it.writeBoolean(false)
+            }
+        }.toByteArray()
+        assertEquals(AppSettings(), SettingsCodec.decode(bytes))
+    }
+
+    @Test
+    fun truncatedDataIsRejected() {
+        val bytes = SettingsCodec.encode(custom)
+        assertThrows(IOException::class.java) { SettingsCodec.decode(bytes.copyOf(bytes.size - 3)) }
+    }
+
+    @Test
+    fun badVersionIsRejected() {
+        assertThrows(IOException::class.java) { SettingsCodec.decode(byteArrayOf(0, 0, 0, 0)) }
+    }
+
+    private val key = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
+
+    @Test
+    fun encryptedBlobRoundTripsAndHidesContent() {
+        val blob = gcmEncrypt(key, SettingsCodec.encode(custom))
+        assertFalse(String(blob, Charsets.ISO_8859_1).contains("Rossi"))
+        assertEquals(custom, SettingsCodec.decode(gcmDecrypt(key, blob)))
+    }
+
+    @Test
+    fun tamperedBlobIsRejected() {
+        val blob = gcmEncrypt(key, SettingsCodec.encode(custom))
+        blob[blob.size - 1] = (blob[blob.size - 1].toInt() xor 1).toByte()
+        assertThrows(GeneralSecurityException::class.java) { gcmDecrypt(key, blob) }
+    }
+
+    @Test
+    fun wrongKeyIsRejected() {
+        val blob = gcmEncrypt(key, SettingsCodec.encode(custom))
+        val other = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
+        assertThrows(GeneralSecurityException::class.java) { gcmDecrypt(other, blob) }
+    }
+
+    @Test
+    fun tooShortBlobIsRejected() {
+        assertThrows(GeneralSecurityException::class.java) { gcmDecrypt(key, ByteArray(5)) }
+    }
+}

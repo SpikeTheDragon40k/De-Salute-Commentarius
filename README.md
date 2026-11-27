@@ -3,7 +3,7 @@
 A private, offline Android diary for one weekly health entry: fasting glucose, blood pressure
 and pulse, with an optional note.
 
-> **Status:** early development (milestone 3 of 7). Not ready for real use yet.
+> **Status:** early development (milestone 4 of 7). Not ready for real use yet.
 
 ## Privacy model
 

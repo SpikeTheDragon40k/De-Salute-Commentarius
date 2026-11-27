@@ -88,4 +88,23 @@
     <string name="error_diastolic_not_below_systolic">Must be lower than systolic</string>
     <string name="error_too_long">Maximum length: %1$d</string>
     <string name="error_in_future">The date can\'t be in the future</string>
+    <!-- Settings: reminder and security -->
+    <string name="settings_section_reminder">Reminder</string>
+    <string name="reminder_weekly">Weekly reminder</string>
+    <string name="reminder_notifications_off">Notifications are turned off for this app, so the reminder can\'t be shown.</string>
+    <string name="reminder_open_notification_settings">Allow notifications</string>
+    <string name="settings_section_security">Security</string>
+    <string name="settings_autolock">Lock the diary after leaving the app</string>
+    <string name="autolock_immediately">Immediately</string>
+    <string name="autolock_one_minute">After 1 minute</string>
+    <string name="autolock_five_minutes">After 5 minutes</string>
+
+    <!-- Reminder -->
+    <string name="reminder_channel_name">Weekly reminder</string>
+    <string name="reminder_channel_description">Once a week, a reminder to write your entry.</string>
+    <string name="reminder_text">Time for your weekly entry</string>
+    <string name="reminder_setup_title">Weekly reminder</string>
+    <string name="reminder_setup_body">Choose the day and time you usually measure. The app will remind you once a week. The notification never shows any values.</string>
+    <string name="reminder_setup_turn_on">Turn on reminder</string>
+    <string name="reminder_setup_skip">Not now</string>
 </resources>
