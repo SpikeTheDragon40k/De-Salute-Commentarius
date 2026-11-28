@@ -3,6 +3,8 @@ package dev.spike.desalute.ui.entry
 import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,6 +18,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -46,6 +49,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.spike.desalute.R
 import dev.spike.desalute.data.EntryField
 import dev.spike.desalute.data.EntryValidator
+import dev.spike.desalute.data.GlucoseContext
+import dev.spike.desalute.ui.components.labelRes
 import dev.spike.desalute.ui.components.dateFormatter
 import dev.spike.desalute.ui.components.message
 import dev.spike.desalute.ui.components.timeFormatter
@@ -54,7 +59,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneOffset
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun EntryScreen(viewModel: EntryViewModel, onClose: () -> Unit) {
     val s by viewModel.state.collectAsStateWithLifecycle()
@@ -109,7 +114,21 @@ fun EntryScreen(viewModel: EntryViewModel, onClose: () -> Unit) {
                 Text(it.message(), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }
 
+            Text(
+                stringResource(R.string.entry_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             NumberField(s.glucose, viewModel::onGlucose, R.string.field_glucose, s.errors[EntryField.GLUCOSE]?.message())
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                GlucoseContext.entries.forEach { c ->
+                    FilterChip(
+                        selected = c == s.glucoseContext,
+                        onClick = { viewModel.onGlucoseContext(c) },
+                        label = { Text(stringResource(c.labelRes())) },
+                    )
+                }
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 NumberField(
                     s.systolic, viewModel::onSystolic, R.string.field_systolic,
@@ -137,6 +156,9 @@ fun EntryScreen(viewModel: EntryViewModel, onClose: () -> Unit) {
                 modifier = Modifier.fillMaxWidth(),
             )
 
+            s.errors[EntryField.MEASUREMENTS]?.let {
+                Text(it.message(), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+            }
             Button(onClick = viewModel::save, enabled = !s.saving, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.entry_save))
             }

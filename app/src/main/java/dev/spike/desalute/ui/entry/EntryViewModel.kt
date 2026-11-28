@@ -34,6 +34,7 @@ data class EntryFormState(
     val dateTime: LocalDateTime = LocalDateTime.MIN,
     val zone: ZoneId = ZoneId.systemDefault(),
     val glucose: String = "",
+    val glucoseContext: GlucoseContext = GlucoseContext.FASTING,
     val systolic: String = "",
     val diastolic: String = "",
     val pulse: String = "",
@@ -75,10 +76,11 @@ class EntryViewModel(
                     isNew = false,
                     dateTime = Instant.ofEpochMilli(e.measuredAt).atZone(zone).toLocalDateTime(),
                     zone = zone,
-                    glucose = loaded.fastingGlucose?.valueMgDl?.toString().orEmpty(),
-                    systolic = e.systolic.toString(),
-                    diastolic = e.diastolic.toString(),
-                    pulse = e.pulse.toString(),
+                    glucose = loaded.glucose?.valueMgDl?.toString().orEmpty(),
+                    glucoseContext = loaded.glucose?.context ?: GlucoseContext.FASTING,
+                    systolic = e.systolic?.toString().orEmpty(),
+                    diastolic = e.diastolic?.toString().orEmpty(),
+                    pulse = e.pulse?.toString().orEmpty(),
                     note = e.note.orEmpty(),
                 )
             }
@@ -88,6 +90,7 @@ class EntryViewModel(
     private fun digits(s: String) = s.filter { it in '0'..'9' }.take(3)
 
     fun onGlucose(s: String) = edit { copy(glucose = digits(s)) }
+    fun onGlucoseContext(c: GlucoseContext) = edit { copy(glucoseContext = c) }
     fun onSystolic(s: String) = edit { copy(systolic = digits(s)) }
     fun onDiastolic(s: String) = edit { copy(diastolic = digits(s)) }
     fun onPulse(s: String) = edit { copy(pulse = digits(s)) }
@@ -105,6 +108,7 @@ class EntryViewModel(
     private fun input(s: EntryFormState) = EntryInput(
         measuredAt = s.dateTime.atZone(s.zone).toInstant(),
         glucose = s.glucose,
+        glucoseContext = s.glucoseContext,
         systolic = s.systolic,
         diastolic = s.diastolic,
         pulse = s.pulse,
@@ -126,34 +130,36 @@ class EntryViewModel(
                 _state.value = s.copy(errors = emptyMap(), saving = true)
                 val v = result.entry
                 viewModelScope.launch {
-                    val fasting = GlucoseReading(context = GlucoseContext.FASTING, valueMgDl = v.glucoseMgDl)
+                    val reading = v.glucoseMgDl?.let { GlucoseReading(context = v.glucoseContext, valueMgDl = it) }
+                    val bp = v.bloodPressure
                     val old = existing
                     if (old == null) {
                         repository.add(
                             Entry(
                                 measuredAt = v.measuredAt.toEpochMilli(),
                                 zoneId = s.zone.id,
-                                systolic = v.systolic,
-                                diastolic = v.diastolic,
-                                pulse = v.pulse,
+                                systolic = bp?.systolic,
+                                diastolic = bp?.diastolic,
+                                pulse = bp?.pulse,
                                 note = v.note,
                                 createdAt = 0,
                                 updatedAt = 0,
                             ),
-                            listOf(fasting),
+                            listOfNotNull(reading),
                         )
                     } else {
-                        // Keep any non-fasting readings a later version may have added.
-                        val others = old.readings.filter { it.context != GlucoseContext.FASTING }
+                        // The form edits one reading; any others a later version may add are kept.
+                        val shown = old.glucose
+                        val others = old.readings.filter { it !== shown }
                         repository.update(
                             old.entry.copy(
                                 measuredAt = v.measuredAt.toEpochMilli(),
-                                systolic = v.systolic,
-                                diastolic = v.diastolic,
-                                pulse = v.pulse,
+                                systolic = bp?.systolic,
+                                diastolic = bp?.diastolic,
+                                pulse = bp?.pulse,
                                 note = v.note,
                             ),
-                            others + fasting,
+                            others + listOfNotNull(reading),
                         )
                     }
                     _state.update { it.copy(saving = false, finished = true) }

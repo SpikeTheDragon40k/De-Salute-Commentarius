@@ -10,4 +10,13 @@ data class EntryWithReadings(
 ) {
     val fastingGlucose: GlucoseReading?
         get() = readings.firstOrNull { it.context == GlucoseContext.FASTING }
+
+    /** The reading the entry form shows and edits (v1 UI: at most one per entry). */
+    val glucose: GlucoseReading?
+        get() = fastingGlucose ?: readings.firstOrNull()
+
+    val hasBloodPressure: Boolean get() = entry.systolic != null
+
+    /** Covers its week for the weekly habit: fasting glucose and blood pressure. */
+    val isComplete: Boolean get() = fastingGlucose != null && hasBloodPressure
 }

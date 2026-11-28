@@ -34,7 +34,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.spike.desalute.R
+import dev.spike.desalute.data.GlucoseContext
 import dev.spike.desalute.ui.components.dateFormatter
+import dev.spike.desalute.ui.components.labelRes
 import dev.spike.desalute.ui.theme.LocalPalette
 import dev.spike.desalute.ui.theme.Palette
 import dev.spike.desalute.ui.theme.RomanNumerals
@@ -186,9 +188,27 @@ private fun DiaryTable(rows: List<DiaryRow>, padding: PaddingValues, onOpenEntry
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Cell(row.at.format(dates), 1.5f, align = TextAlign.Start)
-                        Cell(row.item.fastingGlucose?.valueMgDl?.toString() ?: "–", 1f)
-                        Cell(stringResource(R.string.pressure_value, e.systolic, e.diastolic), 1.2f)
-                        Cell(e.pulse.toString(), 0.8f)
+                        val glucose = row.item.glucose
+                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+                            Text(glucose?.valueMgDl?.toString() ?: "–", style = MaterialTheme.typography.bodyLarge)
+                            if (glucose != null && glucose.context != GlucoseContext.FASTING) {
+                                Text(
+                                    stringResource(glucose.context.labelRes()),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.End,
+                                )
+                            }
+                        }
+                        Cell(
+                            if (e.systolic != null && e.diastolic != null) {
+                                stringResource(R.string.pressure_value, e.systolic, e.diastolic)
+                            } else {
+                                "–"
+                            },
+                            1.2f,
+                        )
+                        Cell(e.pulse?.toString() ?: "–", 0.8f)
                         Box(Modifier.size(NoteColumnWidth), contentAlignment = Alignment.Center) {
                             if (!e.note.isNullOrBlank()) {
                                 Icon(

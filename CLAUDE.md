@@ -56,20 +56,24 @@ app/schemas/  Room schema JSON (exportSchema = true)
 
 ## Data model
 
-- `Entry`: measuredAt, zoneId, systolic, diastolic, pulse, note, createdAt, updatedAt.
+- `Entry` (schema v2): measuredAt, zoneId, systolic?, diastolic?, pulse?, note, createdAt,
+  updatedAt. Blood pressure and pulse are all present or all null.
 - `GlucoseReading`: entryId (FK, cascade delete), context enum
   (`FASTING`, `PRE_MEAL`, `POST_MEAL`, `BEDTIME`, `OTHER`), valueMgDl, measuredAt?.
-  v1 UI creates exactly one `FASTING` reading per Entry; keep the model general.
-- Missed weeks are computed, never stored: an ISO week (Mon–Sun) with no Entry between
-  the first Entry and the last completed week. Shown as muted rows in the diary and
-  as "no entry" rows plus a count in the PDF.
+  The UI creates at most one reading per Entry, of the type the user picks; keep the model general.
+- An Entry has glucose, blood pressure with pulse, or both, and can be added at any time.
+  It is *complete* with a FASTING reading and blood pressure.
+- Missed weeks are computed, never stored: an ISO week (Mon–Sun) with no *complete* Entry
+  between the first Entry of any kind and the last completed week. Shown as muted rows in
+  the diary and as "no entry" rows plus a count in the PDF.
 - Settings (encrypted DataStore): reminder day/time, language, theme, Romanus-unlocked flag, auto-lock,
   optional PDF name (empty by default), last backup date.
 
 ## Validation (input plausibility, not medical targets)
 
 glucose 20–600 mg/dL · systolic 60–260 · diastolic 30–160 and < systolic ·
-pulse 30–220 · note ≤ 500 chars · date not in the future.
+pulse 30–220 · note ≤ 500 chars · date not in the future · glucose or blood pressure
+(all three of systolic, diastolic, pulse) required, both allowed.
 
 ## Look and feel
 

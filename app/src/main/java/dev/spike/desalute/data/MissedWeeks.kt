@@ -24,12 +24,16 @@ data class IsoWeek(val monday: LocalDate) {
 
 object MissedWeeks {
     /**
-     * Weeks with no entry, from the week of the first entry up to the last completed week
-     * (the current week is never "missed" yet). Newest first. Computed, never stored.
+     * Weeks without a complete entry (see [EntryWithReadings.isComplete]), from the week of the
+     * very first entry of any kind up to the last completed week (the current week is never
+     * "missed" yet). Newest first. Computed, never stored.
+     *
+     * @param coveredDates dates of the complete entries
+     * @param since date of the first entry of any kind; null when there are none
      */
-    fun compute(entryDates: Collection<LocalDate>, today: LocalDate): List<IsoWeek> {
-        val first = entryDates.minOrNull() ?: return emptyList()
-        val covered = entryDates.map { IsoWeek.of(it).monday }.toSet()
+    fun compute(coveredDates: Collection<LocalDate>, today: LocalDate, since: LocalDate? = coveredDates.minOrNull()): List<IsoWeek> {
+        val first = since ?: return emptyList()
+        val covered = coveredDates.map { IsoWeek.of(it).monday }.toSet()
         val lastCompleted = IsoWeek.of(today).monday.minusWeeks(1)
         val missed = mutableListOf<IsoWeek>()
         var monday = lastCompleted

@@ -2,7 +2,7 @@ package dev.spike.desalute.data
 
 import java.time.Instant
 
-enum class EntryField { DATE, GLUCOSE, SYSTOLIC, DIASTOLIC, PULSE, NOTE }
+enum class EntryField { DATE, GLUCOSE, SYSTOLIC, DIASTOLIC, PULSE, NOTE, MEASUREMENTS }
 
 sealed interface FieldError {
     data object Required : FieldError
@@ -16,25 +16,31 @@ sealed interface FieldError {
     data class TooLong(val max: Int) : FieldError
 
     data object InFuture : FieldError
+
+    /** Neither glucose nor blood pressure was entered. */
+    data object NothingMeasured : FieldError
 }
 
-/** What the user typed, as text. */
+/** What the user typed, as text. Empty means "not measured". */
 data class EntryInput(
     val measuredAt: Instant,
     val glucose: String,
+    val glucoseContext: GlucoseContext = GlucoseContext.FASTING,
     val systolic: String,
     val diastolic: String,
     val pulse: String,
     val note: String,
 )
 
-/** A checked entry, ready to save. */
+/** Blood pressure and pulse, always measured together. */
+data class BloodPressure(val systolic: Int, val diastolic: Int, val pulse: Int)
+
+/** A checked entry, ready to save: glucose, blood pressure, or both. */
 data class ValidEntry(
     val measuredAt: Instant,
-    val glucoseMgDl: Int,
-    val systolic: Int,
-    val diastolic: Int,
-    val pulse: Int,
+    val glucoseMgDl: Int?,
+    val glucoseContext: GlucoseContext,
+    val bloodPressure: BloodPressure?,
     val note: String?,
 )
 
@@ -77,13 +83,24 @@ object EntryValidator {
         }
 
         if (input.measuredAt.isAfter(now)) errors[EntryField.DATE] = FieldError.InFuture
-        val glucose = number(EntryField.GLUCOSE, input.glucose, GLUCOSE)
-        val systolic = number(EntryField.SYSTOLIC, input.systolic, SYSTOLIC)
-        val diastolic = number(EntryField.DIASTOLIC, input.diastolic, DIASTOLIC)
-        val pulse = number(EntryField.PULSE, input.pulse, PULSE)
-        if (systolic != null && diastolic != null && diastolic >= systolic) {
-            errors[EntryField.DIASTOLIC] = FieldError.DiastolicNotBelowSystolic
+
+        val hasGlucose = input.glucose.isNotBlank()
+        val glucose = if (hasGlucose) number(EntryField.GLUCOSE, input.glucose, GLUCOSE) else null
+
+        // Blood pressure and pulse: all three or none.
+        val hasPressure = listOf(input.systolic, input.diastolic, input.pulse).any { it.isNotBlank() }
+        var pressure: BloodPressure? = null
+        if (hasPressure) {
+            val systolic = number(EntryField.SYSTOLIC, input.systolic, SYSTOLIC)
+            val diastolic = number(EntryField.DIASTOLIC, input.diastolic, DIASTOLIC)
+            val pulse = number(EntryField.PULSE, input.pulse, PULSE)
+            if (systolic != null && diastolic != null && diastolic >= systolic) {
+                errors[EntryField.DIASTOLIC] = FieldError.DiastolicNotBelowSystolic
+            }
+            if (systolic != null && diastolic != null && pulse != null) pressure = BloodPressure(systolic, diastolic, pulse)
         }
+        if (!hasGlucose && !hasPressure) errors[EntryField.MEASUREMENTS] = FieldError.NothingMeasured
+
         val note = input.note.trim()
         if (note.length > NOTE_MAX) errors[EntryField.NOTE] = FieldError.TooLong(NOTE_MAX)
 
@@ -91,10 +108,9 @@ object EntryValidator {
         return ValidationResult.Valid(
             ValidEntry(
                 measuredAt = input.measuredAt,
-                glucoseMgDl = glucose!!,
-                systolic = systolic!!,
-                diastolic = diastolic!!,
-                pulse = pulse!!,
+                glucoseMgDl = glucose,
+                glucoseContext = input.glucoseContext,
+                bloodPressure = pressure,
                 note = note.ifEmpty { null },
             ),
         )
