@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -68,6 +69,7 @@ fun LockGate(state: LockState, container: AppContainer) {
             }
         }
         is LockState.KeyLost -> KeyLostScreen(busy = ui.busy) { scope.launch { vm.startOver() } }
+        is LockState.OpenFailed -> OpenFailedScreen(state.detail, onRetry = vm::retryAfterFailure)
         is LockState.Unlocked -> Unit
     }
 }
@@ -101,15 +103,37 @@ fun GateBody(text: String) {
     )
 }
 
+/** Selectable, so the technical detail can be copied into a bug report. */
 @Composable
 fun GateError(error: String?) {
     if (error != null) {
-        Text(
-            stringResource(R.string.auth_error, error),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.error,
-            textAlign = TextAlign.Center,
-        )
+        SelectionContainer {
+            Text(
+                stringResource(R.string.auth_error, error),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
+@Composable
+private fun OpenFailedScreen(detail: String, onRetry: () -> Unit) {
+    GateColumn {
+        GateTitle(stringResource(R.string.openfailed_title))
+        GateBody(stringResource(R.string.openfailed_body))
+        SelectionContainer {
+            Text(
+                stringResource(R.string.openfailed_detail, detail),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+                textAlign = TextAlign.Center,
+            )
+        }
+        Button(onClick = onRetry, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.openfailed_retry))
+        }
     }
 }
 

@@ -17,6 +17,7 @@ import dev.spike.desalute.security.LockManager
 import dev.spike.desalute.security.SqliteDatabaseFiles
 import dev.spike.desalute.security.WrappedKeyFile
 import java.io.File
+import net.zetetic.database.sqlcipher.SQLiteNotADatabaseException
 import java.time.Clock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -58,6 +59,11 @@ class AppContainer(context: Context) {
         openSession = { rawKey ->
             val db = AppDatabase.open(appContext, rawKey)
             DatabaseSession(EntryRepository(db.entryDao()), closeDatabase = db::close)
+        },
+        isWrongKey = { t ->
+            generateSequence(t) { it.cause }.any {
+                it is SQLiteNotADatabaseException || it.message?.contains("file is not a database") == true
+            }
         },
     )
 

@@ -7,6 +7,7 @@ import android.hardware.biometrics.BiometricPrompt
 import android.os.CancellationSignal
 import javax.crypto.Cipher
 import kotlin.coroutines.resume
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.suspendCancellableCoroutine
 
 sealed interface AuthResult {
@@ -20,6 +21,20 @@ sealed interface AuthResult {
 /** Fingerprint (or other strong biometric) with the device PIN/pattern/password as fallback. */
 class BiometricAuthenticator {
     suspend fun authenticate(
+        activity: Activity,
+        cipher: Cipher,
+        title: String,
+        subtitle: String,
+    ): AuthResult = try {
+        prompt(activity, cipher, title, subtitle)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        // Some devices reject the prompt itself (e.g. an unsupported authenticator combination).
+        AuthResult.Error(e.technicalDetail())
+    }
+
+    private suspend fun prompt(
         activity: Activity,
         cipher: Cipher,
         title: String,
