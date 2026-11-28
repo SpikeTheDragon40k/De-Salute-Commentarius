@@ -7,7 +7,7 @@ import androidx.room.RoomDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 
-@Database(entities = [Entry::class, GlucoseReading::class], version = 1, exportSchema = true)
+@Database(entities = [Entry::class, GlucoseReading::class], version = 2, exportSchema = true)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun entryDao(): EntryDao
 

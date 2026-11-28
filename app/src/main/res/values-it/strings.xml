@@ -7,7 +7,7 @@
     <!-- Diary -->
     <string name="diary_title">Diario</string>
     <string name="diary_empty_title">Ancora nessuna misurazione</string>
-    <string name="diary_empty_body">Una volta alla settimana annota glicemia a digiuno, pressione e battito. Tutto resta su questo telefono.</string>
+    <string name="diary_empty_body">Una volta alla settimana annota glicemia a digiuno, pressione e battito. Puoi anche aggiungere una misurazione di glicemia o pressione in qualsiasi momento. Tutto resta su questo telefono.</string>
 
     <!-- Settings -->
     <string name="settings_title">Impostazioni</string>
@@ -26,7 +26,7 @@
 
     <!-- First run -->
     <string name="setup_title">Ti diamo il benvenuto</string>
-    <string name="setup_what">Questo diario raccoglie una misurazione alla settimana: glicemia a digiuno, pressione e battito.</string>
+    <string name="setup_what">Questo diario raccoglie una misurazione alla settimana: glicemia a digiuno, pressione e battito. Puoi aggiungere altre misurazioni quando vuoi.</string>
     <string name="setup_privacy">Tutto resta su questo telefono. L\'app non ha accesso a internet.</string>
     <string name="setup_lock">Il diario è cifrato e si apre solo con la tua impronta o con il blocco schermo.</string>
     <string name="setup_backup">Senza un backup, il diario non può essere recuperato se perdi il telefono o rimuovi il blocco schermo. Puoi creare un backup cifrato in qualsiasi momento dalle Impostazioni.</string>
@@ -67,7 +67,7 @@
     <!-- Entry form -->
     <string name="entry_title_new">Nuova misurazione</string>
     <string name="entry_title_edit">Modifica misurazione</string>
-    <string name="field_glucose">Glicemia a digiuno (mg/dL)</string>
+    <string name="field_glucose">Glicemia (mg/dL)</string>
     <string name="field_systolic">Sistolica (mmHg)</string>
     <string name="field_diastolic">Diastolica (mmHg)</string>
     <string name="field_pulse">Battito (bpm)</string>
@@ -132,7 +132,7 @@
     <string name="report_col_note">Nota</string>
     <string name="report_no_entry">Nessuna misurazione (settimana %1$d)</string>
     <string name="report_summary_counts">Misurazioni: %1$d · Settimane mancanti: %2$d</string>
-    <string name="report_summary_averages">Medie: glicemia %1$s mg/dL · pressione %2$s mmHg · battito %3$d bpm</string>
+    <string name="report_summary_averages">Medie: glicemia a digiuno %1$s mg/dL · pressione %2$s mmHg · battito %3$s bpm</string>
     <string name="report_no_entries">Nessuna misurazione in questo periodo.</string>
     <string name="report_footer">Generato sul dispositivo, nessun dato inviato online</string>
     <string name="report_page">Pagina %1$d di %2$d</string>
@@ -181,4 +181,11 @@
     </plurals>
     <string name="romanus_unlocked">Ave! Tema Romano sbloccato</string>
     <string name="about_third_party">Realizzata con AndroidX, Kotlin e Okio (Apache License 2.0), SQLCipher (licenza in stile BSD) e il font Cinzel (SIL Open Font License 1.1).</string>
+    <string name="entry_hint">Inserisci la glicemia, la pressione con il battito, oppure entrambe. Una settimana è completa con glicemia a digiuno e pressione.</string>
+    <string name="error_nothing_measured">Inserisci la glicemia o la pressione.</string>
+    <string name="glucose_fasting">A digiuno</string>
+    <string name="glucose_pre_meal">Prima del pasto</string>
+    <string name="glucose_post_meal">Dopo il pasto</string>
+    <string name="glucose_bedtime">Prima di dormire</string>
+    <string name="glucose_other">Altro</string>
 </resources>

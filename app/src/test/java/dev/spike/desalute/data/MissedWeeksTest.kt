@@ -49,4 +49,15 @@ class MissedWeeksTest {
         assertEquals(d("2026-11-16"), IsoWeek.of(d("2026-11-22")).monday)
         assertEquals(d("2026-11-23"), IsoWeek.of(d("2026-11-23")).monday)
     }
+
+    @Test
+    fun partialEntriesStartTheCountButDoNotCoverAWeek() {
+        // Only a glucose reading in week 45, a complete entry in week 47; today is in week 48.
+        val missed = MissedWeeks.compute(
+            coveredDates = listOf(d("2026-11-16")),
+            today = d("2026-11-27"),
+            since = d("2026-11-03"),
+        )
+        assertEquals(listOf(46, 45), missed.map { it.number })
+    }
 }

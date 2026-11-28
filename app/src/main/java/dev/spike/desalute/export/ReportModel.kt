@@ -1,6 +1,7 @@
 package dev.spike.desalute.export
 
 import dev.spike.desalute.data.EntryWithReadings
+import dev.spike.desalute.data.GlucoseContext
 import dev.spike.desalute.data.IsoWeek
 import dev.spike.desalute.data.MissedWeeks
 import java.time.Instant
@@ -24,16 +25,20 @@ sealed interface ReportRow {
     data class EntryRow(
         val at: ZonedDateTime,
         val glucose: Int?,
-        val systolic: Int,
-        val diastolic: Int,
-        val pulse: Int,
+        val glucoseContext: GlucoseContext?,
+        val systolic: Int?,
+        val diastolic: Int?,
+        val pulse: Int?,
         val note: String?,
+        /** Fasting glucose and blood pressure: covers its week. */
+        val complete: Boolean,
     ) : ReportRow
 
     data class MissedRow(val week: IsoWeek) : ReportRow
 }
 
-data class Averages(val glucose: Int?, val systolic: Int, val diastolic: Int, val pulse: Int)
+/** Glucose averages fasting readings only; pressure and pulse average the entries that have them. */
+data class Averages(val fastingGlucose: Int?, val systolic: Int?, val diastolic: Int?, val pulse: Int?)
 
 object ReportBuilder {
     fun build(all: List<EntryWithReadings>, range: DateRange, today: LocalDate): ReportModel {
@@ -42,15 +47,21 @@ object ReportBuilder {
             val e = item.entry
             ReportRow.EntryRow(
                 at = Instant.ofEpochMilli(e.measuredAt).atZone(zone),
-                glucose = item.fastingGlucose?.valueMgDl,
+                glucose = item.glucose?.valueMgDl,
+                glucoseContext = item.glucose?.context,
                 systolic = e.systolic,
                 diastolic = e.diastolic,
                 pulse = e.pulse,
                 note = e.note,
+                complete = item.isComplete,
             )
         }
         val inRange = allRows.filter { range.contains(it.at.toLocalDate()) }
-        val missed = MissedWeeks.compute(allRows.map { it.at.toLocalDate() }, today)
+        val missed = MissedWeeks.compute(
+            coveredDates = allRows.filter { it.complete }.map { it.at.toLocalDate() },
+            today = today,
+            since = allRows.minOfOrNull { it.at.toLocalDate() },
+        )
             .filter { week -> range.contains(week.monday) || range.contains(week.sunday) }
             .map { ReportRow.MissedRow(it) }
         // Oldest first; a missed week sorts as if dated on its Sunday, entries of a day by time.
@@ -73,12 +84,13 @@ object ReportBuilder {
 
     private fun averages(rows: List<ReportRow.EntryRow>): Averages? {
         if (rows.isEmpty()) return null
-        val glucose = rows.mapNotNull { it.glucose }
+        fun List<Int>.avg() = if (isEmpty()) null else average().roundToInt()
+        val pressure = rows.filter { it.systolic != null }
         return Averages(
-            glucose = if (glucose.isEmpty()) null else glucose.average().roundToInt(),
-            systolic = rows.map { it.systolic }.average().roundToInt(),
-            diastolic = rows.map { it.diastolic }.average().roundToInt(),
-            pulse = rows.map { it.pulse }.average().roundToInt(),
+            fastingGlucose = rows.filter { it.glucoseContext == GlucoseContext.FASTING }.mapNotNull { it.glucose }.avg(),
+            systolic = pressure.mapNotNull { it.systolic }.avg(),
+            diastolic = pressure.mapNotNull { it.diastolic }.avg(),
+            pulse = pressure.mapNotNull { it.pulse }.avg(),
         )
     }
 }

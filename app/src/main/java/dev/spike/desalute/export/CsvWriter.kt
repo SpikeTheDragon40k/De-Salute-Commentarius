@@ -4,10 +4,11 @@ import java.time.format.DateTimeFormatter
 
 /**
  * RFC 4180 CSV with a fixed English header, ISO 8601 dates and a UTF-8 BOM (so Excel detects the
- * encoding). Missed weeks are not rows in the CSV: it is for spreadsheets, not reading.
+ * encoding). Empty cells mean "not measured"; glucose_context is fasting, pre_meal, post_meal, bedtime
+ * or other. Missed weeks are not rows in the CSV: it is for spreadsheets, not reading.
  */
 object CsvWriter {
-    const val HEADER = "date,glucose_mg_dl,systolic_mmhg,diastolic_mmhg,pulse_bpm,note"
+    const val HEADER = "date,glucose_mg_dl,glucose_context,systolic_mmhg,diastolic_mmhg,pulse_bpm,note"
     private val BOM = Char(0xFEFF).toString()
 
     /** Semicolon for an Italian UI, so Excel in an Italian locale splits the columns. */
@@ -20,9 +21,10 @@ object CsvWriter {
             val fields = listOf(
                 e.at.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME),
                 e.glucose?.toString().orEmpty(),
-                e.systolic.toString(),
-                e.diastolic.toString(),
-                e.pulse.toString(),
+                e.glucoseContext?.name?.lowercase().orEmpty(),
+                e.systolic?.toString().orEmpty(),
+                e.diastolic?.toString().orEmpty(),
+                e.pulse?.toString().orEmpty(),
                 text(e.note.orEmpty()),
             )
             fields.joinTo(sb, delimiter.toString()) { field(it, delimiter) }

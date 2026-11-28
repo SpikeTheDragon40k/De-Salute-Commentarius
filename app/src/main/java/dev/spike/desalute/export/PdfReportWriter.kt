@@ -12,6 +12,8 @@ import android.text.TextPaint
 import android.text.TextUtils
 import androidx.core.graphics.withTranslation
 import dev.spike.desalute.R
+import dev.spike.desalute.data.GlucoseContext
+import dev.spike.desalute.ui.components.labelRes
 import java.io.OutputStream
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -32,10 +34,10 @@ class PdfReportWriter(private val context: Context) {
 
     // Column x positions and widths, in points.
     private val colDate = MARGIN
-    private val colGlucose = MARGIN + 150f
-    private val colPressure = MARGIN + 215f
-    private val colPulse = MARGIN + 285f
-    private val colNote = MARGIN + 330f
+    private val colGlucose = MARGIN + 138f
+    private val colPressure = MARGIN + 238f
+    private val colPulse = MARGIN + 300f
+    private val colNote = MARGIN + 340f
     private val noteWidth = (PAGE_WIDTH - MARGIN - colNote).toInt()
 
     private fun textPaint(size: Float, bold: Boolean = false) = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -142,9 +144,18 @@ class PdfReportWriter(private val context: Context) {
         when (row) {
             is ReportRow.EntryRow -> {
                 c.drawText("${row.at.toLocalDate().format(dates)}  ${row.at.toLocalTime().format(times)}", colDate, baseline, body)
-                c.drawText(row.glucose?.toString() ?: "–", colGlucose, baseline, body)
-                c.drawText(s(R.string.pressure_value, row.systolic, row.diastolic), colPressure, baseline, body)
-                c.drawText(row.pulse.toString(), colPulse, baseline, body)
+                val glucose = row.glucose?.toString() ?: "–"
+                c.drawText(glucose, colGlucose, baseline, body)
+                if (row.glucose != null && row.glucoseContext != null && row.glucoseContext != GlucoseContext.FASTING) {
+                    c.drawText(s(row.glucoseContext.labelRes()), colGlucose + body.measureText(glucose) + 4f, baseline, small)
+                }
+                val pressure = if (row.systolic != null && row.diastolic != null) {
+                    s(R.string.pressure_value, row.systolic, row.diastolic)
+                } else {
+                    "–"
+                }
+                c.drawText(pressure, colPressure, baseline, body)
+                c.drawText(row.pulse?.toString() ?: "–", colPulse, baseline, body)
                 row.note?.takeIf { it.isNotBlank() }?.let { note ->
                     c.withTranslation(colNote, top + 2f) { noteLayout(note).draw(this) }
                 }
@@ -167,9 +178,9 @@ class PdfReportWriter(private val context: Context) {
         } else {
             s(
                 R.string.report_summary_averages,
-                a.glucose?.toString() ?: "–",
-                s(R.string.pressure_value, a.systolic, a.diastolic),
-                a.pulse,
+                a.fastingGlucose?.toString() ?: "–",
+                if (a.systolic != null && a.diastolic != null) s(R.string.pressure_value, a.systolic, a.diastolic) else "–",
+                a.pulse?.toString() ?: "–",
             )
         }
         c.drawText(text, MARGIN, y, body)

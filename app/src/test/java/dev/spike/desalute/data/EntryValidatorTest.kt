@@ -16,21 +16,55 @@ class EntryValidatorTest {
         pulse: String = "70",
         note: String = "",
         at: Instant = now,
-    ) = EntryInput(at, glucose, systolic, diastolic, pulse, note)
+        context: GlucoseContext = GlucoseContext.FASTING,
+    ) = EntryInput(at, glucose, context, systolic, diastolic, pulse, note)
+
+    private fun valid(i: EntryInput) = (EntryValidator.validate(i, now) as ValidationResult.Valid).entry
 
     private fun errors(i: EntryInput) =
         (EntryValidator.validate(i, now) as ValidationResult.Invalid).errors
 
     @Test
-    fun validEntry() {
-        val r = EntryValidator.validate(input(note = "  after a walk  "), now) as ValidationResult.Valid
-        assertEquals(ValidEntry(now, 95, 130, 85, 70, "after a walk"), r.entry)
+    fun completeEntry() {
+        assertEquals(
+            ValidEntry(now, 95, GlucoseContext.FASTING, BloodPressure(130, 85, 70), "after a walk"),
+            valid(input(note = "  after a walk  ")),
+        )
+    }
+
+    @Test
+    fun glucoseOnly() {
+        val v = valid(input(glucose = "142", systolic = "", diastolic = "", pulse = "", context = GlucoseContext.POST_MEAL))
+        assertEquals(142, v.glucoseMgDl)
+        assertEquals(GlucoseContext.POST_MEAL, v.glucoseContext)
+        assertNull(v.bloodPressure)
+    }
+
+    @Test
+    fun bloodPressureOnly() {
+        val v = valid(input(glucose = ""))
+        assertNull(v.glucoseMgDl)
+        assertEquals(BloodPressure(130, 85, 70), v.bloodPressure)
+    }
+
+    @Test
+    fun nothingMeasured() {
+        val e = errors(input(glucose = " ", systolic = "", diastolic = "", pulse = ""))
+        assertEquals(mapOf(EntryField.MEASUREMENTS to FieldError.NothingMeasured), e)
+    }
+
+    @Test
+    fun bloodPressureNeedsAllThreeValues() {
+        val e = errors(input(glucose = "", systolic = "130", diastolic = "", pulse = ""))
+        assertEquals(FieldError.Required, e[EntryField.DIASTOLIC])
+        assertEquals(FieldError.Required, e[EntryField.PULSE])
+        assertEquals(null, e[EntryField.MEASUREMENTS])
+        assertEquals(FieldError.Required, errors(input(pulse = ""))[EntryField.PULSE])
     }
 
     @Test
     fun blankNoteBecomesNull() {
-        val r = EntryValidator.validate(input(note = "   "), now) as ValidationResult.Valid
-        assertNull(r.entry.note)
+        assertNull(valid(input(note = "   ")).note)
     }
 
     @Test
@@ -48,13 +82,6 @@ class EntryValidatorTest {
         assertEquals(FieldError.OutOfRange(60, 260), e[EntryField.SYSTOLIC])
         assertEquals(FieldError.OutOfRange(30, 160), e[EntryField.DIASTOLIC])
         assertEquals(FieldError.OutOfRange(30, 220), e[EntryField.PULSE])
-    }
-
-    @Test
-    fun requiredFields() {
-        val e = errors(input(glucose = "", systolic = " ", diastolic = "", pulse = ""))
-        assertEquals(4, e.size)
-        assertTrue(e.values.all { it == FieldError.Required })
     }
 
     @Test

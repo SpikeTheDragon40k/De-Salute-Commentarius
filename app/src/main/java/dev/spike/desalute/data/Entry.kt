@@ -5,7 +5,11 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
-/** One weekly diary entry. Glucose values live in [GlucoseReading]. */
+/**
+ * One measurement session. Blood pressure and pulse are measured together, so they are either all
+ * present or all null; glucose values live in [GlucoseReading]. An entry has glucose, blood
+ * pressure, or both.
+ */
 @Entity(tableName = "entries", indices = [Index("measuredAt")])
 data class Entry(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -13,12 +17,12 @@ data class Entry(
     val measuredAt: Long,
     /** Time zone at the moment of entry, for correct display after travel. */
     val zoneId: String,
+    /** mmHg; null when only glucose was measured. */
+    val systolic: Int?,
     /** mmHg */
-    val systolic: Int,
-    /** mmHg */
-    val diastolic: Int,
+    val diastolic: Int?,
     /** bpm */
-    val pulse: Int,
+    val pulse: Int?,
     val note: String?,
     val createdAt: Long,
     val updatedAt: Long,

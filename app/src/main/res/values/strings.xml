@@ -9,7 +9,7 @@
     <!-- Diary -->
     <string name="diary_title">Diary</string>
     <string name="diary_empty_title">No entries yet</string>
-    <string name="diary_empty_body">Once a week, write down your fasting glucose, blood pressure and pulse. Everything stays on this phone.</string>
+    <string name="diary_empty_body">Once a week, write down your fasting glucose, blood pressure and pulse. You can also add a glucose or blood pressure reading at any time. Everything stays on this phone.</string>
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
@@ -28,7 +28,7 @@
 
     <!-- First run -->
     <string name="setup_title">Welcome</string>
-    <string name="setup_what">This diary keeps one entry a week: fasting glucose, blood pressure and pulse.</string>
+    <string name="setup_what">This diary keeps one entry a week: fasting glucose, blood pressure and pulse. You can add extra measurements whenever you like.</string>
     <string name="setup_privacy">Everything stays on this phone. The app has no internet access.</string>
     <string name="setup_lock">The diary is encrypted and opens only with your fingerprint or screen lock.</string>
     <string name="setup_backup">Without a backup, the diary cannot be recovered if you lose this phone or remove its screen lock. You can create an encrypted backup at any time in Settings.</string>
@@ -69,7 +69,7 @@
     <!-- Entry form -->
     <string name="entry_title_new">New entry</string>
     <string name="entry_title_edit">Edit entry</string>
-    <string name="field_glucose">Fasting glucose (mg/dL)</string>
+    <string name="field_glucose">Glucose (mg/dL)</string>
     <string name="field_systolic">Systolic (mmHg)</string>
     <string name="field_diastolic">Diastolic (mmHg)</string>
     <string name="field_pulse">Pulse (bpm)</string>
@@ -134,7 +134,7 @@
     <string name="report_col_note">Note</string>
     <string name="report_no_entry">No entry (week %1$d)</string>
     <string name="report_summary_counts" tools:ignore="PluralsCandidate">Entries: %1$d · Missed weeks: %2$d</string>
-    <string name="report_summary_averages">Averages: glucose %1$s mg/dL · pressure %2$s mmHg · pulse %3$d bpm</string>
+    <string name="report_summary_averages">Averages: fasting glucose %1$s mg/dL · pressure %2$s mmHg · pulse %3$s bpm</string>
     <string name="report_no_entries">No entries in this period.</string>
     <string name="report_footer">Generated on device, no data sent online</string>
     <string name="report_page">Page %1$d of %2$d</string>
@@ -183,4 +183,11 @@
     </plurals>
     <string name="romanus_unlocked">Ave! Roman theme unlocked</string>
     <string name="about_third_party">Built with AndroidX, Kotlin and Okio (Apache License 2.0), SQLCipher (BSD-style licence) and the Cinzel font (SIL Open Font License 1.1).</string>
+    <string name="entry_hint">Fill in glucose, blood pressure with pulse, or both. A week counts as done with fasting glucose and blood pressure.</string>
+    <string name="error_nothing_measured">Enter glucose or blood pressure.</string>
+    <string name="glucose_fasting">Fasting</string>
+    <string name="glucose_pre_meal">Before meal</string>
+    <string name="glucose_post_meal">After meal</string>
+    <string name="glucose_bedtime">Bedtime</string>
+    <string name="glucose_other">Other</string>
 </resources>

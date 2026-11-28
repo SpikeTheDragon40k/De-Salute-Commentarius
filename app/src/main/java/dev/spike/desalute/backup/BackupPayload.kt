@@ -27,7 +27,9 @@ data class BackupPayload(
  * the entry form, so a restored diary can only contain what the app itself could have saved.
  */
 object BackupCodec {
-    const val PAYLOAD_VERSION = 1L
+    /** 2: blood pressure and pulse may be null, glucose readings of any type. Version 1 still reads. */
+    const val PAYLOAD_VERSION = 2L
+    private const val MAX_READINGS_PER_ENTRY = 20
 
     fun encode(p: BackupPayload): ByteArray = Json.write(
         mapOf(
@@ -79,6 +81,10 @@ object BackupCodec {
 
     private fun Map<*, *>.long(key: String): Long = this[key] as? Long ?: invalid()
     private fun Map<*, *>.int(key: String): Int = long(key).also { if (it !in Int.MIN_VALUE..Int.MAX_VALUE) invalid() }.toInt()
+    private fun Map<*, *>.optionalInt(key: String): Int? = when (this[key]) {
+        null -> null
+        else -> int(key)
+    }
     private fun Map<*, *>.string(key: String): String = this[key] as? String ?: invalid()
     private fun Map<*, *>.bool(key: String): Boolean = this[key] as? Boolean ?: invalid()
 
@@ -99,11 +105,14 @@ object BackupCodec {
             } catch (_: DateTimeException) {
                 invalid()
             }
-            val systolic = m.int("systolic")
-            val diastolic = m.int("diastolic")
-            val pulse = m.int("pulse")
-            if (systolic !in EntryValidator.SYSTOLIC || diastolic !in EntryValidator.DIASTOLIC ||
-                diastolic >= systolic || pulse !in EntryValidator.PULSE
+            val systolic = m.optionalInt("systolic")
+            val diastolic = m.optionalInt("diastolic")
+            val pulse = m.optionalInt("pulse")
+            // Blood pressure and pulse: all three or none, each plausible.
+            val pressureCount = listOf(systolic, diastolic, pulse).count { it != null }
+            if (pressureCount != 0 && pressureCount != 3) invalid()
+            if (systolic != null && (systolic !in EntryValidator.SYSTOLIC || diastolic!! !in EntryValidator.DIASTOLIC ||
+                    diastolic >= systolic || pulse!! !in EntryValidator.PULSE)
             ) {
                 invalid()
             }
@@ -124,7 +133,8 @@ object BackupCodec {
                 }
                 GlucoseReading(context = context, valueMgDl = value, measuredAt = at)
             }
-            if (readings.count { it.context == GlucoseContext.FASTING } != 1) invalid()
+            if (readings.size > MAX_READINGS_PER_ENTRY) invalid()
+            if (readings.isEmpty() && systolic == null) invalid() // nothing measured
             EntryWithReadings(
                 Entry(
                     measuredAt = measuredAt,

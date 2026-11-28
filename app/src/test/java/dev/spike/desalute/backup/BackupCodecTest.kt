@@ -19,9 +19,9 @@ class BackupCodecTest {
 
     private fun entry(
         at: Long = now - 86_400_000,
-        sys: Int = 130,
-        dia: Int = 85,
-        pulse: Int = 70,
+        sys: Int? = 130,
+        dia: Int? = 85,
+        pulse: Int? = 70,
         note: String? = "note \"quoted\"\nline",
         readings: List<GlucoseReading> = listOf(GlucoseReading(context = GlucoseContext.FASTING, valueMgDl = 95)),
     ) = EntryWithReadings(Entry(0, at, "Europe/Rome", sys, dia, pulse, note, at, at + 5), readings)
@@ -69,8 +69,9 @@ class BackupCodecTest {
         invalid(payload(entry(note = "x".repeat(501))))
         invalid(payload(entry(at = now + 3 * 86_400_000L)))
         invalid(payload(entry(readings = listOf(GlucoseReading(context = GlucoseContext.FASTING, valueMgDl = 900)))))
-        invalid(payload(entry(readings = emptyList())))
-        invalid(payload(entry(readings = List(2) { GlucoseReading(context = GlucoseContext.FASTING, valueMgDl = 90) })))
+        invalid(payload(entry(sys = null, dia = null, pulse = null, readings = emptyList()))) // nothing measured
+        invalid(payload(entry(pulse = null))) // pressure without pulse
+        invalid(payload(entry(readings = List(21) { GlucoseReading(context = GlucoseContext.OTHER, valueMgDl = 90) })))
     }
 
     private fun decodeText(json: String) = assertThrows(BackupException::class.java) {
@@ -91,7 +92,7 @@ class BackupCodecTest {
     @Test
     fun newerPayloadVersionIsRefused() {
         val good = String(BackupCodec.encode(payload()))
-        assertEquals(BackupException.Reason.UNSUPPORTED_VERSION, decodeText(good.replace("\"payloadVersion\":1", "\"payloadVersion\":2")))
+        assertEquals(BackupException.Reason.UNSUPPORTED_VERSION, decodeText(good.replace("\"payloadVersion\":2", "\"payloadVersion\":3")))
     }
 
     @Test
@@ -99,5 +100,28 @@ class BackupCodecTest {
         val good = String(BackupCodec.encode(payload()))
         val back = BackupCodec.decode(good.replace("\"DRACULA\"", "\"NEON\"").toByteArray(), now)
         assertEquals(ThemeOption.SYSTEM, back.settings.theme)
+    }
+
+    @Test
+    fun partialEntriesRoundTrip() {
+        val p = payload(
+            entry(sys = null, dia = null, pulse = null, readings = listOf(GlucoseReading(context = GlucoseContext.BEDTIME, valueMgDl = 130))),
+            entry(readings = emptyList()),
+        )
+        assertEquals(p.entries, roundTrip(p).entries)
+    }
+
+    @Test
+    fun versionOneBackupsStillRestore() {
+        // Exactly what v1.0.0 wrote: payloadVersion 1, every entry complete.
+        val v1 = """{"app":"De Salute Commentarius","payloadVersion":1,"createdAt":$now,"entries":[""" +
+            """{"measuredAt":${now - 1000},"zoneId":"Europe/Rome","systolic":130,"diastolic":85,"pulse":70,"note":null,""" +
+            """"createdAt":1,"updatedAt":2,"glucose":[{"context":"FASTING","valueMgDl":95,"measuredAt":null}]}],""" +
+            """"settings":{"reminderEnabled":true,"reminderDay":"MONDAY","reminderMinuteOfDay":480,"language":"SYSTEM",""" +
+            """"theme":"SYSTEM","romanusUnlocked":false,"autoLock":"ONE_MINUTE","pdfName":""}}"""
+        val back = BackupCodec.decode(v1.toByteArray(), now)
+        assertEquals(1, back.entries.size)
+        assertEquals(130, back.entries.single().entry.systolic)
+        assertEquals(95, back.entries.single().fastingGlucose?.valueMgDl)
     }
 }

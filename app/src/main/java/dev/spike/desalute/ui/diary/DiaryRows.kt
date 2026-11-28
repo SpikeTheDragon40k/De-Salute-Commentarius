@@ -20,8 +20,11 @@ fun buildDiaryRows(entries: List<EntryWithReadings>, today: LocalDate): List<Dia
         val zone = runCatching { ZoneId.of(item.entry.zoneId) }.getOrDefault(ZoneId.systemDefault())
         DiaryRow.EntryRow(item, Instant.ofEpochMilli(item.entry.measuredAt).atZone(zone))
     }
-    val missed = MissedWeeks.compute(entryRows.map { it.at.toLocalDate() }, today)
-        .map { DiaryRow.MissedRow(it) }
+    val missed = MissedWeeks.compute(
+        coveredDates = entryRows.filter { it.item.isComplete }.map { it.at.toLocalDate() },
+        today = today,
+        since = entryRows.minOfOrNull { it.at.toLocalDate() },
+    ).map { DiaryRow.MissedRow(it) }
 
     // A missed week sorts as if it were dated on its Sunday: after every earlier week's entries,
     // before every later week's.
