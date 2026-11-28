@@ -9,6 +9,8 @@ import dev.spike.desalute.AppContainer
 import dev.spike.desalute.security.AuthResult
 import dev.spike.desalute.security.BiometricAuthenticator
 import dev.spike.desalute.security.LockManager
+import dev.spike.desalute.security.technicalDetail
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -26,13 +28,25 @@ class LockViewModel(
 
     /** Runs in the caller's (screen's) scope so leaving the screen cancels the prompt. */
     suspend fun setUp(activity: Activity, title: String, subtitle: String) = run {
-        val cipher = lockManager.prepareSetup() ?: return@run
-        authorise(activity, cipher, title, subtitle) { lockManager.completeSetup(it) }
+        when (val p = lockManager.prepareSetup()) {
+            is LockManager.Prepared.Ready -> authorise(activity, p.cipher, title, subtitle) { lockManager.completeSetup(it) }
+            is LockManager.Prepared.Failed -> showError(p.detail)
+            LockManager.Prepared.NotNow -> Unit
+        }
     }
 
     suspend fun unlock(activity: Activity, title: String, subtitle: String) = run {
-        val cipher = lockManager.prepareUnlock() ?: return@run
-        authorise(activity, cipher, title, subtitle) { lockManager.completeUnlock(it) }
+        when (val p = lockManager.prepareUnlock()) {
+            is LockManager.Prepared.Ready -> authorise(activity, p.cipher, title, subtitle) { lockManager.completeUnlock(it) }
+            is LockManager.Prepared.Failed -> showError(p.detail)
+            LockManager.Prepared.NotNow -> Unit
+        }
+    }
+
+    fun retryAfterFailure() = lockManager.retryAfterFailure()
+
+    private fun showError(detail: String) {
+        _ui.value = _ui.value.copy(error = detail)
     }
 
     suspend fun startOver() = run { withContext(Dispatchers.IO) { lockManager.startOver() } }
@@ -44,6 +58,11 @@ class LockViewModel(
         _ui.value = LockUiState(busy = true)
         try {
             block()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (t: Throwable) {
+            // Last line of defence: an unexpected error is shown, never a crash.
+            showError(t.technicalDetail())
         } finally {
             _ui.value = _ui.value.copy(busy = false)
         }

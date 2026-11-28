@@ -16,6 +16,7 @@ class LockManagerTest {
     private val dbFiles = FakeDatabaseFiles()
     private var deviceSecure = true
     private var failOpen = false
+    private var openFailure: Throwable? = null
     private val openedKeys = mutableListOf<ByteArray>()
     private val sessions = mutableListOf<FakeSession>()
     private val keyFile by lazy { File(tmp.root, "key.bin") }
@@ -27,14 +28,16 @@ class LockManagerTest {
         openSession = { key ->
             openedKeys += key
             if (failOpen) error("file is not a database")
+            openFailure?.let { throw it }
             dbFiles.present = true
             FakeSession().also(sessions::add)
         },
+        isWrongKey = { it.message?.contains("file is not a database") == true },
     )
 
-    private fun LockManager.setUpNow() = completeSetup(prepareSetup()!!)
+    private fun LockManager.setUpNow() = completeSetup((prepareSetup() as LockManager.Prepared.Ready).cipher)
 
-    private fun LockManager.unlockNow() = completeUnlock(prepareUnlock()!!)
+    private fun LockManager.unlockNow() = completeUnlock((prepareUnlock() as LockManager.Prepared.Ready).cipher)
 
     @Test
     fun freshInstallNeedsSetup() {
@@ -46,7 +49,7 @@ class LockManagerTest {
         deviceSecure = false
         val m = manager()
         assertEquals(LockState.NoDeviceLock, m.state.value)
-        assertNull(m.prepareSetup())
+        assertEquals(LockManager.Prepared.NotNow, m.prepareSetup())
     }
 
     @Test
@@ -119,7 +122,7 @@ class LockManagerTest {
         manager().setUpNow()
         keyStore.invalidated = true
         val m = manager()
-        assertNull(m.prepareUnlock())
+        assertEquals(LockManager.Prepared.NotNow, m.prepareUnlock())
         assertEquals(LockState.KeyLost(KeyUnavailableException.Reason.INVALIDATED), m.state.value)
     }
 
@@ -186,7 +189,57 @@ class LockManagerTest {
     @Test
     fun unlockIsIgnoredWhenNotLocked() {
         val m = manager()
-        assertNull(m.prepareUnlock())
+        assertEquals(LockManager.Prepared.NotNow, m.prepareUnlock())
         assertEquals(LockState.NeedsSetup, m.state.value)
+    }
+
+    @Test
+    fun keystoreErrorOnUnlockIsReportedNotThrownAndKeepsTheDiary() {
+        manager().setUpNow()
+        keyStore.failWith = java.security.ProviderException("Keystore operation failed")
+        val m = manager()
+        val p = m.prepareUnlock()
+        assertTrue(p is LockManager.Prepared.Failed)
+        assertTrue((p as LockManager.Prepared.Failed).detail.contains("ProviderException: Keystore operation failed"))
+        assertEquals(LockState.Locked, m.state.value)
+        keyStore.failWith = null
+        m.unlockNow()
+        assertTrue(m.state.value is LockState.Unlocked)
+    }
+
+    @Test
+    fun keystoreErrorOnSetupIsReportedNotThrown() {
+        keyStore.failWith = IllegalStateException("no StrongBox today")
+        val m = manager()
+        assertTrue(m.prepareSetup() is LockManager.Prepared.Failed)
+        assertEquals(LockState.NeedsSetup, m.state.value)
+    }
+
+    @Test
+    fun otherDatabaseErrorsNeverOfferToDeleteTheDiary() {
+        manager().setUpNow()
+        for (failure in listOf(IllegalStateException("A migration from 2 to 3 was required"), UnsatisfiedLinkError("libsqlcipher.so"))) {
+            openFailure = failure
+            val m = manager()
+            m.unlockNow()
+            val state = m.state.value
+            assertTrue("$failure -> $state", state is LockState.OpenFailed)
+            assertTrue(dbFiles.present)
+            assertTrue(keyFile.exists())
+            // Start over is refused: only a lost key allows it.
+            assertTrue(runCatching { m.startOver() }.isFailure)
+            openFailure = null
+            m.retryAfterFailure()
+            assertEquals(LockState.Locked, m.state.value)
+            m.unlockNow()
+            assertTrue(m.state.value is LockState.Unlocked)
+            m.lock()
+        }
+    }
+
+    @Test
+    fun technicalDetailNamesTheExceptionChain() {
+        val e = RuntimeException("outer", java.security.InvalidKeyException("inner"))
+        assertEquals("RuntimeException: outer ← InvalidKeyException: inner", e.technicalDetail())
     }
 }

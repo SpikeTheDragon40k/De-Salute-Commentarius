@@ -190,4 +190,8 @@
     <string name="glucose_post_meal">After meal</string>
     <string name="glucose_bedtime">Bedtime</string>
     <string name="glucose_other">Other</string>
+    <string name="openfailed_title">The diary could not be opened</string>
+    <string name="openfailed_body">Your key works and nothing has been deleted, but the app hit an error while opening the diary. Try again; if it keeps happening, please report the technical detail below (it contains no health data).</string>
+    <string name="openfailed_detail">Technical detail: %1$s</string>
+    <string name="openfailed_retry">Try again</string>
 </resources>

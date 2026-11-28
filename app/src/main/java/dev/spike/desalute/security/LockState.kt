@@ -13,4 +13,10 @@ sealed interface LockState {
 
     /** A database exists but can never be opened again. */
     data class KeyLost(val reason: KeyUnavailableException.Reason) : LockState
+
+    /**
+     * The key worked but the database could not be opened for another reason (an app or device
+     * problem, not a lost key). Nothing is deleted; the user can try again or report [detail].
+     */
+    data class OpenFailed(val detail: String) : LockState
 }

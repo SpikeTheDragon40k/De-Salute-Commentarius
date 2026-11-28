@@ -12,9 +12,13 @@ class FakeKeyStore : WrappingKeyStore {
     var key: SecretKey? = null
     var invalidated = false
 
+    /** Simulates an unexpected device Keystore failure (not a lost key). */
+    var failWith: RuntimeException? = null
+
     override fun exists() = key != null
 
     override fun create() {
+        failWith?.let { throw it }
         key = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
         invalidated = false
     }
@@ -32,6 +36,7 @@ class FakeKeyStore : WrappingKeyStore {
     }
 
     private fun usableKey(): SecretKey {
+        failWith?.let { throw it }
         if (invalidated) throw KeyUnavailableException(KeyUnavailableException.Reason.INVALIDATED)
         return key ?: throw KeyUnavailableException(KeyUnavailableException.Reason.MISSING)
     }

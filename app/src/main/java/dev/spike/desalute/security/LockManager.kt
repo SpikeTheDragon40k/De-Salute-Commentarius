@@ -15,7 +15,20 @@ class LockManager(
     private val databaseFiles: DatabaseFiles,
     private val isDeviceSecure: () -> Boolean,
     private val openSession: (rawKey: ByteArray) -> Session,
+    /** True when [openSession] failed because the key does not match the database. */
+    private val isWrongKey: (Throwable) -> Boolean,
 ) {
+    /** Outcome of a `prepare*` call. */
+    sealed interface Prepared {
+        data class Ready(val cipher: Cipher) : Prepared
+
+        /** Nothing to do now; the state says why (setup refused, key lost, not locked). */
+        data object NotNow : Prepared
+
+        /** Unexpected failure (e.g. a Keystore error on this device); the state is unchanged. */
+        data class Failed(val detail: String) : Prepared
+    }
+
     private val _state = MutableStateFlow(evaluate())
     val state: StateFlow<LockState> = _state.asStateFlow()
 
@@ -40,15 +53,18 @@ class LockManager(
         }
     }
 
-    /** @return the cipher to authorise, or null if setup cannot start. */
     @Synchronized
-    fun prepareSetup(): Cipher? {
-        if (_state.value != LockState.NeedsSetup) return null
+    fun prepareSetup(): Prepared {
+        if (_state.value != LockState.NeedsSetup) return Prepared.NotNow
         if (!isDeviceSecure()) {
             _state.value = LockState.NoDeviceLock
-            return null
+            return Prepared.NotNow
         }
-        return keyProvider.prepareSetup()
+        return try {
+            Prepared.Ready(keyProvider.prepareSetup())
+        } catch (e: Exception) {
+            Prepared.Failed(e.technicalDetail())
+        }
     }
 
     @Synchronized
@@ -57,15 +73,17 @@ class LockManager(
         open { keyProvider.completeSetup(authorisedCipher) }
     }
 
-    /** @return the cipher to authorise, or null if the key is gone (state becomes [LockState.KeyLost]). */
+    /** A lost key moves the state to [LockState.KeyLost]; any other failure leaves it Locked. */
     @Synchronized
-    fun prepareUnlock(): Cipher? {
-        if (_state.value != LockState.Locked) return null
+    fun prepareUnlock(): Prepared {
+        if (_state.value != LockState.Locked) return Prepared.NotNow
         return try {
-            keyProvider.prepareUnlock()
+            Prepared.Ready(keyProvider.prepareUnlock())
         } catch (e: KeyUnavailableException) {
             _state.value = LockState.KeyLost(e.reason)
-            null
+            Prepared.NotNow
+        } catch (e: Exception) {
+            Prepared.Failed(e.technicalDetail())
         }
     }
 
@@ -82,9 +100,14 @@ class LockManager(
             _state.value = LockState.Unlocked(openSession(key))
         } catch (e: KeyUnavailableException) {
             _state.value = LockState.KeyLost(e.reason)
-        } catch (_: Exception) {
-            // SQLCipher could not open the database with this key: it is damaged or not ours.
-            _state.value = LockState.KeyLost(KeyUnavailableException.Reason.CORRUPT)
+        } catch (t: Throwable) {
+            // Only a key that does not match the database means it is lost. Anything else (a
+            // failed migration, a missing native library) must never lead to "start over".
+            _state.value = if (isWrongKey(t)) {
+                LockState.KeyLost(KeyUnavailableException.Reason.CORRUPT)
+            } else {
+                LockState.OpenFailed(t.technicalDetail())
+            }
         } finally {
             key?.fill(0)
         }
@@ -97,6 +120,12 @@ class LockManager(
             _state.value = LockState.Locked
             current.session.close()
         }
+    }
+
+    /** After [LockState.OpenFailed]: back to the lock screen to try again. Nothing is deleted. */
+    @Synchronized
+    fun retryAfterFailure() {
+        if (_state.value is LockState.OpenFailed) _state.value = evaluate()
     }
 
     /** Permanently deletes the database and key. Only offered when the old diary is unreadable. */

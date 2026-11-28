@@ -188,4 +188,8 @@
     <string name="glucose_post_meal">Dopo il pasto</string>
     <string name="glucose_bedtime">Prima di dormire</string>
     <string name="glucose_other">Altro</string>
+    <string name="openfailed_title">Impossibile aprire il diario</string>
+    <string name="openfailed_body">La tua chiave funziona e non è stato eliminato nulla, ma l\'app ha incontrato un errore aprendo il diario. Riprova; se succede ancora, segnala il dettaglio tecnico qui sotto (non contiene dati sanitari).</string>
+    <string name="openfailed_detail">Dettaglio tecnico: %1$s</string>
+    <string name="openfailed_retry">Riprova</string>
 </resources>
