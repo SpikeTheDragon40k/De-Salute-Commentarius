@@ -192,4 +192,7 @@
     <string name="openfailed_body">La tua chiave funziona e non è stato eliminato nulla, ma l\'app ha incontrato un errore aprendo il diario. Riprova; se succede ancora, segnala il dettaglio tecnico qui sotto (non contiene dati sanitari).</string>
     <string name="openfailed_detail">Dettaglio tecnico: %1$s</string>
     <string name="openfailed_retry">Riprova</string>
+    <string name="prompt_upgrade_title">Aggiorna la chiave di sicurezza del diario</string>
+    <string name="prompt_upgrade_subtitle">Solo questa volta: conferma di nuovo, così il diario si apre anche dopo aver sbloccato il dispositivo col volto</string>
+    <string name="lock_legacy_key_hint">Se hai sbloccato il dispositivo col volto, bloccalo, sbloccalo con il PIN e riprova. Dopo, l\'app aggiorna la sua chiave e non succederà più.</string>
 </resources>

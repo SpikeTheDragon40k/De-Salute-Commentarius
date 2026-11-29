@@ -11,8 +11,17 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
-/** AES-256-GCM key in the Android Keystore, usable only right after the user authenticates. */
-class KeystoreManager(private val alias: String = DEFAULT_ALIAS) : WrappingKeyStore {
+/**
+ * AES-256-GCM key in the Android Keystore, usable only right after the user authenticates.
+ *
+ * [unlockedDeviceRequired] is false for current keys. Version 1 keys had it set, and on devices
+ * whose face unlock Android rates "weak" (Class 2) such a key stays unusable after a face unlock
+ * until the device is unlocked with the PIN. Authentication per use already protects the key.
+ */
+class KeystoreManager(
+    private val alias: String = CURRENT_ALIAS,
+    private val unlockedDeviceRequired: Boolean = false,
+) : WrappingKeyStore {
 
     private val keyStore: KeyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
 
@@ -39,7 +48,7 @@ class KeystoreManager(private val alias: String = DEFAULT_ALIAS) : WrappingKeySt
                 0,
                 KeyProperties.AUTH_BIOMETRIC_STRONG or KeyProperties.AUTH_DEVICE_CREDENTIAL,
             )
-            .setUnlockedDeviceRequired(true)
+            .setUnlockedDeviceRequired(unlockedDeviceRequired)
             .setInvalidatedByBiometricEnrollment(false)
             .setIsStrongBoxBacked(strongBox)
             .build()
@@ -72,7 +81,9 @@ class KeystoreManager(private val alias: String = DEFAULT_ALIAS) : WrappingKeySt
     }
 
     companion object {
-        const val DEFAULT_ALIAS = "desalute_db_wrapping_key"
+        /** Version 1 key (unlocked-device-required); only read, then replaced. */
+        const val LEGACY_ALIAS = "desalute_db_wrapping_key"
+        const val CURRENT_ALIAS = "desalute_db_wrapping_key_v2"
         const val TRANSFORMATION = "AES/GCM/NoPadding"
         const val GCM_TAG_BITS = 128
         private const val ANDROID_KEYSTORE = "AndroidKeyStore"

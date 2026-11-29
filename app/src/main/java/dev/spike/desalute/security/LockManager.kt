@@ -87,10 +87,63 @@ class LockManager(
         }
     }
 
+    /**
+     * Passphrase kept after unlocking with the version 1 key, only until [completeKeyUpgrade] or
+     * [abandonKeyUpgrade] (or [lock]) wipes it.
+     */
+    private var pendingUpgrade: ByteArray? = null
+
     @Synchronized
     fun completeUnlock(authorisedCipher: Cipher) {
         if (_state.value != LockState.Locked) return
-        open { keyProvider.completeUnlock(authorisedCipher) }
+        val legacy = keyProvider.usesLegacyKey()
+        var passphrase: ByteArray? = null
+        open {
+            passphrase = keyProvider.unwrapPassphrase(authorisedCipher)
+            DbKeyProvider.toSqlCipherRawKey(passphrase!!)
+        }
+        if (legacy && _state.value is LockState.Unlocked) {
+            pendingUpgrade = passphrase
+        } else {
+            passphrase?.fill(0)
+        }
+    }
+
+    /** True right after an unlock with the version 1 key: the app should replace it now. */
+    val hasPendingKeyUpgrade: Boolean @Synchronized get() = pendingUpgrade != null
+
+    /** True while the stored passphrase is wrapped by the version 1 key. */
+    fun usesLegacyKey(): Boolean = keyProvider.usesLegacyKey()
+
+    @Synchronized
+    fun prepareKeyUpgrade(): Prepared {
+        if (pendingUpgrade == null || _state.value !is LockState.Unlocked) return Prepared.NotNow
+        return try {
+            Prepared.Ready(keyProvider.prepareUpgrade())
+        } catch (e: Exception) {
+            abandonKeyUpgrade()
+            Prepared.Failed(e.technicalDetail())
+        }
+    }
+
+    /** @return true if the passphrase is now wrapped by the current key. */
+    @Synchronized
+    fun completeKeyUpgrade(authorisedCipher: Cipher): Boolean {
+        val passphrase = pendingUpgrade ?: return false
+        return try {
+            keyProvider.completeUpgrade(authorisedCipher, passphrase)
+            true
+        } catch (_: Exception) {
+            false // The old wrapping is untouched; the upgrade is offered again next unlock.
+        } finally {
+            abandonKeyUpgrade()
+        }
+    }
+
+    @Synchronized
+    fun abandonKeyUpgrade() {
+        pendingUpgrade?.fill(0)
+        pendingUpgrade = null
     }
 
     private inline fun open(rawKey: () -> ByteArray) {
@@ -115,6 +168,7 @@ class LockManager(
 
     @Synchronized
     fun lock() {
+        abandonKeyUpgrade()
         val current = _state.value
         if (current is LockState.Unlocked) {
             _state.value = LockState.Locked

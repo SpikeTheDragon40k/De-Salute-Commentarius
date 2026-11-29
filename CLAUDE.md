@@ -30,9 +30,11 @@ Full spec: https://claude.ai/artifact/Tp6MBeXc9esZtrehkLmyh4
 - minSdk 33, targetSdk = latest stable, Gradle Kotlin DSL, R8 on release.
 - Room + SQLCipher (`net.zetetic:sqlcipher-android`) for storage.
 - Android Keystore AES-256-GCM key (`setUserAuthenticationRequired(true)`,
-  `AUTH_BIOMETRIC_STRONG or AUTH_DEVICE_CREDENTIAL`, `setUnlockedDeviceRequired(true)`,
-  StrongBox when available, `setInvalidatedByBiometricEnrollment(false)`) wraps a random
-  32-byte DB passphrase. Unlock via BiometricPrompt with a `CryptoObject`; zero the
+  `AUTH_BIOMETRIC_STRONG or AUTH_DEVICE_CREDENTIAL`, StrongBox when available,
+  `setInvalidatedByBiometricEnrollment(false)`) wraps a random 32-byte DB passphrase.
+  Do NOT use `setUnlockedDeviceRequired(true)`: after a "weak" (Class 2) face unlock such keys
+  stay unusable (seen on an Honor Magic Pad 4). Version 1 keys had it; they are replaced after
+  the next successful unlock (`DSK1` → `DSK2` wrapped-key file). Unlock via BiometricPrompt with a `CryptoObject`; zero the
   passphrase bytes after opening the DB.
 - WorkManager one-time work, rescheduled after each fire, for the weekly reminder.
 - `android.graphics.pdf.PdfDocument` for the PDF report; hand-written CSV writer.

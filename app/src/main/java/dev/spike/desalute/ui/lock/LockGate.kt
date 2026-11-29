@@ -64,7 +64,7 @@ fun LockGate(state: LockState, container: AppContainer) {
         LockState.Locked -> {
             val title = stringResource(R.string.prompt_unlock_title)
             val subtitle = stringResource(R.string.prompt_subtitle)
-            LockScreen(busy = ui.busy, error = ui.error) {
+            LockScreen(busy = ui.busy, error = ui.error, legacyKey = container.lockManager.usesLegacyKey()) {
                 scope.launch { vm.unlock(activity, title, subtitle) }
             }
         }
@@ -147,7 +147,7 @@ fun BusyButton(text: String, busy: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun LockScreen(busy: Boolean, error: String?, onUnlock: () -> Unit) {
+private fun LockScreen(busy: Boolean, error: String?, legacyKey: Boolean, onUnlock: () -> Unit) {
     GateColumn {
         if (LocalPalette.current == Palette.ROMANUS) {
             androidx.compose.material3.Icon(
@@ -160,6 +160,7 @@ private fun LockScreen(busy: Boolean, error: String?, onUnlock: () -> Unit) {
         GateTitle(stringResource(R.string.app_name))
         GateBody(stringResource(R.string.lock_body))
         GateError(error)
+        if (error != null && legacyKey) GateBody(stringResource(R.string.lock_legacy_key_hint))
         BusyButton(stringResource(R.string.lock_unlock), busy, onUnlock)
     }
 }
