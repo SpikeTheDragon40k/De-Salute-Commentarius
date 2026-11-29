@@ -24,6 +24,7 @@ import dev.spike.desalute.reminder.ReminderNotifications
 import dev.spike.desalute.security.LockState
 import dev.spike.desalute.ui.AppNavHost
 import dev.spike.desalute.ui.components.NoPersonalizedLearning
+import dev.spike.desalute.ui.lock.KeyUpgrade
 import dev.spike.desalute.ui.lock.LockGate
 import dev.spike.desalute.ui.onboarding.ReminderSetupScreen
 import dev.spike.desalute.ui.settings.SettingsViewModel
@@ -51,6 +52,7 @@ class MainActivity : ComponentActivity() {
                     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                         when (val state = lockState) {
                             is LockState.Unlocked -> key(state.session) {
+                                KeyUpgrade(container.lockManager, container.authenticator)
                                 CompositionLocalProvider(LocalViewModelStoreOwner provides state.session) {
                                     if (current.reminderOnboardingDone) {
                                         AppNavHost(container = container, session = state.session)

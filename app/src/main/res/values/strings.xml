@@ -194,4 +194,7 @@
     <string name="openfailed_body">Your key works and nothing has been deleted, but the app hit an error while opening the diary. Try again; if it keeps happening, please report the technical detail below (it contains no health data).</string>
     <string name="openfailed_detail">Technical detail: %1$s</string>
     <string name="openfailed_retry">Try again</string>
+    <string name="prompt_upgrade_title">Update the diary\'s security key</string>
+    <string name="prompt_upgrade_subtitle">One time only: confirm again so the diary also opens after unlocking this device with your face</string>
+    <string name="lock_legacy_key_hint">If you unlocked this device with your face, lock it, unlock it with your PIN, then try again. After that the app updates its key and this won\'t happen again.</string>
 </resources>

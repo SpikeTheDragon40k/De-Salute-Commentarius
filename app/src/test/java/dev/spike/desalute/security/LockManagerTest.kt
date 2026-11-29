@@ -242,4 +242,69 @@ class LockManagerTest {
         val e = RuntimeException("outer", java.security.InvalidKeyException("inner"))
         assertEquals("RuntimeException: outer ← InvalidKeyException: inner", e.technicalDetail())
     }
+
+    private val legacyStore = FakeKeyStore()
+
+    private fun upgradableManager() = LockManager(
+        keyProvider = DbKeyProvider(keyStore, WrappedKeyFile(keyFile), legacyKeyStore = legacyStore),
+        databaseFiles = dbFiles,
+        isDeviceSecure = { deviceSecure },
+        openSession = { key ->
+            openedKeys += key.copyOf()
+            dbFiles.present = true
+            FakeSession().also(sessions::add)
+        },
+        isWrongKey = { false },
+    )
+
+    private fun legacyInstall() {
+        legacyStore.create()
+        val c = legacyStore.encryptCipher()
+        WrappedKeyFile(keyFile).write(WrappedKey(c.iv, c.doFinal(ByteArray(32) { 3 }), WrappedKey.LEGACY_KEY_VERSION))
+        dbFiles.present = true
+    }
+
+    @Test
+    fun unlockWithLegacyKeyOffersUpgradeAndKeepsTheSameDatabaseKey() {
+        legacyInstall()
+        val m = upgradableManager()
+        assertEquals(LockState.Locked, m.state.value)
+        m.unlockNow()
+        assertTrue(m.state.value is LockState.Unlocked)
+        assertTrue(m.hasPendingKeyUpgrade)
+        assertTrue(m.completeKeyUpgrade((m.prepareKeyUpgrade() as LockManager.Prepared.Ready).cipher))
+        assertFalse(m.hasPendingKeyUpgrade)
+        assertFalse(m.usesLegacyKey())
+        assertFalse(legacyStore.exists())
+        // Next start: unlocks with the current key, same database key, nothing more to upgrade.
+        val again = upgradableManager()
+        again.unlockNow()
+        assertFalse(again.hasPendingKeyUpgrade)
+        assertTrue(openedKeys[0].contentEquals(openedKeys[1]))
+    }
+
+    @Test
+    fun currentKeyNeverOffersUpgrade() {
+        val m = upgradableManager()
+        m.setUpNow()
+        m.lock()
+        m.unlockNow()
+        assertFalse(m.hasPendingKeyUpgrade)
+        assertEquals(LockManager.Prepared.NotNow, m.prepareKeyUpgrade())
+    }
+
+    @Test
+    fun abandonedOrLockedUpgradeWipesThePassphraseAndRetriesNextTime() {
+        legacyInstall()
+        val m = upgradableManager()
+        m.unlockNow()
+        m.lock() // e.g. auto-lock while the second prompt is open
+        assertFalse(m.hasPendingKeyUpgrade)
+        assertTrue(m.usesLegacyKey())
+        m.unlockNow()
+        assertTrue(m.hasPendingKeyUpgrade)
+        m.abandonKeyUpgrade()
+        assertFalse(m.hasPendingKeyUpgrade)
+        assertTrue(m.usesLegacyKey())
+    }
 }

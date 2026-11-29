@@ -51,8 +51,9 @@ class AppContainer(context: Context) {
 
     val lockManager = LockManager(
         keyProvider = DbKeyProvider(
-            keyStore = KeystoreManager(),
+            keyStore = KeystoreManager(KeystoreManager.CURRENT_ALIAS, unlockedDeviceRequired = false),
             file = WrappedKeyFile(File(appContext.noBackupFilesDir, "db_key.bin")),
+            legacyKeyStore = KeystoreManager(KeystoreManager.LEGACY_ALIAS, unlockedDeviceRequired = true),
         ),
         databaseFiles = SqliteDatabaseFiles(appContext.getDatabasePath(AppDatabase.NAME)),
         isDeviceSecure = { appContext.getSystemService(KeyguardManager::class.java).isDeviceSecure },

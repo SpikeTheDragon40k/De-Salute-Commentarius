@@ -59,4 +59,15 @@ class WrappedKeyFileTest {
         f.delete()
         assertFalse(f.exists())
     }
+
+    @Test
+    fun currentKeyFilesUseDsk2AndLegacyFilesReadAsVersion1() {
+        val f = WrappedKeyFile(file())
+        f.write(WrappedKey(ByteArray(12), ByteArray(48)))
+        assertArrayEquals("DSK2".toByteArray(), file().readBytes().copyOf(4))
+        assertEquals(WrappedKey.CURRENT_KEY_VERSION, f.read().keyVersion)
+        // Exactly what 1.0/1.1.0 wrote.
+        file().writeBytes("DSK1".toByteArray() + byteArrayOf(12) + ByteArray(12) + ByteArray(48))
+        assertEquals(WrappedKey.LEGACY_KEY_VERSION, f.read().keyVersion)
+    }
 }

@@ -117,4 +117,65 @@ class DbKeyProviderTest {
         val raw = DbKeyProvider.toSqlCipherRawKey(byteArrayOf(0x00, 0x7f, 0x80.toByte(), 0xff.toByte()))
         assertEquals("x'007f80ff'", String(raw, Charsets.US_ASCII))
     }
+
+    private val legacyStore = FakeKeyStore()
+    private val upgradable by lazy { DbKeyProvider(keyStore, WrappedKeyFile(keyFile), legacyKeyStore = legacyStore) }
+
+    /** Wraps a passphrase the way 1.0/1.1.0 did: legacy key, DSK1 file. */
+    private fun legacyInstall(): ByteArray {
+        val passphrase = ByteArray(32) { (it * 7).toByte() }
+        legacyStore.create()
+        val c = legacyStore.encryptCipher()
+        WrappedKeyFile(keyFile).write(WrappedKey(c.iv, c.doFinal(passphrase), WrappedKey.LEGACY_KEY_VERSION))
+        return passphrase
+    }
+
+    @Test
+    fun legacyInstallStillUnlocks() {
+        val passphrase = legacyInstall()
+        assertTrue(upgradable.usesLegacyKey())
+        assertTrue(upgradable.keyExists())
+        assertFalse(keyStore.exists()) // the current key is not needed yet
+        assertArrayEquals(passphrase, upgradable.unwrapPassphrase(upgradable.prepareUnlock()))
+    }
+
+    @Test
+    fun upgradeRewrapsWithCurrentKeyAndDeletesLegacy() {
+        val passphrase = legacyInstall()
+        val before = upgradable.completeUnlock(upgradable.prepareUnlock())
+        upgradable.completeUpgrade(upgradable.prepareUpgrade(), passphrase.copyOf())
+        assertFalse(upgradable.usesLegacyKey())
+        assertFalse(legacyStore.exists())
+        assertTrue(keyStore.exists())
+        assertArrayEquals(before, upgradable.completeUnlock(upgradable.prepareUnlock()))
+    }
+
+    @Test
+    fun interruptedUpgradeKeepsTheOldWrappingWorking() {
+        val passphrase = legacyInstall()
+        upgradable.prepareUpgrade() // user cancels the second prompt
+        assertTrue(upgradable.usesLegacyKey())
+        assertArrayEquals(passphrase, upgradable.unwrapPassphrase(upgradable.prepareUnlock()))
+    }
+
+    @Test
+    fun legacyFileWithoutLegacyKeyIsMissing() {
+        legacyInstall()
+        legacyStore.delete()
+        assertFalse(upgradable.keyExists())
+        val e = assertThrows(KeyUnavailableException::class.java) { upgradable.prepareUnlock() }
+        assertEquals(KeyUnavailableException.Reason.MISSING, e.reason)
+    }
+
+    @Test
+    fun setupAndDestroyRemoveTheLegacyKey() {
+        legacyInstall()
+        upgradable.completeSetup(upgradable.prepareSetup())
+        assertFalse(legacyStore.exists())
+        assertFalse(upgradable.usesLegacyKey())
+        legacyStore.create()
+        upgradable.destroy()
+        assertFalse(legacyStore.exists())
+        assertFalse(keyStore.exists())
+    }
 }
