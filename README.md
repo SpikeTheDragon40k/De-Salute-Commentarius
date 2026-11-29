@@ -100,9 +100,15 @@ Release APKs are signed with a key that never enters the repository.
    `keytool -genkeypair -keystore release.jks -alias desalute -keyalg RSA -keysize 4096 -validity 10000`
 2. Once: in the GitHub repository settings add the secrets `DSC_KEYSTORE_BASE64`
    (`base64 -w0 release.jks`), `DSC_KEYSTORE_PASSWORD`, `DSC_KEY_ALIAS` and `DSC_KEY_PASSWORD`.
-3. Each release: bump `versionCode` and `versionName` in `app/build.gradle.kts`, then
-   `git tag v1.0.0 && git push origin v1.0.0`. The workflow builds, signs, verifies and publishes
-   the APK and its SHA-256 on GitHub Releases.
+3. Each release: bump `versionCode` and `versionName` in `app/build.gradle.kts` and merge to
+   `main`, then start the release either way:
+   - **without git** (also from the GitHub app on a phone): Actions › Build › Run workflow, branch
+     `main`, version e.g. `1.1.1`; or
+   - **with git:** `git tag v1.1.1 && git push origin v1.1.1`.
+
+   The workflow checks the version matches `versionName`, builds, signs, verifies and publishes
+   the APK and its SHA-256 on GitHub Releases (creating the tag if needed). If a release with
+   that name was already created by hand, it uploads the files into it.
 
 To sign locally instead, put the same four values in a git-ignored `keystore.properties`
 (`DSC_KEYSTORE_FILE=/path/to/release.jks` and the three passwords/alias) and run

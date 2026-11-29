@@ -5,6 +5,12 @@ on:
     branches: ["**"]
     tags: ["v*"]
   pull_request:
+  # Manual release without git: Actions > Build > Run workflow, on main, with the version.
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release, e.g. 1.1.1 (must equal versionName in app/build.gradle.kts)"
+        required: true
 
 permissions:
   contents: read
@@ -29,9 +35,9 @@ jobs:
       - name: Build release
         run: ./gradlew assembleRelease
 
-  # Only for version tags (git tag v1.0.0 && git push origin v1.0.0): signed APK on GitHub Releases.
+  # Signed APK on GitHub Releases, for a pushed v* tag or a manual run with a version.
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -46,6 +52,27 @@ jobs:
           java-version: "21"
 
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      - name: Work out the release tag
+        env:
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            if ! printf '%s' "$INPUT_VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+              echo "::error::Version must look like 1.2.3, got '$INPUT_VERSION'."; exit 1
+            fi
+            if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+              echo "::error::Run the manual release on the main branch."; exit 1
+            fi
+            TAG="v$INPUT_VERSION"
+          else
+            TAG="$GITHUB_REF_NAME"
+          fi
+          APP_VERSION=$(sed -nE 's/^ *versionName = "([^"]+)".*/\1/p' app/build.gradle.kts)
+          if [ "v$APP_VERSION" != "$TAG" ]; then
+            echo "::error::Tag $TAG does not match versionName $APP_VERSION in app/build.gradle.kts."; exit 1
+          fi
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
 
       - name: Build signed release
         env:
@@ -72,7 +99,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          APK="de-salute-commentarius-${GITHUB_REF_NAME}.apk"
+          APK="de-salute-commentarius-${TAG}.apk"
           cp app/build/outputs/apk/release/app-release.apk "$APK"
           sha256sum "$APK" > "$APK.sha256"
-          gh release create "$GITHUB_REF_NAME" "$APK" "$APK.sha256" --title "$GITHUB_REF_NAME" --generate-notes
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            # Created by hand (e.g. on github.com from a phone): attach the files to it.
+            gh release upload "$TAG" "$APK" "$APK.sha256" --clobber
+          else
+            # Also creates the tag on this commit when it doesn't exist yet (manual run).
+            gh release create "$TAG" "$APK" "$APK.sha256" --title "$TAG" --target "$GITHUB_SHA" --generate-notes
+          fi
