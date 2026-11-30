@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.graphics.drawable.Icon
 import dev.spike.desalute.MainActivity
 import dev.spike.desalute.R
 
@@ -13,7 +14,11 @@ import dev.spike.desalute.R
 object ReminderNotifications {
     private const val CHANNEL_ID = "weekly_reminder"
     private const val NOTIFICATION_ID = 1
+    /** Notification button: unlock, then straight to the entry form. */
     const val ACTION_ADD_ENTRY = "dev.spike.desalute.action.ADD_ENTRY"
+
+    /** Tap on the notification itself: unlock, then the diary. */
+    const val ACTION_OPEN_DIARY = "dev.spike.desalute.action.OPEN_DIARY"
 
     fun createChannel(context: Context) {
         val channel = NotificationChannel(
@@ -27,20 +32,32 @@ object ReminderNotifications {
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
 
+    /** Removes the reminder once the user acted on it (a button tap doesn't do that by itself). */
+    fun dismiss(context: Context) {
+        context.getSystemService(NotificationManager::class.java).cancel(NOTIFICATION_ID)
+    }
+
     fun canNotify(context: Context): Boolean =
         context.getSystemService(NotificationManager::class.java).areNotificationsEnabled()
 
     fun show(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java)
         if (!manager.areNotificationsEnabled()) return
-        val open = PendingIntent.getActivity(
+        // Two explicit intents to our own activity, told apart by action and request code.
+        fun intentFor(action: String, requestCode: Int) = PendingIntent.getActivity(
             context,
-            0,
+            requestCode,
             Intent(context, MainActivity::class.java)
-                .setAction(ACTION_ADD_ENTRY)
+                .setAction(action)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
+        val openDiary = intentFor(ACTION_OPEN_DIARY, 0)
+        val addEntry = Notification.Action.Builder(
+            Icon.createWithResource(context, R.drawable.ic_add),
+            context.getString(R.string.reminder_action_add),
+            intentFor(ACTION_ADD_ENTRY, 1),
+        ).build()
         fun base() = Notification.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(context.getString(R.string.app_name))
@@ -49,7 +66,8 @@ object ReminderNotifications {
         val notification = base()
             .setVisibility(Notification.VISIBILITY_PRIVATE)
             .setPublicVersion(base().build())
-            .setContentIntent(open)
+            .setContentIntent(openDiary)
+            .addAction(addEntry)
             .setAutoCancel(true)
             .build()
         manager.notify(NOTIFICATION_ID, notification)

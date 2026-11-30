@@ -205,4 +205,5 @@
     <string name="col_weight">Peso\nkg</string>
     <string name="diary_edit_entry">Modifica misurazione</string>
     <string name="report_col_weight">kg</string>
+    <string name="reminder_action_add">Aggiungi misurazione</string>
 </resources>
