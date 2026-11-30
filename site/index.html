@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>De Salute Commentarius: a private, offline health diary for Android</title>
+<meta name="description" content="A private, offline Android diary for one weekly health entry: fasting glucose, blood pressure, pulse and weight. No internet permission, encrypted on the phone.">
+<meta property="og:title" content="De Salute Commentarius">
+<meta property="og:description" content="A private, offline Android diary for your weekly glucose, blood pressure, pulse and weight. No internet permission. Encrypted on your phone.">
+<meta property="og:image" content="https://spikethedragon40k.github.io/De-Salute-Commentarius/logo.png">
+<meta property="og:url" content="https://spikethedragon40k.github.io/De-Salute-Commentarius/">
+<meta property="og:type" content="website">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="icon" href="logo.png" type="image/png">
+<style>
+@font-face { font-family: "Cinzel"; src: url("cinzel.ttf") format("truetype"); font-display: swap; }
+:root {
+  --bg: #f7f4ee; --vein: #e6e0d6; --surface: #fbf9f5; --ink: #2b2622; --muted: #6b6259;
+  --accent: #b5523b; --accent-soft: #f4d6cc; --bronze: #8c6a2f; --bronze-soft: #ebddbe; --line: #d8d0c3;
+}
+:root[data-theme="dark"] {
+  --bg: #1d1a17; --vein: #2a2622; --surface: #25211d; --ink: #ece6dc; --muted: #b0a596;
+  --accent: #e08a72; --accent-soft: #4a2a20; --bronze: #d1b06a; --bronze-soft: #3a3020; --line: #3b352f;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; color: var(--ink); line-height: 1.6;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg) linear-gradient(115deg, transparent 40%, var(--vein) 48%, transparent 56%) fixed;
+}
+h1, h2, h3, .brand { font-family: "Cinzel", Georgia, serif; font-weight: 700; letter-spacing: .03em; }
+a { color: var(--accent); }
+.wrap { max-width: 960px; margin: 0 auto; padding: 0 16px; }
+header.top { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; }
+.brand img { width: 32px; height: 32px; border-radius: 8px; }
+.toggle { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer; font: inherit; }
+.hero { text-align: center; padding: 48px 0 32px; }
+.hero img { width: 96px; height: 96px; border-radius: 22px; }
+.hero h1 { font-size: clamp(1.8rem, 6vw, 3rem); margin: 16px 0 4px; }
+.laurel { display: block; margin: 0 auto; width: 120px; height: 60px; color: var(--bronze); }
+.tagline { font-size: 1.2rem; color: var(--muted); max-width: 620px; margin: 8px auto 24px; }
+.btn { display: inline-block; padding: 10px 20px; border-radius: 8px; text-decoration: none; margin: 4px; border: 2px solid var(--accent); }
+.btn.primary { background: var(--accent); color: var(--bg); }
+.btn.ghost { color: var(--accent); }
+.note { font-size: .9rem; color: var(--muted); }
+section { padding: 32px 0; }
+section h2 { text-align: center; font-size: 1.6rem; margin: 0 0 24px; }
+section h2::after { content: ""; display: block; width: 64px; height: 2px; background: var(--bronze); margin: 10px auto 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: 10px; padding: 18px; }
+.card.bronze { border-top-color: var(--bronze); }
+.card h3 { margin: 0 0 6px; font-size: 1.05rem; }
+.card p { margin: 0; color: var(--muted); }
+.measures { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 24px; padding: 0; list-style: none; }
+.measures li { background: var(--bronze-soft); color: var(--ink); border-radius: 999px; padding: 4px 14px; }
+.limits { margin-top: 20px; padding: 14px 18px; border-left: 3px solid var(--bronze); background: var(--surface); border-radius: 0 8px 8px 0; color: var(--muted); }
+footer { border-top: 1px solid var(--line); margin-top: 32px; padding: 24px 0 40px; text-align: center; color: var(--muted); font-size: .9rem; }
+footer a { margin: 0 8px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+<script>
+  (function () {
+    var t = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#"><img src="logo.svg" alt="">De Salute</a>
+    <button class="toggle" id="toggle" type="button" aria-label="Switch light or dark theme">Dark</button>
+  </header>
+
+  <div class="hero">
+    <img src="logo.svg" alt="De Salute Commentarius icon">
+    <h1>De Salute Commentarius</h1>
+    <svg class="laurel" viewBox="0 0 48 24" aria-hidden="true">
+      <path d="M20,22C12,21 6,16 5,8M28,22C36,21 42,16 43,8" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+      <path fill="currentColor" d="M6,10c-2,-1 -3,-3 -2.5,-5c2,0.5 3,2.5 2.5,5zM7.5,14c-2.3,-0.4 -4,-2 -4.2,-4.2c2.2,0.2 3.8,2 4.2,4.2zM10.5,17.5c-2.3,0.1 -4.3,-1.2 -5,-3.3c2.2,-0.2 4.2,1.2 5,3.3zM14.5,20.2c-2.2,0.6 -4.4,-0.2 -5.5,-2.1c2.1,-0.6 4.3,0.3 5.5,2.1zM9,9.5c-0.4,-2.3 0.6,-4.4 2.5,-5.3c0.5,2.1 -0.6,4.3 -2.5,5.3zM11.5,13.8c0.2,-2.3 1.7,-4.1 3.8,-4.5c0,2.2 -1.6,4 -3.8,4.5zM15,17.2c0.6,-2.2 2.4,-3.7 4.5,-3.8c-0.4,2.2 -2.3,3.7 -4.5,3.8z"/>
+      <path fill="currentColor" d="M42,10c2,-1 3,-3 2.5,-5c-2,0.5 -3,2.5 -2.5,5zM40.5,14c2.3,-0.4 4,-2 4.2,-4.2c-2.2,0.2 -3.8,2 -4.2,4.2zM37.5,17.5c2.3,0.1 4.300,-1.2 5,-3.3c-2.2,-0.2 -4.2,1.2 -5,3.3zM33.5,20.2c2.2,0.6 4.4,-0.2 5.5,-2.1c-2.1,-0.6 -4.3,0.3 -5.5,2.1zM39,9.5c0.4,-2.3 -0.6,-4.4 -2.5,-5.3c-0.5,2.1 0.6,4.3 2.5,5.3zM36.5,13.8c-0.2,-2.3 -1.7,-4.1 -3.8,-4.5c0,2.2 1.6,4 3.8,4.5zM33,17.2c-0.6,-2.2 -2.4,-3.7 -4.5,-3.8c0.4,2.2 2.3,3.7 4.5,3.8z"/>
+    </svg>
+    <p class="tagline">A private health diary for your phone. One entry a week. Nothing leaves your phone.</p>
+    <ul class="measures"><li>Fasting glucose</li><li>Blood pressure</li><li>Pulse</li><li>Weight</li><li>A short note</li></ul>
+    <a class="btn primary" href="https://github.com/SpikeTheDragon40k/De-Salute-Commentarius/releases">Download the APK</a>
+    <a class="btn ghost" href="https://github.com/SpikeTheDragon40k/De-Salute-Commentarius">Source code</a>
+    <p class="note">Android 13 or later · English and Italian · free software (GPL-3.0)<br>
+    Tip: add the repository to <a href="https://github.com/ImranR98/Obtainium">Obtainium</a> to get updates.</p>
+  </div>
+
+  <section id="features">
+    <h2>What it does</h2>
+    <div class="grid">
+      <div class="card"><h3>Your weekly diary</h3><p>A simple table, newest first. Weeks you missed are marked, so nothing slips by.</p></div>
+      <div class="card"><h3>Extra readings any time</h3><p>Add glucose (fasting, before or after a meal, bedtime), blood pressure with pulse, or weight whenever you like.</p></div>
+      <div class="card"><h3>Catches typos</h3><p>Add, edit and delete entries. Values that look implausible are flagged before you save.</p></div>
+      <div class="card bronze"><h3>A gentle reminder</h3><p>A weekly notification on the day and time you choose. It only says it's time for your entry.</p></div>
+      <div class="card bronze"><h3>Ready for your doctor</h3><p>A PDF report, or a CSV for a spreadsheet, shared through Android's usual share sheet.</p></div>
+      <div class="card bronze"><h3>Your own backup</h3><p>A passphrase-encrypted backup file you keep wherever you like, and restore when you need it.</p></div>
+    </div>
+  </section>
+
+  <section id="privacy">
+    <h2>Private by design</h2>
+    <div class="grid">
+      <div class="card"><h3>No internet at all</h3><p>The app has no internet permission, so it cannot reach the network. No accounts, no ads, no tracking.</p></div>
+      <div class="card"><h3>Encrypted on your phone</h3><p>The diary is an encrypted database. Its key is protected by your phone's secure hardware and opens only with your fingerprint or screen lock.</p></div>
+      <div class="card"><h3>Locks itself</h3><p>After a minute in the background (you can choose) the diary closes and the screens are cleared.</p></div>
+      <div class="card bronze"><h3>No hidden copies</h3><p>No Android cloud backup or device transfer, and no screenshots or preview in recent apps.</p></div>
+      <div class="card bronze"><h3>Exports are yours to share</h3><p>A PDF or CSV exists only while you share it, and is deleted afterwards.</p></div>
+      <div class="card bronze"><h3>Keep a backup</h3><p>If the phone is lost, reset, or its screen lock removed, the diary can't be recovered without a backup. The app reminds you.</p></div>
+    </div>
+    <p class="limits">Honest limits: a rooted or compromised phone is outside what the app can protect against. Full details are in the <a href="https://github.com/SpikeTheDragon40k/De-Salute-Commentarius#privacy-model">privacy model</a>.</p>
+  </section>
+
+  <footer>
+    <div>
+      <a href="https://github.com/SpikeTheDragon40k/De-Salute-Commentarius/blob/main/LICENSE">GPL-3.0</a>
+      <a href="https://github.com/SpikeTheDragon40k/De-Salute-Commentarius">Source</a>
+      <a href="https://github.com/SpikeTheDragon40k/De-Salute-Commentarius/issues">Issues</a>
+      <a href="https://github.com/SpikeTheDragon40k/De-Salute-Commentarius/security">Security</a>
+    </div>
+    <p>Cinzel font © The Cinzel Project Authors, <a href="Cinzel-OFL.txt">SIL Open Font License 1.1</a>. A personal diary, not a medical device.</p>
+  </footer>
+</div>
+<script>
+  var b = document.getElementById("toggle"), r = document.documentElement;
+  function label() { b.textContent = r.dataset.theme === "dark" ? "Light" : "Dark"; }
+  label();
+  b.onclick = function () {
+    r.dataset.theme = r.dataset.theme === "dark" ? "light" : "dark";
+    localStorage.setItem("theme", r.dataset.theme);
+    label();
+  };
+</script>
+</body>
+</html>
