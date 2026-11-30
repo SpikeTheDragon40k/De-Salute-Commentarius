@@ -38,6 +38,9 @@ class SettingsViewModel(
 
     fun unlockRomanus() = update { it.copy(romanusUnlocked = true) }
 
+    /** Typing SPQR as the PDF name unlocks Lingua Latina; the name itself is cleared. */
+    fun unlockLatin() = update { it.copy(latinUnlocked = true, pdfName = "") }
+
     fun selectTheme(option: ThemeOption) = update { it.copy(theme = option) }
 
     fun setPdfName(name: String) = update { it.copy(pdfName = name.take(80)) }

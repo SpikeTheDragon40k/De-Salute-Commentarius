@@ -4,7 +4,8 @@ import dev.spike.desalute.ui.theme.ThemeOption
 import java.time.DayOfWeek
 import java.time.LocalTime
 
-enum class AppLanguage { SYSTEM, ENGLISH, ITALIAN }
+/** LATIN is offered only once unlocked. Stored by name: never rename a constant. */
+enum class AppLanguage { SYSTEM, ENGLISH, ITALIAN, LATIN }
 
 enum class AutoLockTimeout(val millis: Long) {
     IMMEDIATELY(0),
@@ -29,4 +30,6 @@ data class AppSettings(
     val reminderOnboardingDone: Boolean = false,
     /** Best Legio Currit score, in paces (settings format version 2). */
     val legioBest: Int = 0,
+    /** Lingua Latina unlocked (settings format version 3). */
+    val latinUnlocked: Boolean = false,
 )

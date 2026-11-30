@@ -19,12 +19,11 @@ fun currentLocale(): Locale = LocalConfiguration.current.locales[0] ?: Locale.RO
 @Composable
 @ReadOnlyComposable
 fun dateFormatter(style: FormatStyle = FormatStyle.MEDIUM): DateTimeFormatter =
-    DateTimeFormatter.ofLocalizedDate(style).withLocale(currentLocale())
+    LocalizedDates.date(currentLocale(), style)
 
 @Composable
 @ReadOnlyComposable
-fun timeFormatter(): DateTimeFormatter =
-    DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(currentLocale())
+fun timeFormatter(): DateTimeFormatter = LocalizedDates.time(currentLocale())
 
 @Composable
 @ReadOnlyComposable

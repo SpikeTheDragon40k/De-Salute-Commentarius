@@ -151,4 +151,14 @@ class BackupCodecTest {
         val back = BackupCodec.decode(v2.toByteArray(), now)
         assertEquals(null, back.entries.single().entry.weightGrams)
     }
+
+    @Test
+    fun latinUnlockTravelsWithTheBackupAndIsOptional() {
+        val p = BackupPayload(now, emptyList(), settings.copy(latinUnlocked = true, language = AppLanguage.LATIN))
+        val back = roundTrip(p).settings
+        assertEquals(true, back.latinUnlocked)
+        assertEquals(AppLanguage.LATIN, back.language)
+        val without = String(BackupCodec.encode(p)).replace(",\"latinUnlocked\":true", "")
+        assertEquals(false, BackupCodec.decode(without.toByteArray(), now).settings.latinUnlocked)
+    }
 }

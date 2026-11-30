@@ -64,6 +64,7 @@ private fun AppLanguage.labelRes(): Int = when (this) {
     AppLanguage.SYSTEM -> R.string.language_system
     AppLanguage.ENGLISH -> R.string.language_english
     AppLanguage.ITALIAN -> R.string.language_italian
+    AppLanguage.LATIN -> R.string.language_latin
 }
 
 @StringRes
@@ -84,6 +85,7 @@ fun SettingsScreen(
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val s = settings ?: return
     val context = LocalContext.current
+    val unlockedText = stringResource(R.string.latin_unlocked)
     var notificationsAllowed by remember { mutableStateOf(ReminderNotifications.canNotify(context)) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         notificationsAllowed = ReminderNotifications.canNotify(context)
@@ -159,11 +161,18 @@ fun SettingsScreen(
 
             SectionHeader(R.string.settings_section_reports)
             var pdfName by remember { mutableStateOf(s.pdfName) }
+            val latinToast = remember { Toast.makeText(context, unlockedText, Toast.LENGTH_LONG) }
             OutlinedTextField(
                 value = pdfName,
                 onValueChange = {
-                    pdfName = it.take(80)
-                    viewModel.setPdfName(pdfName)
+                    if (!s.latinUnlocked && it.trim().equals("SPQR", ignoreCase = true)) {
+                        pdfName = ""
+                        viewModel.unlockLatin()
+                        latinToast.show()
+                    } else {
+                        pdfName = it.take(80)
+                        viewModel.setPdfName(pdfName)
+                    }
                 },
                 label = { Text(stringResource(R.string.settings_pdf_name)) },
                 singleLine = true,
@@ -196,7 +205,12 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )
-            RadioGroup(AppLanguage.entries, s.language, { it.labelRes() }, viewModel::selectLanguage)
+            RadioGroup(
+                AppLanguage.entries.filter { it != AppLanguage.LATIN || s.latinUnlocked },
+                s.language,
+                { it.labelRes() },
+                viewModel::selectLanguage,
+            )
 
             HorizontalDivider(Modifier.padding(vertical = 16.dp))
 

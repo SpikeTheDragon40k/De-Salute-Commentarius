@@ -212,4 +212,5 @@
     <string name="legio_over">Ave! %1$s passus</string>
     <string name="legio_again">Tocca per marciare di nuovo</string>
     <string name="reminder_text_ides">Cave Idus Martias! È ora della misurazione settimanale</string>
+    <string name="latin_unlocked">Salve! Lingua Latina sbloccata</string>
 </resources>

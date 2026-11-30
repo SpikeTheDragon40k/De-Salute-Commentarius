@@ -20,8 +20,9 @@ Full spec: https://claude.ai/artifact/Tp6MBeXc9esZtrehkLmyh4
 - Ask before adding any new dependency; prefer platform APIs. Pin versions in
   `gradle/libs.versions.toml` and keep Gradle dependency verification enabled.
 - Never change the Room schema without a hand-written migration and a migration test.
-- No hard-coded UI strings: everything in `res/values/strings.xml` (English) and
-  `res/values-it/strings.xml` (Italian). Add both translations in the same change.
+- No hard-coded UI strings: everything in `res/values/strings.xml` (English),
+  `res/values-it/strings.xml` (Italian) and `res/values-la/strings.xml` (hidden Latin). Add all
+  translations in the same change (lint fails on a missing one).
 
 ## Stack
 
@@ -94,6 +95,12 @@ pulse) or weight.
   decoration, Roman-numeral week numbers in headings. Optional laurel launcher icon
   via `activity-alias` while Romanus is active.
 - Body text and numbers in a plain, legible font in every theme.
+- More hidden extras (never mentioned in the UI): **Legio Currit** runner (Romanus: long-press
+  the laurel; best score in settings), **Idus Martiae** (15 March: dagger + "Cave Idus Martias!"
+  on the lock screen and that day's reminder), **Lingua Latina** (typing `SPQR` as the PDF name
+  unlocks a Latin UI; `values-la`, Latin dates/weekdays in `LocalizedDates`; the per-app
+  `locales_config.xml` is hand-written with en/it only so Latin stays out of system settings).
+  Every new string needs English, Italian and Latin.
 
 ## Key loss
 

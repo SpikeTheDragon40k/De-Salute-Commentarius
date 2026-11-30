@@ -11,6 +11,7 @@ object AppLocales {
         AppLanguage.SYSTEM -> ""
         AppLanguage.ENGLISH -> "en"
         AppLanguage.ITALIAN -> "it"
+        AppLanguage.LATIN -> "la"
     }
 
     fun apply(context: Context, language: AppLanguage) {
@@ -25,6 +26,7 @@ object AppLocales {
         val tag = context.getSystemService(LocaleManager::class.java).applicationLocales.toLanguageTags()
         return when {
             tag.startsWith("it") -> AppLanguage.ITALIAN
+            tag.startsWith("la") -> AppLanguage.LATIN
             tag.startsWith("en") -> AppLanguage.ENGLISH
             else -> AppLanguage.SYSTEM
         }

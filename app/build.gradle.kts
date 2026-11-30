@@ -28,8 +28,8 @@ android {
         applicationId = "dev.spike.desalute"
         minSdk = 33
         targetSdk = 37
-        versionCode = 6
-        versionName = "1.4.0"
+        versionCode = 7
+        versionName = "1.5.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -71,9 +71,10 @@ android {
         getByName("androidTest").assets.srcDir("$projectDir/schemas")
     }
 
-    // Lists English and Italian in the system's per-app language setting.
+    // The per-app language list is res/xml/locales_config.xml, written by hand: a generated one
+    // would list every translation, including the hidden Latin one.
     androidResources {
-        generateLocaleConfig = true
+        generateLocaleConfig = false
     }
 
     // Keep the APK free of the Google-encrypted dependency blob (needed for F-Droid).
