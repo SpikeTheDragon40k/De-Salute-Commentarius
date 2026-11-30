@@ -77,7 +77,13 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleIntent(intent: Intent?) {
-        if (intent?.action == ReminderNotifications.ACTION_ADD_ENTRY) container.pendingAddEntry.value = true
+        when (intent?.action) {
+            ReminderNotifications.ACTION_ADD_ENTRY -> {
+                ReminderNotifications.dismiss(this)
+                container.pendingAddEntry.value = true
+            }
+            ReminderNotifications.ACTION_OPEN_DIARY -> ReminderNotifications.dismiss(this)
+        }
     }
 
     override fun onStart() {

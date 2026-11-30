@@ -14,6 +14,7 @@ import dev.spike.desalute.AppContainer
 import dev.spike.desalute.security.AutoLock
 import dev.spike.desalute.security.Session
 import dev.spike.desalute.ui.export.ExportScreen
+import dev.spike.desalute.ui.legio.LegioScreen
 import dev.spike.desalute.ui.export.ExportViewModel
 import dev.spike.desalute.ui.diary.DiaryScreen
 import dev.spike.desalute.ui.diary.DiaryViewModel
@@ -30,6 +31,7 @@ object Routes {
     const val DIARY = "diary"
     const val SETTINGS = "settings"
     const val EXPORT = "export"
+    const val LEGIO = "legio"
     const val NEW_ENTRY = "entry/new"
     const val EDIT_ENTRY = "entry/{id}"
 
@@ -55,6 +57,7 @@ fun AppNavHost(container: AppContainer, session: Session) {
                 onOpenEntry = { navController.navigate(Routes.editEntry(it)) },
                 onOpenSettings = { navController.navigate(Routes.SETTINGS) },
                 onOpenExport = { navController.navigate(Routes.EXPORT) },
+                onOpenLegio = { navController.navigate(Routes.LEGIO) },
             )
         }
         composable(Routes.NEW_ENTRY) {
@@ -68,6 +71,18 @@ fun AppNavHost(container: AppContainer, session: Session) {
             val id = backStackEntry.arguments?.getLong("id")
             val vm: EntryViewModel = viewModel(factory = EntryViewModel.factory(session.entries, id, container.clock))
             EntryScreen(vm, onClose = { navController.popBackStack() })
+        }
+        composable(Routes.LEGIO) {
+            val settings by container.currentSettings.collectAsStateWithLifecycle()
+            LegioScreen(
+                best = settings?.legioBest ?: 0,
+                onScore = { score ->
+                    container.appScope.launch {
+                        container.settings.update { if (score > it.legioBest) it.copy(legioBest = score) else it }
+                    }
+                },
+                onBack = { navController.popBackStack() },
+            )
         }
         composable(Routes.EXPORT) {
             val vm: ExportViewModel = viewModel(

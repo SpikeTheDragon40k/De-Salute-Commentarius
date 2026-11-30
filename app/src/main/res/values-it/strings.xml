@@ -205,4 +205,11 @@
     <string name="col_weight">Peso\nkg</string>
     <string name="diary_edit_entry">Modifica misurazione</string>
     <string name="report_col_weight">kg</string>
+    <string name="reminder_action_add">Aggiungi misurazione</string>
+    <string name="legio_hint">Tocca per saltare · tieni premuto per abbassarti</string>
+    <string name="legio_score">%1$s passus</string>
+    <string name="legio_best">Record: %1$s</string>
+    <string name="legio_over">Ave! %1$s passus</string>
+    <string name="legio_again">Tocca per marciare di nuovo</string>
+    <string name="reminder_text_ides">Cave Idus Martias! È ora della misurazione settimanale</string>
 </resources>

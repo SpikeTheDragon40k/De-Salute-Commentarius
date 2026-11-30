@@ -15,7 +15,7 @@ import java.time.LocalTime
  * an unknown name falls back to the default, so a downgrade never fails to read.
  */
 object SettingsCodec {
-    const val VERSION = 1
+    const val VERSION = 2
 
     fun encode(s: AppSettings): ByteArray {
         val bytes = ByteArrayOutputStream()
@@ -31,6 +31,7 @@ object SettingsCodec {
             out.writeUTF(s.pdfName)
             out.writeLong(s.lastBackupAt ?: -1L)
             out.writeBoolean(s.reminderOnboardingDone)
+            out.writeInt(s.legioBest) // version 2
         }
         return bytes.toByteArray()
     }
@@ -51,6 +52,7 @@ object SettingsCodec {
             val pdfName = input.readUTF()
             val lastBackup = input.readLong()
             val onboardingDone = input.readBoolean()
+            val legioBest = if (version >= 2) input.readInt().coerceAtLeast(0) else 0
             // Fields added in later versions are read here, guarded by `if (version >= N)`.
             return AppSettings(
                 reminderEnabled = reminderEnabled,
@@ -67,6 +69,7 @@ object SettingsCodec {
                 pdfName = pdfName,
                 lastBackupAt = lastBackup.takeIf { it >= 0 },
                 reminderOnboardingDone = onboardingDone,
+                legioBest = legioBest,
             )
         }
     }

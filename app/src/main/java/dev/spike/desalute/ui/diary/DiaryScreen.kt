@@ -1,6 +1,8 @@
 package dev.spike.desalute.ui.diary
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -56,6 +58,7 @@ fun DiaryScreen(
     onOpenEntry: (Long) -> Unit,
     onOpenSettings: () -> Unit,
     onOpenExport: () -> Unit,
+    onOpenLegio: () -> Unit = {},
 ) {
     val ui by viewModel.ui.collectAsStateWithLifecycle()
 
@@ -69,7 +72,9 @@ fun DiaryScreen(
                                 painterResource(R.drawable.ic_laurel),
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.secondary,
-                                modifier = Modifier.padding(end = 8.dp),
+                                modifier = Modifier
+                                    .padding(end = 8.dp)
+                                    .pointerInput(Unit) { detectTapGestures(onLongPress = { onOpenLegio() }) },
                             )
                         }
                         Text(stringResource(R.string.diary_title))
