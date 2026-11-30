@@ -65,6 +65,7 @@ object BackupCodec {
                     "language" to s.language.name,
                     "theme" to s.theme.name,
                     "romanusUnlocked" to s.romanusUnlocked,
+                    "latinUnlocked" to s.latinUnlocked,
                     "autoLock" to s.autoLock.name,
                     "pdfName" to s.pdfName,
                 )
@@ -173,6 +174,8 @@ object BackupCodec {
             language = AppLanguage.entries.firstOrNull { it.name == s.string("language") } ?: d.language,
             theme = ThemeOption.entries.firstOrNull { it.name == s.string("theme") } ?: d.theme,
             romanusUnlocked = s.bool("romanusUnlocked"),
+            // Added in 1.5.0; older backups simply don't have it.
+            latinUnlocked = s["latinUnlocked"] as? Boolean ?: false,
             autoLock = AutoLockTimeout.entries.firstOrNull { it.name == s.string("autoLock") } ?: d.autoLock,
             pdfName = s.string("pdfName").take(80),
         )

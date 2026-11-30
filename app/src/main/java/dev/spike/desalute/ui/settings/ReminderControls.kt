@@ -24,11 +24,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.spike.desalute.R
+import dev.spike.desalute.ui.components.LocalizedDates
 import dev.spike.desalute.ui.components.currentLocale
 import dev.spike.desalute.ui.components.timeFormatter
 import java.time.DayOfWeek
 import java.time.LocalTime
-import java.time.format.TextStyle
 import java.time.temporal.WeekFields
 
 /** Day chips (in the locale's week order) and a time button. */
@@ -52,7 +52,7 @@ fun ReminderControls(
                 selected = d == day,
                 onClick = { onDay(d) },
                 enabled = enabled,
-                label = { Text(d.getDisplayName(TextStyle.SHORT, locale)) },
+                label = { Text(LocalizedDates.dayShort(d, locale)) },
             )
         }
     }

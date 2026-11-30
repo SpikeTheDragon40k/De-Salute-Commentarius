@@ -101,4 +101,18 @@ class SettingsCodecTest {
         assertEquals(0, back.legioBest)
         assertEquals(custom.pdfName, back.pdfName)
     }
+
+    @Test
+    fun latinRoundTripsAndOlderVersionsReadAsLocked() {
+        val s = AppSettings(latinUnlocked = true, language = AppLanguage.LATIN)
+        val back = SettingsCodec.decode(SettingsCodec.encode(s))
+        assertEquals(true, back.latinUnlocked)
+        assertEquals(AppLanguage.LATIN, back.language)
+        // A version 2 record (1.4.0) ends with the Legio score.
+        val v2 = SettingsCodec.encode(custom.copy(legioBest = 9)).let { it.copyOf(it.size - 1) }
+        v2[3] = 2
+        val old = SettingsCodec.decode(v2)
+        assertEquals(false, old.latinUnlocked)
+        assertEquals(9, old.legioBest)
+    }
 }

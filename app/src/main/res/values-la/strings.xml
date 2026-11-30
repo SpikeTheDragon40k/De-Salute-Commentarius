@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lingua Latina: hidden language, unlocked by typing SPQR as the PDF name. Numbers stay in digits. -->
+<resources>
+    <!-- Navigation -->
+    <string name="nav_back">Retro</string>
+    <string name="nav_settings">Optiones</string>
+
+    <!-- Diary -->
+    <string name="diary_title">Diarium</string>
+    <string name="diary_empty_title">Nullae adhuc mensurae</string>
+    <string name="diary_empty_body">Semel in hebdomade scribe glucosum ieiunii, pressionem sanguinis, pulsum et pondus. Singulam quoque mensuram quovis tempore addere potes. Omnia in hoc telephono manent.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Optiones</string>
+    <string name="settings_section_appearance">Species</string>
+    <string name="settings_theme">Color</string>
+    <string name="theme_system">Ut systema</string>
+    <string name="theme_light">Lucidus</string>
+    <string name="theme_dark">Obscurus</string>
+    <string name="theme_dracula">Dracula</string>
+    <string name="settings_section_about">De applicatione</string>
+    <string name="about_version">Versio %1$s</string>
+    <string name="about_privacy">Haec applicatio interrete non attingit. Data tua numquam telephonum relinquunt, nisi ipse ea emittis.</string>
+    <string name="about_licence">Programma liberum sub licentia GNU General Public License v3.0.</string>
+
+    <!-- Common -->
+    <string name="action_cancel">Omitte</string>
+
+    <!-- First run -->
+    <string name="setup_title">Salve</string>
+    <string name="setup_what">Hoc diarium unam mensuram in hebdomade servat: glucosum ieiunii, pressionem sanguinis, pulsum et pondus. Alias mensuras quotiens vis addere potes.</string>
+    <string name="setup_privacy">Omnia in hoc telephono manent. Applicatio interrete non attingit.</string>
+    <string name="setup_lock">Diarium occultatum est et tantum vestigio digiti aut sera telephoni aperitur.</string>
+    <string name="setup_backup">Sine exemplari tuto diarium recuperari non potest, si telephonum amittis aut seram eius removes. Exemplar tutum occultatum quovis tempore in Optionibus facere potes.</string>
+    <string name="setup_continue">Perge</string>
+
+    <!-- Lock -->
+    <string name="lock_body">Diarium tuum clausum est.</string>
+    <string name="lock_unlock">Resera</string>
+    <string name="prompt_setup_title">Diarium tuum munire</string>
+    <string name="prompt_unlock_title">Diarium reserare</string>
+    <string name="prompt_subtitle">Vestigio digiti aut sera telephoni utere</string>
+    <string name="auth_error">Reserari non potuit: %1$s</string>
+
+    <!-- No screen lock -->
+    <string name="nolock_title">Primum seram telephoni constitue</string>
+    <string name="nolock_body">Diarium clave occultatum est quam sola sera telephoni (PIN, signum, tessera aut vestigium digiti) solvere potest. Seram in optionibus systematis constitue, deinde redi.</string>
+    <string name="nolock_open_settings">Optiones securitatis aperire</string>
+    <string name="nolock_recheck">Seram constitui</string>
+
+    <!-- Key lost -->
+    <string name="keylost_title">Diarium aperiri non potest</string>
+    <string name="keylost_body">Clavis quae diarium tuetur iam praesto non est. Hoc fit cum sera telephoni removetur aut arca tuta telephoni restituitur. Sine ea diarium occultatum legi non potest.</string>
+    <string name="keylost_restore_hint">Si exemplar tutum habes, novum diarium incipe et exemplar ex Optionibus restitue.</string>
+    <string name="keylost_start_over">Novum diarium incipere</string>
+    <string name="keylost_confirm_title">Vetus diarium delere?</string>
+    <string name="keylost_confirm_body">Vetus diarium, quod legi non potest, in perpetuum delebitur. Hoc revocari non potest.</string>
+    <string name="keylost_confirm_delete">Dele et denuo incipe</string>
+
+    <!-- Diary table -->
+    <string name="diary_add_entry">Mensuram adde</string>
+    <string name="diary_has_note">Notam habet</string>
+    <string name="diary_missed_week">Nulla mensura, hebdomas %1$d</string>
+    <string name="col_date">Dies</string>
+    <string name="col_glucose">Glucosum\nmg/dL</string>
+    <string name="col_pressure">Pressio\nmmHg</string>
+    <string name="col_pulse">Pulsus\nbpm</string>
+    <string name="pressure_value">%1$d/%2$d</string>
+
+    <!-- Entry form -->
+    <string name="entry_title_new">Nova mensura</string>
+    <string name="entry_title_edit">Mensuram mutare</string>
+    <string name="field_glucose">Glucosum (mg/dL)</string>
+    <string name="field_systolic">Systolica (mmHg)</string>
+    <string name="field_diastolic">Diastolica (mmHg)</string>
+    <string name="field_pulse">Pulsus (bpm)</string>
+    <string name="field_note">Nota (si vis)</string>
+    <string name="note_counter">%1$d/%2$d</string>
+    <string name="entry_save">Serva</string>
+    <string name="entry_delete">Dele</string>
+    <string name="entry_delete_confirm_title">Hanc mensuram delere?</string>
+    <string name="entry_delete_confirm_body">Mensura ex diario removebitur. Hoc revocari non potest.</string>
+    <string name="action_ok">Bene</string>
+
+    <!-- Validation -->
+    <string name="error_required">Necessarium</string>
+    <string name="error_not_a_number">Numeri integri tantum</string>
+    <string name="error_out_of_range">Numerum inter %1$d et %2$d scribe</string>
+    <string name="error_diastolic_not_below_systolic">Minor quam systolica esse debet</string>
+    <string name="error_too_long">Longitudo maxima: %1$d</string>
+    <string name="error_in_future">Dies in futuro esse non potest</string>
+
+    <!-- Settings: reminder and security -->
+    <string name="settings_section_reminder">Monitum</string>
+    <string name="reminder_weekly">Monitum hebdomadale</string>
+    <string name="reminder_notifications_off">Nuntii huic applicationi interdicti sunt, itaque monitum ostendi non potest.</string>
+    <string name="reminder_open_notification_settings">Nuntios permitte</string>
+    <string name="settings_section_security">Securitas</string>
+    <string name="settings_autolock">Diarium claude postquam applicationem reliqueris</string>
+    <string name="autolock_immediately">Statim</string>
+    <string name="autolock_one_minute">Post 1 minutum</string>
+    <string name="autolock_five_minutes">Post 5 minuta</string>
+
+    <!-- Reminder -->
+    <string name="reminder_channel_name">Monitum hebdomadale</string>
+    <string name="reminder_channel_description">Semel in hebdomade monitum ad mensuram scribendam.</string>
+    <string name="reminder_text">Tempus est mensurae hebdomadalis</string>
+    <string name="reminder_setup_title">Monitum hebdomadale</string>
+    <string name="reminder_setup_body">Elige diem et horam qua soles metiri. Applicatio te semel in hebdomade monebit. Nuntius numquam ullos numeros ostendit.</string>
+    <string name="reminder_setup_turn_on">Monitum incipe</string>
+    <string name="reminder_setup_skip">Non nunc</string>
+
+    <!-- Export -->
+    <string name="export_title">Emittere</string>
+    <string name="export_range">Spatium</string>
+    <string name="export_range_3_months">Tres menses ultimi</string>
+    <string name="export_range_year">Annus ultimus</string>
+    <string name="export_range_all">Omnia</string>
+    <string name="export_range_custom">Dies elige</string>
+    <string name="export_format">Forma</string>
+    <string name="export_format_pdf">Relatio PDF (medico tuo)</string>
+    <string name="export_format_csv">CSV (tabulae computatoriae)</string>
+    <string name="export_privacy_note">Fasciculus occultatus non est. Tantum fit cum eum communicas, et exemplar in hoc telephono postea deletur.</string>
+    <string name="export_action">Fac et communica</string>
+    <string name="export_share_title">Emissionem communicare</string>
+    <string name="export_failed">Fasciculus fieri non potuit.</string>
+    <string name="settings_pdf_name">Nomen in relatione PDF (si vis)</string>
+
+    <!-- PDF report -->
+    <string name="report_period">Spatium: %1$s – %2$s</string>
+    <string name="report_from_start">prima mensura</string>
+    <string name="report_generated">Factum die %1$s</string>
+    <string name="report_col_date">Dies</string>
+    <string name="report_col_glucose">Glucosum mg/dL</string>
+    <string name="report_col_pressure">Pressio mmHg</string>
+    <string name="report_col_pulse">Pulsus</string>
+    <string name="report_col_note">Nota</string>
+    <string name="report_no_entry">Nulla mensura (hebdomas %1$d)</string>
+    <string name="report_summary_counts">Mensurae: %1$d · Hebdomades omissae: %2$d</string>
+    <string name="report_summary_averages">Media: glucosum ieiunii %1$s mg/dL · pressio %2$s mmHg · pulsus %3$s bpm · pondus %4$s kg</string>
+    <string name="report_no_entries">Nullae mensurae hoc spatio.</string>
+    <string name="report_footer">In telephono factum, nulla data per interrete missa</string>
+    <string name="report_page">Pagina %1$d ex %2$d</string>
+    <string name="settings_section_reports">Relationes</string>
+
+    <!-- Backup -->
+    <string name="settings_section_backup">Exemplar tutum</string>
+    <string name="backup_none_warning">Nullum adhuc exemplar tutum. Si hoc telephonum amittitur aut sera eius removetur, diarium sine eo recuperari non potest.</string>
+    <string name="backup_old_warning">Ultimum exemplar tutum die %1$s. Novum facere considera.</string>
+    <string name="backup_last">Ultimum exemplar tutum: %1$s</string>
+    <string name="backup_create">Exemplar fac</string>
+    <string name="backup_restore">Restitue</string>
+    <string name="backup_created">Exemplar servatum.</string>
+    <string name="backup_passphrase_create_title">Exemplar munire</string>
+    <string name="backup_passphrase_create_body">Tesseram elige. Numquam servatur: sine ea exemplar a nemine aperiri potest, ne a te quidem.</string>
+    <string name="backup_passphrase_restore_title">Tessera exemplaris</string>
+    <string name="backup_passphrase">Tessera</string>
+    <string name="backup_passphrase_repeat">Tesseram iterum scribe</string>
+    <string name="backup_passphrase_too_short">Longitudo minima: %1$d</string>
+    <string name="backup_passphrase_mismatch">Tesserae non congruunt</string>
+    <string name="backup_restore_confirm_title">Diarium substituere?</string>
+    <string name="backup_restore_confirm">Substitue</string>
+    <string name="backup_error_not_backup">Hic fasciculus non est exemplar tutum De Salute Commentarius.</string>
+    <string name="backup_error_version">Hoc exemplar a versione recentiore applicationis factum est. Primum applicationem renova.</string>
+    <string name="backup_error_damaged">Fasciculus exemplaris corruptus aut imperfectus est.</string>
+    <string name="backup_error_passphrase">Tessera falsa, aut fasciculus mutatus est.</string>
+    <string name="backup_error_content">Exemplar data continet quae haec applicatio accipere non potest.</string>
+    <string name="backup_error_io">Fasciculus legi aut scribi non potuit.</string>
+    <!-- Latin has no CLDR plural data, so only "other" is used: worded to fit any number. -->
+    <plurals name="backup_restored">
+        <item quantity="other">Diarium restitutum. Mensurae: %1$d.</item>
+    </plurals>
+    <plurals name="backup_restore_confirm_body">
+        <item quantity="other">Exemplar diei %4$s mensuras continet: %1$d (%2$s – %3$s). Restitutio omnia quae nunc in diario sunt et optiones tuas substituit. Hoc revocari non potest.</item>
+    </plurals>
+
+    <!-- Language, look and licences -->
+    <string name="settings_language">Lingua</string>
+    <string name="language_system">Ut systema</string>
+    <string name="diary_missed_week_roman">Nulla mensura, hebdomas %1$s</string>
+    <plurals name="romanus_countdown">
+        <item quantity="other">Restant %1$d…</item>
+    </plurals>
+    <string name="romanus_unlocked">Ave! Color Romanus apertus</string>
+    <string name="about_third_party">Factum cum AndroidX, Kotlin et Okio (Apache License 2.0), SQLCipher (licentia generis BSD) et littera Cinzel (SIL Open Font License 1.1).</string>
+
+    <!-- Measurements -->
+    <string name="entry_hint">Scribe glucosum, pressionem cum pulsu, pondus, aut quodlibet eorum. Hebdomas perfecta est cum glucoso ieiunii, pressione et pondere.</string>
+    <string name="error_nothing_measured">Scribe glucosum, pressionem aut pondus.</string>
+    <string name="glucose_fasting">Ieiunus</string>
+    <string name="glucose_pre_meal">Ante cibum</string>
+    <string name="glucose_post_meal">Post cibum</string>
+    <string name="glucose_bedtime">Ante somnum</string>
+    <string name="glucose_other">Aliud</string>
+
+    <!-- Errors and key update -->
+    <string name="openfailed_title">Diarium aperiri non potuit</string>
+    <string name="openfailed_body">Clavis tua valet nec quicquam deletum est, sed applicatio errorem passa est diarium aperiens. Iterum conare; si saepius fit, singula technica infra nuntia (nulla data valetudinis continent).</string>
+    <string name="openfailed_detail">Singula technica: %1$s</string>
+    <string name="openfailed_retry">Iterum conare</string>
+    <string name="prompt_upgrade_title">Clavem securitatis diarii renovare</string>
+    <string name="prompt_upgrade_subtitle">Semel tantum: iterum confirma, ut diarium etiam post reserationem vultu aperiatur</string>
+    <string name="lock_legacy_key_hint">Si hoc instrumentum vultu reseravisti, claude id, PIN reserva, deinde iterum conare. Postea applicatio clavem suam renovat neque hoc iterum fiet.</string>
+
+    <!-- This week -->
+    <string name="week_card_title">Haec hebdomas · hebdomas %1$s</string>
+    <string name="week_card_done">Factum: glucosum ieiunii, pressio et pondus inscripta sunt.</string>
+    <string name="week_card_partial">Nondum perfecta: mensura hebdomadalis glucosum ieiunii, pressionem et pondus simul postulat.</string>
+    <string name="week_card_not_started">Nulla adhuc mensura hac hebdomade.</string>
+    <string name="hint_last">Ultimum: %1$s</string>
+    <string name="hint_last_glucose">Ultimum: %1$d (%2$s)</string>
+
+    <!-- Weight -->
+    <string name="field_weight">Pondus (kg)</string>
+    <string name="col_weight">Pondus\nkg</string>
+    <string name="diary_edit_entry">Mensuram mutare</string>
+    <string name="report_col_weight">kg</string>
+
+    <!-- Reminder button and easter eggs -->
+    <string name="reminder_action_add">Mensuram adde</string>
+    <string name="legio_hint">Tange ut salias · preme ut te demittas</string>
+    <string name="legio_score">%1$s passus</string>
+    <string name="legio_best">Optimum: %1$s</string>
+    <string name="legio_over">Ave! %1$s passus</string>
+    <string name="legio_again">Tange ut iterum procedas</string>
+    <string name="reminder_text_ides">Cave Idus Martias! Tempus est mensurae hebdomadalis</string>
+    <string name="latin_unlocked">Salve! Lingua Latina aperta</string>
+</resources>

@@ -14,17 +14,16 @@ import androidx.core.graphics.withTranslation
 import dev.spike.desalute.R
 import dev.spike.desalute.data.GlucoseContext
 import dev.spike.desalute.data.Weight
+import dev.spike.desalute.ui.components.LocalizedDates
 import dev.spike.desalute.ui.components.labelRes
 import java.io.OutputStream
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 /** A4 report drawn with the platform PdfDocument: no third-party PDF library. */
 class PdfReportWriter(private val context: Context) {
     private val locale = context.resources.configuration.locales[0]
-    private val dates = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)
-    private val times = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale)
+    private val dates = LocalizedDates.date(locale)
+    private val times = LocalizedDates.time(locale)
 
     private val title = textPaint(18f, bold = true)
     private val body = textPaint(10f)
