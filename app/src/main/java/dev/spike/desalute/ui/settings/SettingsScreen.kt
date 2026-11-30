@@ -134,11 +134,14 @@ fun SettingsScreen(
                 Switch(checked = s.reminderEnabled, onCheckedChange = null)
             }
             Column(Modifier.padding(horizontal = 16.dp)) {
-                ReminderControls(
-                    day = s.reminderDay,
-                    time = s.reminderTime,
-                    onDay = viewModel::setReminderDay,
+                ReminderFrequencyControls(
+                    s = s,
+                    onFrequency = viewModel::setReminderFrequency,
+                    onWeeklyDay = viewModel::setReminderDay,
+                    onToggleDay = viewModel::toggleReminderDay,
                     onTime = viewModel::setReminderTime,
+                    onSameTime = viewModel::setSameTimeEveryDay,
+                    onDayTime = viewModel::setDayTime,
                     enabled = s.reminderEnabled,
                 )
                 if (s.reminderEnabled && !notificationsAllowed) {

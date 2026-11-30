@@ -88,7 +88,7 @@
     <string name="error_in_future">La data non può essere nel futuro</string>
     <!-- Settings: reminder and security -->
     <string name="settings_section_reminder">Promemoria</string>
-    <string name="reminder_weekly">Promemoria settimanale</string>
+    <string name="reminder_weekly">Ricordami di misurare</string>
     <string name="reminder_notifications_off">Le notifiche sono disattivate per questa app, quindi il promemoria non può essere mostrato.</string>
     <string name="reminder_open_notification_settings">Consenti le notifiche</string>
     <string name="settings_section_security">Sicurezza</string>
@@ -98,8 +98,8 @@
     <string name="autolock_five_minutes">Dopo 5 minuti</string>
 
     <!-- Reminder -->
-    <string name="reminder_channel_name">Promemoria settimanale</string>
-    <string name="reminder_channel_description">Una volta alla settimana, un promemoria per la misurazione.</string>
+    <string name="reminder_channel_name">Promemoria</string>
+    <string name="reminder_channel_description">Un promemoria per la misurazione, nei giorni che scegli.</string>
     <string name="reminder_text">È ora della misurazione settimanale</string>
     <string name="reminder_setup_title">Promemoria settimanale</string>
     <string name="reminder_setup_body">Scegli il giorno e l\'ora in cui di solito misuri. L\'app te lo ricorderà una volta alla settimana. La notifica non mostra mai alcun valore.</string>
@@ -213,4 +213,11 @@
     <string name="legio_again">Tocca per marciare di nuovo</string>
     <string name="reminder_text_ides">Cave Idus Martias! È ora della misurazione settimanale</string>
     <string name="latin_unlocked">Salve! Lingua Latina sbloccata</string>
+    <!-- 1.6.0: reminder frequency -->
+    <string name="reminder_frequency_weekly">Settimanale</string>
+    <string name="reminder_frequency_chosen_days">Giorni scelti</string>
+    <string name="reminder_frequency_daily">Ogni giorno</string>
+    <string name="reminder_same_time">Stessa ora ogni giorno</string>
+    <string name="reminder_text_measurement">È ora di una misurazione</string>
+    <string name="reminder_text_ides_measurement">Cave Idus Martias! È ora di una misurazione</string>
 </resources>

@@ -7,10 +7,12 @@ import dev.spike.desalute.data.Entry
 import dev.spike.desalute.data.EntryWithReadings
 import dev.spike.desalute.data.GlucoseContext
 import dev.spike.desalute.data.GlucoseReading
+import dev.spike.desalute.data.ReminderFrequency
 import dev.spike.desalute.ui.theme.ThemeOption
 import java.time.DayOfWeek
 import java.time.LocalTime
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
@@ -160,5 +162,31 @@ class BackupCodecTest {
         assertEquals(AppLanguage.LATIN, back.language)
         val without = String(BackupCodec.encode(p)).replace(",\"latinUnlocked\":true", "")
         assertEquals(false, BackupCodec.decode(without.toByteArray(), now).settings.latinUnlocked)
+    }
+
+    @Test
+    fun reminderFrequencyTravelsWithTheBackupAndIsOptional() {
+        val s = settings.copy(
+            reminderDay = DayOfWeek.TUESDAY,
+            reminderFrequency = ReminderFrequency.CHOSEN_DAYS,
+            reminderDays = setOf(DayOfWeek.MONDAY, DayOfWeek.FRIDAY),
+            sameTimeEveryDay = false,
+            dayTimes = mapOf(DayOfWeek.FRIDAY to LocalTime.of(19, 30)),
+        )
+        val p = BackupPayload(now, emptyList(), s)
+        val back = roundTrip(p).settings
+        assertEquals(s.reminderFrequency, back.reminderFrequency)
+        assertEquals(s.reminderDays, back.reminderDays)
+        assertEquals(false, back.sameTimeEveryDay)
+        assertEquals(s.dayTimes, back.dayTimes)
+        // A 1.5.0 backup has none of these keys: weekly on its one day.
+        val json = String(BackupCodec.encode(p))
+        val old = Regex(",\"(reminderFrequency|reminderDays|sameTimeEveryDay|dayTimes)\":(\\[[^]]*]|\\{[^}]*}|\"[^\"]*\"|true|false)")
+            .replace(json, "")
+        assertFalse(old.contains("reminderFrequency"))
+        val restored = BackupCodec.decode(old.toByteArray(), now).settings
+        assertEquals(ReminderFrequency.WEEKLY, restored.reminderFrequency)
+        assertEquals(setOf(DayOfWeek.TUESDAY), restored.reminderDays)
+        assertEquals(true, restored.sameTimeEveryDay)
     }
 }
