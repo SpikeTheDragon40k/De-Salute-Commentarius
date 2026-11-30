@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
@@ -21,6 +23,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -35,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.spike.desalute.R
 import dev.spike.desalute.data.GlucoseContext
+import dev.spike.desalute.data.WeekProgress
 import dev.spike.desalute.ui.components.dateFormatter
 import dev.spike.desalute.ui.components.labelRes
 import dev.spike.desalute.ui.theme.LocalPalette
@@ -50,7 +54,7 @@ fun DiaryScreen(
     onOpenSettings: () -> Unit,
     onOpenExport: () -> Unit,
 ) {
-    val rows by viewModel.rows.collectAsStateWithLifecycle()
+    val ui by viewModel.ui.collectAsStateWithLifecycle()
 
     Scaffold(
         topBar = {
@@ -93,11 +97,14 @@ fun DiaryScreen(
             }
         },
     ) { padding ->
-        val current = rows
-        when {
-            current == null -> Unit
-            current.isEmpty() -> EmptyDiary(Modifier.padding(padding))
-            else -> DiaryTable(current, padding, onOpenEntry)
+        val current = ui ?: return@Scaffold
+        if (current.rows.isEmpty()) {
+            Column(Modifier.padding(padding)) {
+                ThisWeekCard(current.week, onAddEntry)
+                EmptyDiary(Modifier)
+            }
+        } else {
+            DiaryTable(current.rows, padding, onOpenEntry, header = { ThisWeekCard(current.week, onAddEntry) })
         }
     }
 }
@@ -140,7 +147,12 @@ private fun RowScope.Cell(
 }
 
 @Composable
-private fun DiaryTable(rows: List<DiaryRow>, padding: PaddingValues, onOpenEntry: (Long) -> Unit) {
+private fun DiaryTable(
+    rows: List<DiaryRow>,
+    padding: PaddingValues,
+    onOpenEntry: (Long) -> Unit,
+    header: @Composable () -> Unit,
+) {
     val dates = dateFormatter()
     LazyColumn(
         contentPadding = PaddingValues(
@@ -149,6 +161,7 @@ private fun DiaryTable(rows: List<DiaryRow>, padding: PaddingValues, onOpenEntry
         ),
         modifier = Modifier.fillMaxSize(),
     ) {
+        item(key = "this-week") { header() }
         item(key = "header") {
             val header = MaterialTheme.typography.labelMedium
             val muted = MaterialTheme.colorScheme.onSurfaceVariant
@@ -243,6 +256,53 @@ private fun DiaryTable(rows: List<DiaryRow>, padding: PaddingValues, onOpenEntry
                 }
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        }
+    }
+}
+
+@Composable
+private fun ThisWeekCard(progress: WeekProgress, onAddEntry: () -> Unit) {
+    val done = progress.state == WeekProgress.State.DONE
+    val weekNumber = if (LocalPalette.current == Palette.ROMANUS) {
+        RomanNumerals.of(progress.week.number)
+    } else {
+        progress.week.number.toString()
+    }
+    Card(
+        colors = CardDefaults.cardColors(
+            containerColor = if (done) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+        ),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+    ) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.week_card_title, weekNumber), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(
+                        when (progress.state) {
+                            WeekProgress.State.DONE -> R.string.week_card_done
+                            WeekProgress.State.PARTIAL -> R.string.week_card_partial
+                            WeekProgress.State.NOT_STARTED -> R.string.week_card_not_started
+                        },
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
+            if (done) {
+                Icon(
+                    painterResource(R.drawable.ic_check),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(start = 12.dp),
+                )
+            } else {
+                TextButton(onClick = onAddEntry, modifier = Modifier.padding(start = 8.dp)) {
+                    Text(stringResource(R.string.diary_add_entry))
+                }
+            }
         }
     }
 }
