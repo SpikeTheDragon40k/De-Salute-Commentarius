@@ -146,6 +146,10 @@ export GRADLE_USER_HOME=$(mktemp -d) && ./gradlew clean assembleRelease
 - Public on GitHub, mirrored to Codeberg. Signed APKs on GitHub Releases (Obtainium);
   aim for reproducible builds so F-Droid is possible later.
 - README: privacy model (no internet permission), install, backup/restore.
+- Store texts and icon for F-Droid live in `fastlane/metadata/android/{en-US,it}/` (F-Droid reads them
+  from the tagged commit). Each release adds `changelogs/<versionCode>.txt` in both languages
+  (max 500 characters) and keeps the APK name `de-salute-commentarius-vX.Y.Z.apk`, so F-Droid's
+  reproducible-build check and auto update keep working.
 
 ## Working style
 
