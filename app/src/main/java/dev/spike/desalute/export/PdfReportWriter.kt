@@ -13,6 +13,7 @@ import android.text.TextUtils
 import androidx.core.graphics.withTranslation
 import dev.spike.desalute.R
 import dev.spike.desalute.data.GlucoseContext
+import dev.spike.desalute.data.Weight
 import dev.spike.desalute.ui.components.labelRes
 import java.io.OutputStream
 import java.time.LocalDate
@@ -34,10 +35,11 @@ class PdfReportWriter(private val context: Context) {
 
     // Column x positions and widths, in points.
     private val colDate = MARGIN
-    private val colGlucose = MARGIN + 138f
-    private val colPressure = MARGIN + 238f
-    private val colPulse = MARGIN + 300f
-    private val colNote = MARGIN + 340f
+    private val colGlucose = MARGIN + 125f
+    private val colPressure = MARGIN + 215f
+    private val colPulse = MARGIN + 275f
+    private val colWeight = MARGIN + 312f
+    private val colNote = MARGIN + 362f
     private val noteWidth = (PAGE_WIDTH - MARGIN - colNote).toInt()
 
     private fun textPaint(size: Float, bold: Boolean = false) = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -134,6 +136,7 @@ class PdfReportWriter(private val context: Context) {
         c.drawText(s(R.string.report_col_glucose), colGlucose, y, bold)
         c.drawText(s(R.string.report_col_pressure), colPressure, y, bold)
         c.drawText(s(R.string.report_col_pulse), colPulse, y, bold)
+        c.drawText(s(R.string.report_col_weight), colWeight, y, bold)
         c.drawText(s(R.string.report_col_note), colNote, y, bold)
         c.drawLine(MARGIN, top + HEADER_HEIGHT - 4f, PAGE_WIDTH - MARGIN, top + HEADER_HEIGHT - 4f, rule)
         return top + HEADER_HEIGHT
@@ -156,6 +159,7 @@ class PdfReportWriter(private val context: Context) {
                 }
                 c.drawText(pressure, colPressure, baseline, body)
                 c.drawText(row.pulse?.toString() ?: "–", colPulse, baseline, body)
+                c.drawText(row.weightGrams?.let { Weight.format(it, locale) } ?: "–", colWeight, baseline, body)
                 row.note?.takeIf { it.isNotBlank() }?.let { note ->
                     c.withTranslation(colNote, top + 2f) { noteLayout(note).draw(this) }
                 }
@@ -181,6 +185,7 @@ class PdfReportWriter(private val context: Context) {
                 a.fastingGlucose?.toString() ?: "–",
                 if (a.systolic != null && a.diastolic != null) s(R.string.pressure_value, a.systolic, a.diastolic) else "–",
                 a.pulse?.toString() ?: "–",
+                a.weightGrams?.let { Weight.format(it, locale) } ?: "–",
             )
         }
         c.drawText(text, MARGIN, y, body)

@@ -8,6 +8,7 @@ import dev.spike.desalute.data.EntryValidator
 import dev.spike.desalute.data.EntryWithReadings
 import dev.spike.desalute.data.GlucoseContext
 import dev.spike.desalute.data.GlucoseReading
+import dev.spike.desalute.data.Weight
 import dev.spike.desalute.ui.theme.ThemeOption
 import java.time.DateTimeException
 import java.time.DayOfWeek
@@ -27,8 +28,11 @@ data class BackupPayload(
  * the entry form, so a restored diary can only contain what the app itself could have saved.
  */
 object BackupCodec {
-    /** 2: blood pressure and pulse may be null, glucose readings of any type. Version 1 still reads. */
-    const val PAYLOAD_VERSION = 2L
+    /**
+     * 2: blood pressure and pulse may be null, glucose readings of any type.
+     * 3: optional weightGrams. Versions 1 and 2 still read (no weight).
+     */
+    const val PAYLOAD_VERSION = 3L
     private const val MAX_READINGS_PER_ENTRY = 20
 
     fun encode(p: BackupPayload): ByteArray = Json.write(
@@ -45,6 +49,7 @@ object BackupCodec {
                     "diastolic" to e.diastolic,
                     "pulse" to e.pulse,
                     "note" to e.note,
+                    "weightGrams" to e.weightGrams,
                     "createdAt" to e.createdAt,
                     "updatedAt" to e.updatedAt,
                     "glucose" to item.readings.map { r ->
@@ -134,7 +139,13 @@ object BackupCodec {
                 GlucoseReading(context = context, valueMgDl = value, measuredAt = at)
             }
             if (readings.size > MAX_READINGS_PER_ENTRY) invalid()
-            if (readings.isEmpty() && systolic == null) invalid() // nothing measured
+            val weightGrams = m.optionalInt("weightGrams")
+            if (weightGrams != null &&
+                (weightGrams % 100 != 0 || weightGrams !in Weight.RANGE_KG.first * 1000..Weight.RANGE_KG.last * 1000)
+            ) {
+                invalid()
+            }
+            if (readings.isEmpty() && systolic == null && weightGrams == null) invalid() // nothing measured
             EntryWithReadings(
                 Entry(
                     measuredAt = measuredAt,
@@ -145,6 +156,7 @@ object BackupCodec {
                     note = note,
                     createdAt = m.long("createdAt"),
                     updatedAt = m.long("updatedAt"),
+                    weightGrams = weightGrams,
                 ),
                 readings,
             )

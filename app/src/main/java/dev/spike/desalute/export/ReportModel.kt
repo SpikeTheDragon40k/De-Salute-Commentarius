@@ -30,15 +30,23 @@ sealed interface ReportRow {
         val diastolic: Int?,
         val pulse: Int?,
         val note: String?,
-        /** Fasting glucose and blood pressure: covers its week. */
+        val weightGrams: Int? = null,
+        /** Fasting glucose, blood pressure and weight: covers its week. */
         val complete: Boolean,
     ) : ReportRow
 
     data class MissedRow(val week: IsoWeek) : ReportRow
 }
 
-/** Glucose averages fasting readings only; pressure and pulse average the entries that have them. */
-data class Averages(val fastingGlucose: Int?, val systolic: Int?, val diastolic: Int?, val pulse: Int?)
+/** Glucose averages fasting readings only; the others average the entries that have them. */
+data class Averages(
+    val fastingGlucose: Int?,
+    val systolic: Int?,
+    val diastolic: Int?,
+    val pulse: Int?,
+    /** Grams, rounded to 100 g like stored weights. */
+    val weightGrams: Int? = null,
+)
 
 object ReportBuilder {
     fun build(all: List<EntryWithReadings>, range: DateRange, today: LocalDate): ReportModel {
@@ -53,6 +61,7 @@ object ReportBuilder {
                 diastolic = e.diastolic,
                 pulse = e.pulse,
                 note = e.note,
+                weightGrams = e.weightGrams,
                 complete = item.isComplete,
             )
         }
@@ -91,6 +100,8 @@ object ReportBuilder {
             systolic = pressure.mapNotNull { it.systolic }.avg(),
             diastolic = pressure.mapNotNull { it.diastolic }.avg(),
             pulse = pressure.mapNotNull { it.pulse }.avg(),
+            weightGrams = rows.mapNotNull { it.weightGrams }.takeIf { it.isNotEmpty() }
+                ?.let { (it.average() / 100.0).roundToInt() * 100 },
         )
     }
 }

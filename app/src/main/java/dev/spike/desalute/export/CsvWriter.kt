@@ -1,6 +1,8 @@
 package dev.spike.desalute.export
 
+import dev.spike.desalute.data.Weight
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 /**
  * RFC 4180 CSV with a fixed English header, ISO 8601 dates and a UTF-8 BOM (so Excel detects the
@@ -8,7 +10,7 @@ import java.time.format.DateTimeFormatter
  * or other. Missed weeks are not rows in the CSV: it is for spreadsheets, not reading.
  */
 object CsvWriter {
-    const val HEADER = "date,glucose_mg_dl,glucose_context,systolic_mmhg,diastolic_mmhg,pulse_bpm,note"
+    const val HEADER = "date,glucose_mg_dl,glucose_context,systolic_mmhg,diastolic_mmhg,pulse_bpm,weight_kg,note"
     private val BOM = Char(0xFEFF).toString()
 
     /** Semicolon for an Italian UI, so Excel in an Italian locale splits the columns. */
@@ -25,6 +27,8 @@ object CsvWriter {
                 e.systolic?.toString().orEmpty(),
                 e.diastolic?.toString().orEmpty(),
                 e.pulse?.toString().orEmpty(),
+                // Decimal comma with the semicolon (Italian) layout, so Excel reads it as a number.
+                e.weightGrams?.let { Weight.format(it, if (delimiter == ';') Locale.ITALIAN else Locale.ROOT) }.orEmpty(),
                 text(e.note.orEmpty()),
             )
             fields.joinTo(sb, delimiter.toString()) { field(it, delimiter) }

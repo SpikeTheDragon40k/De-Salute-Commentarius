@@ -17,6 +17,8 @@ data class EntryWithReadings(
 
     val hasBloodPressure: Boolean get() = entry.systolic != null
 
-    /** Covers its week for the weekly habit: fasting glucose and blood pressure. */
-    val isComplete: Boolean get() = fastingGlucose != null && hasBloodPressure
+    val hasWeight: Boolean get() = entry.weightGrams != null
+
+    /** Covers its week for the weekly habit: fasting glucose, blood pressure and weight. */
+    val isComplete: Boolean get() = fastingGlucose != null && hasBloodPressure && hasWeight
 }

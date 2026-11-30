@@ -39,7 +39,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.spike.desalute.R
 import dev.spike.desalute.data.GlucoseContext
 import dev.spike.desalute.data.WeekProgress
+import dev.spike.desalute.data.Weight
+import dev.spike.desalute.ui.components.currentLocale
 import dev.spike.desalute.ui.components.dateFormatter
+import java.time.format.FormatStyle
 import dev.spike.desalute.ui.components.labelRes
 import dev.spike.desalute.ui.theme.LocalPalette
 import dev.spike.desalute.ui.theme.Palette
@@ -133,7 +136,7 @@ private fun EmptyDiary(modifier: Modifier) {
     }
 }
 
-private val NoteColumnWidth = 24.dp
+private val EditColumnWidth = 32.dp
 
 @Composable
 private fun RowScope.Cell(
@@ -153,7 +156,9 @@ private fun DiaryTable(
     onOpenEntry: (Long) -> Unit,
     header: @Composable () -> Unit,
 ) {
-    val dates = dateFormatter()
+    // Short dates (30/11/26) leave room for the weight column on a phone.
+    val dates = dateFormatter(FormatStyle.SHORT)
+    val locale = currentLocale()
     LazyColumn(
         contentPadding = PaddingValues(
             top = padding.calculateTopPadding(),
@@ -172,11 +177,12 @@ private fun DiaryTable(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.Bottom,
             ) {
-                Cell(stringResource(R.string.col_date), 1.5f, header, muted, TextAlign.Start)
+                Cell(stringResource(R.string.col_date), 1.3f, header, muted, TextAlign.Start)
                 Cell(stringResource(R.string.col_glucose), 1f, header, muted)
                 Cell(stringResource(R.string.col_pressure), 1.2f, header, muted)
-                Cell(stringResource(R.string.col_pulse), 0.8f, header, muted)
-                Box(Modifier.size(NoteColumnWidth))
+                Cell(stringResource(R.string.col_pulse), 0.7f, header, muted)
+                Cell(stringResource(R.string.col_weight), 1f, header, muted)
+                Box(Modifier.size(EditColumnWidth))
             }
             HorizontalDivider()
         }
@@ -200,7 +206,19 @@ private fun DiaryTable(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Cell(row.at.format(dates), 1.5f, align = TextAlign.Start)
+                        Row(Modifier.weight(1.3f), verticalAlignment = Alignment.CenterVertically) {
+                            Text(row.at.format(dates), style = MaterialTheme.typography.bodyLarge)
+                            if (!e.note.isNullOrBlank()) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_note),
+                                    contentDescription = stringResource(R.string.diary_has_note),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier
+                                        .padding(start = 4.dp)
+                                        .size(14.dp),
+                                )
+                            }
+                        }
                         val glucose = row.item.glucose
                         Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
                             Text(glucose?.valueMgDl?.toString() ?: "–", style = MaterialTheme.typography.bodyLarge)
@@ -221,16 +239,21 @@ private fun DiaryTable(
                             },
                             1.2f,
                         )
-                        Cell(e.pulse?.toString() ?: "–", 0.8f)
-                        Box(Modifier.size(NoteColumnWidth), contentAlignment = Alignment.Center) {
-                            if (!e.note.isNullOrBlank()) {
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_note),
-                                    contentDescription = stringResource(R.string.diary_has_note),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                            }
+                        Cell(e.pulse?.toString() ?: "–", 0.7f)
+                        Cell(e.weightGrams?.let { Weight.format(it, locale) } ?: "–", 1f)
+                        // Tapping anywhere on the row edits too; the pencil makes that visible.
+                        Box(
+                            Modifier
+                                .size(EditColumnWidth)
+                                .clickable { onOpenEntry(e.id) },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_edit),
+                                contentDescription = stringResource(R.string.diary_edit_entry),
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp),
+                            )
                         }
                     }
                 }
@@ -249,9 +272,9 @@ private fun DiaryTable(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         val small = MaterialTheme.typography.bodyMedium
-                        Cell(row.week.monday.format(dates), 1.5f, small, muted, TextAlign.Start)
-                        Cell(label, 3f, small, muted, TextAlign.Start)
-                        Box(Modifier.size(NoteColumnWidth))
+                        Cell(row.week.monday.format(dates), 1.3f, small, muted, TextAlign.Start)
+                        Cell(label, 3.9f, small, muted, TextAlign.Start)
+                        Box(Modifier.size(EditColumnWidth))
                     }
                 }
             }
