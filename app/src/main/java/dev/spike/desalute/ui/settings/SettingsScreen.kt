@@ -80,6 +80,7 @@ fun SettingsScreen(
     viewModel: SettingsViewModel,
     backupViewModel: BackupViewModel,
     onBeforePicker: () -> Unit,
+    onOpenLicences: () -> Unit,
     onBack: () -> Unit,
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -218,7 +219,7 @@ fun SettingsScreen(
             HorizontalDivider(Modifier.padding(vertical = 16.dp))
 
             SectionHeader(R.string.settings_section_about)
-            AboutSection(romanusUnlocked = s.romanusUnlocked, onUnlockRomanus = viewModel::unlockRomanus)
+            AboutSection(romanusUnlocked = s.romanusUnlocked, onUnlockRomanus = viewModel::unlockRomanus, onOpenLicences)
         }
     }
 }
@@ -256,7 +257,7 @@ private fun SectionHeader(@StringRes title: Int) {
 }
 
 @Composable
-private fun AboutSection(romanusUnlocked: Boolean, onUnlockRomanus: () -> Unit) {
+private fun AboutSection(romanusUnlocked: Boolean, onUnlockRomanus: () -> Unit, onOpenLicences: () -> Unit) {
     val context = LocalContext.current
     val versionName = context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
     val resources = LocalResources.current
@@ -287,6 +288,17 @@ private fun AboutSection(romanusUnlocked: Boolean, onUnlockRomanus: () -> Unit) 
                 .padding(vertical = 4.dp),
         )
         Text(
+            text = stringResource(R.string.about_not_medical),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(top = 8.dp),
+        )
+        Text(
+            text = stringResource(R.string.about_as_is),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 8.dp),
+        )
+        Text(
             text = stringResource(R.string.about_privacy),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -302,7 +314,10 @@ private fun AboutSection(romanusUnlocked: Boolean, onUnlockRomanus: () -> Unit) 
             text = stringResource(R.string.about_third_party),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 8.dp, bottom = 24.dp),
+            modifier = Modifier.padding(top = 8.dp),
         )
+        TextButton(onClick = onOpenLicences, modifier = Modifier.padding(bottom = 16.dp)) {
+            Text(stringResource(R.string.licences_title))
+        }
     }
 }

@@ -225,4 +225,18 @@
     <string name="reminder_same_time">Same time every day</string>
     <string name="reminder_text_measurement">Time for a measurement</string>
     <string name="reminder_text_ides_measurement">Cave Idus Martias! Time for a measurement</string>
+    <!-- 1.6.0: notices and licences -->
+    <string name="about_not_medical">Not a medical device and not a substitute for your doctor. The app only stores the values you enter; it does not assess them or give advice.</string>
+    <string name="about_as_is">Provided as is, without any warranty. Check the values you enter. The authors accept no liability for lost or incorrect data. Without a backup, your data cannot be recovered.</string>
+    <string name="setup_not_medical">This is a personal diary, not a medical device: it does not replace your doctor. It is provided as is, so check the values you enter.</string>
+    <string name="report_disclaimer">Self-recorded values. Not a medical device.</string>
+    <string name="licences_title">Open source licences</string>
+    <string name="licence_gpl_title">GNU General Public License v3.0</string>
+    <string name="licence_gpl_covers">De Salute Commentarius</string>
+    <string name="licence_apache_title">Apache License 2.0</string>
+    <string name="licence_apache_covers">AndroidX, Jetpack Compose, Kotlin, Okio</string>
+    <string name="licence_sqlcipher_title">SQLCipher licence (BSD)</string>
+    <string name="licence_sqlcipher_covers">SQLCipher © Zetetic LLC; includes SQLite and LibTomCrypt (public domain)</string>
+    <string name="licence_ofl_title">SIL Open Font License 1.1</string>
+    <string name="licence_ofl_covers">Cinzel font © The Cinzel Project Authors</string>
 </resources>

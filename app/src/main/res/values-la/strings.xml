@@ -232,4 +232,18 @@
     <string name="reminder_same_time">Eadem hora cotidie</string>
     <string name="reminder_text_measurement">Tempus est mensurae</string>
     <string name="reminder_text_ides_measurement">Cave Idus Martias! Tempus est mensurae</string>
+    <!-- 1.6.0: notices and licences -->
+    <string name="about_not_medical">Non est instrumentum medicum nec medicum supplet. Applicatio numeros a te inscriptos tantum servat: eos non iudicat nec consilium dat.</string>
+    <string name="about_as_is">Praebetur ut est, sine ulla cautione. Numeros quos inscribis inspice. Auctores pro datis amissis aut erratis non respondent. Sine exemplari tuto data restitui non possunt.</string>
+    <string name="setup_not_medical">Hoc diarium privatum est, non instrumentum medicum: medicum non supplet. Praebetur ut est, itaque numeros quos inscribis inspice.</string>
+    <string name="report_disclaimer">Numeri ab ipso scripti. Non instrumentum medicum.</string>
+    <string name="licences_title">Licentiae fontis aperti</string>
+    <string name="licence_gpl_title">GNU General Public License v3.0</string>
+    <string name="licence_gpl_covers">De Salute Commentarius</string>
+    <string name="licence_apache_title">Apache License 2.0</string>
+    <string name="licence_apache_covers">AndroidX, Jetpack Compose, Kotlin, Okio</string>
+    <string name="licence_sqlcipher_title">Licentia SQLCipher (BSD)</string>
+    <string name="licence_sqlcipher_covers">SQLCipher © Zetetic LLC; continet SQLite et LibTomCrypt (publici iuris)</string>
+    <string name="licence_ofl_title">SIL Open Font License 1.1</string>
+    <string name="licence_ofl_covers">Litterae Cinzel © The Cinzel Project Authors</string>
 </resources>
