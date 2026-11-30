@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -39,7 +40,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -68,6 +72,20 @@ fun EntryScreen(viewModel: EntryViewModel, onClose: () -> Unit) {
     var confirmingDelete by remember { mutableStateOf(false) }
 
     LaunchedEffect(s.finished) { if (s.finished) onClose() }
+
+    // Keyboard order: glucose -> systolic -> diastolic -> pulse -> note -> Done saves.
+    val glucoseFocus = remember { FocusRequester() }
+    val systolicFocus = remember { FocusRequester() }
+    val diastolicFocus = remember { FocusRequester() }
+    val pulseFocus = remember { FocusRequester() }
+    val noteFocus = remember { FocusRequester() }
+    val focusManager = LocalFocusManager.current
+    LaunchedEffect(s.loading, s.isNew) {
+        if (!s.loading && s.isNew) runCatching { glucoseFocus.requestFocus() }
+    }
+    val hints = s.hints
+    val lastGlucose = hints?.glucose?.let { stringResource(R.string.hint_last_glucose, it.valueMgDl, stringResource(it.context.labelRes())) }
+    val lastPressure = hints?.bloodPressure
 
     Scaffold(
         topBar = {
@@ -119,7 +137,10 @@ fun EntryScreen(viewModel: EntryViewModel, onClose: () -> Unit) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            NumberField(s.glucose, viewModel::onGlucose, R.string.field_glucose, s.errors[EntryField.GLUCOSE]?.message())
+            NumberField(
+                s.glucose, viewModel::onGlucose, R.string.field_glucose, s.errors[EntryField.GLUCOSE]?.message(),
+                focus = glucoseFocus, next = systolicFocus, hint = lastGlucose.takeIf { s.glucose.isEmpty() },
+            )
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 GlucoseContext.entries.forEach { c ->
                     FilterChip(
@@ -133,13 +154,21 @@ fun EntryScreen(viewModel: EntryViewModel, onClose: () -> Unit) {
                 NumberField(
                     s.systolic, viewModel::onSystolic, R.string.field_systolic,
                     s.errors[EntryField.SYSTOLIC]?.message(), Modifier.weight(1f),
+                    focus = systolicFocus, next = diastolicFocus,
+                    hint = lastPressure?.let { stringResource(R.string.hint_last, it.systolic.toString()) }.takeIf { s.systolic.isEmpty() },
                 )
                 NumberField(
                     s.diastolic, viewModel::onDiastolic, R.string.field_diastolic,
                     s.errors[EntryField.DIASTOLIC]?.message(), Modifier.weight(1f),
+                    focus = diastolicFocus, next = pulseFocus,
+                    hint = lastPressure?.let { stringResource(R.string.hint_last, it.diastolic.toString()) }.takeIf { s.diastolic.isEmpty() },
                 )
             }
-            NumberField(s.pulse, viewModel::onPulse, R.string.field_pulse, s.errors[EntryField.PULSE]?.message())
+            NumberField(
+                s.pulse, viewModel::onPulse, R.string.field_pulse, s.errors[EntryField.PULSE]?.message(),
+                focus = pulseFocus, next = noteFocus,
+                hint = lastPressure?.let { stringResource(R.string.hint_last, it.pulse.toString()) }.takeIf { s.pulse.isEmpty() },
+            )
 
             OutlinedTextField(
                 value = s.note,
@@ -152,8 +181,14 @@ fun EntryScreen(viewModel: EntryViewModel, onClose: () -> Unit) {
                 isError = s.errors[EntryField.NOTE] != null,
                 minLines = 2,
                 maxLines = 6,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Default),
-                modifier = Modifier.fillMaxWidth(),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = {
+                    focusManager.clearFocus()
+                    viewModel.save()
+                }),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusRequester(noteFocus),
             )
 
             s.errors[EntryField.MEASUREMENTS]?.let {
@@ -240,19 +275,27 @@ private fun NumberField(
     label: Int,
     error: String?,
     modifier: Modifier = Modifier,
+    focus: FocusRequester? = null,
+    next: FocusRequester? = null,
+    hint: String? = null,
 ) {
+    val supporting = error ?: hint
     OutlinedTextField(
         value = value,
         onValueChange = onChange,
         label = { Text(stringResource(label)) },
         isError = error != null,
-        supportingText = error?.let { { Text(it) } },
+        supportingText = supporting?.let { { Text(it) } },
         singleLine = true,
         keyboardOptions = KeyboardOptions(
             keyboardType = KeyboardType.Number,
             imeAction = ImeAction.Next,
             autoCorrectEnabled = false,
         ),
-        modifier = modifier.fillMaxWidth(),
+        // Explicit order: plain "Next" would stop on the glucose type chips in between.
+        keyboardActions = KeyboardActions(onNext = { next?.requestFocus() }),
+        modifier = modifier
+            .fillMaxWidth()
+            .let { if (focus != null) it.focusRequester(focus) else it },
     )
 }

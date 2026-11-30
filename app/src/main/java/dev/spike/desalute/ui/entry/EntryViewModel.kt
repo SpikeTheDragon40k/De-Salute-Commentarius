@@ -14,6 +14,7 @@ import dev.spike.desalute.data.EntryWithReadings
 import dev.spike.desalute.data.FieldError
 import dev.spike.desalute.data.GlucoseContext
 import dev.spike.desalute.data.GlucoseReading
+import dev.spike.desalute.data.LastValues
 import dev.spike.desalute.data.ValidationResult
 import java.time.Clock
 import java.time.Instant
@@ -44,6 +45,8 @@ data class EntryFormState(
     val saving: Boolean = false,
     /** True once saved or deleted: the screen should close. */
     val finished: Boolean = false,
+    /** Previous values shown under empty fields of a new entry; null when editing. */
+    val hints: LastValues? = null,
 )
 
 class EntryViewModel(
@@ -67,6 +70,7 @@ class EntryViewModel(
                     isNew = true,
                     dateTime = LocalDateTime.now(c).truncatedTo(ChronoUnit.MINUTES),
                     zone = c.zone,
+                    hints = LastValues.of(repository.getAll()),
                 )
             } else {
                 val e = loaded.entry

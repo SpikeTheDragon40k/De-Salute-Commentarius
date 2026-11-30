@@ -2,6 +2,9 @@ package dev.spike.desalute.ui.lock
 
 import androidx.activity.compose.LocalActivity
 import android.content.Intent
+import android.os.SystemClock
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -64,9 +67,13 @@ fun LockGate(state: LockState, container: AppContainer) {
         LockState.Locked -> {
             val title = stringResource(R.string.prompt_unlock_title)
             val subtitle = stringResource(R.string.prompt_subtitle)
-            LockScreen(busy = ui.busy, error = ui.error, legacyKey = container.lockManager.usesLegacyKey()) {
-                scope.launch { vm.unlock(activity, title, subtitle) }
+            val unlock = { scope.launch { vm.unlock(activity, title, subtitle) }; Unit }
+            // Open the prompt by itself when the app comes to the foreground (once; see AutoPrompt).
+            LifecycleEventEffect(Lifecycle.Event.ON_START) { vm.autoPrompt.onStart() }
+            LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+                if (!ui.busy && vm.autoPrompt.take(SystemClock.elapsedRealtime())) unlock()
             }
+            LockScreen(busy = ui.busy, error = ui.error, legacyKey = container.lockManager.usesLegacyKey(), onUnlock = unlock)
         }
         is LockState.KeyLost -> KeyLostScreen(busy = ui.busy) { scope.launch { vm.startOver() } }
         is LockState.OpenFailed -> OpenFailedScreen(state.detail, onRetry = vm::retryAfterFailure)

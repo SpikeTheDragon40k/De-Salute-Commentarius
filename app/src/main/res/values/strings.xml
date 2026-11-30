@@ -197,4 +197,10 @@
     <string name="prompt_upgrade_title">Update the diary\'s security key</string>
     <string name="prompt_upgrade_subtitle">One time only: confirm again so the diary also opens after unlocking this device with your face</string>
     <string name="lock_legacy_key_hint">If you unlocked this device with your face, lock it, unlock it with your PIN, then try again. After that the app updates its key and this won\'t happen again.</string>
+    <string name="week_card_title">This week · week %1$s</string>
+    <string name="week_card_done">Done: fasting glucose and blood pressure are in.</string>
+    <string name="week_card_partial">Not complete yet: the weekly entry needs fasting glucose and blood pressure together.</string>
+    <string name="week_card_not_started">No entry yet this week.</string>
+    <string name="hint_last">Last: %1$s</string>
+    <string name="hint_last_glucose">Last: %1$d (%2$s)</string>
 </resources>

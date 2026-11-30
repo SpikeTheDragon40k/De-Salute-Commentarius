@@ -195,4 +195,10 @@
     <string name="prompt_upgrade_title">Aggiorna la chiave di sicurezza del diario</string>
     <string name="prompt_upgrade_subtitle">Solo questa volta: conferma di nuovo, così il diario si apre anche dopo aver sbloccato il dispositivo col volto</string>
     <string name="lock_legacy_key_hint">Se hai sbloccato il dispositivo col volto, bloccalo, sbloccalo con il PIN e riprova. Dopo, l\'app aggiorna la sua chiave e non succederà più.</string>
+    <string name="week_card_title">Questa settimana · settimana %1$s</string>
+    <string name="week_card_done">Fatto: glicemia a digiuno e pressione inserite.</string>
+    <string name="week_card_partial">Non ancora completa: la misurazione settimanale richiede glicemia a digiuno e pressione insieme.</string>
+    <string name="week_card_not_started">Ancora nessuna misurazione questa settimana.</string>
+    <string name="hint_last">Ultimo: %1$s</string>
+    <string name="hint_last_glucose">Ultimo: %1$d (%2$s)</string>
 </resources>
