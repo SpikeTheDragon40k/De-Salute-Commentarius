@@ -1,0 +1,1 @@
+Scheda per lo store F-Droid (metadati fastlane). Nessuna modifica all'app.

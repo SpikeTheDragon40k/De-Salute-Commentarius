@@ -57,6 +57,8 @@ Signed APKs are published on [GitHub Releases](../../releases). The easiest way 
 keep the app up to date is [Obtainium](https://github.com/ImranR98/Obtainium): add this
 repository's URL as an app source. You can also download the APK and open it on the phone (allow
 installing from your browser or file manager when asked). Each release lists the APK's SHA-256.
+The signing certificate's SHA-256 is
+`f4c58fc26ea983abef610492ac72e972c5ec45c36f2ddd914de9303e5ada7c4b`.
 
 On first start the app explains what it does, creates the encrypted diary (you confirm with your
 fingerprint or screen lock) and lets you choose the reminder day and time.

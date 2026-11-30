@@ -60,6 +60,8 @@ Gli APK firmati sono su [GitHub Releases](../../releases). Il modo più semplice
 aggiornare l'app è [Obtainium](https://github.com/ImranR98/Obtainium): aggiungi l'URL di questo
 repository come fonte. Puoi anche scaricare l'APK e aprirlo sul telefono (consenti l'installazione
 dal browser o dal file manager quando richiesto). Ogni release riporta lo SHA-256 dell'APK.
+Lo SHA-256 del certificato di firma è
+`f4c58fc26ea983abef610492ac72e972c5ec45c36f2ddd914de9303e5ada7c4b`.
 
 Al primo avvio l'app spiega cosa fa, crea il diario cifrato (confermi con impronta o blocco
 schermo) e ti fa scegliere giorno e ora del promemoria.
