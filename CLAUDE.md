@@ -37,7 +37,8 @@ Full spec: https://claude.ai/artifact/Tp6MBeXc9esZtrehkLmyh4
   stay unusable (seen on an Honor Magic Pad 4). Version 1 keys had it; they are replaced after
   the next successful unlock (`DSK1` → `DSK2` wrapped-key file). Unlock via BiometricPrompt with a `CryptoObject`; zero the
   passphrase bytes after opening the DB.
-- WorkManager one-time work, rescheduled after each fire, for the weekly reminder.
+- WorkManager one-time work, rescheduled after each fire, for the reminder: weekly, chosen days or
+  every day, one time for all days or per-day times (`ReminderPlan` picks the next slot).
 - `android.graphics.pdf.PdfDocument` for the PDF report; hand-written CSV writer.
 - Storage Access Framework for backup files; FileProvider + share sheet for exports.
 - Backup: `DSC1` format, AES-256-GCM, PBKDF2-HMAC-SHA256 with 600,000 iterations,
@@ -71,7 +72,7 @@ app/schemas/  Room schema JSON (exportSchema = true)
 - Missed weeks are computed, never stored: an ISO week (Mon–Sun) with no *complete* Entry
   between the first Entry of any kind and the last completed week. Shown as muted rows in
   the diary and as "no entry" rows plus a count in the PDF.
-- Settings (encrypted DataStore): reminder day/time, language, theme, Romanus-unlocked flag, auto-lock,
+- Settings (encrypted DataStore, `SettingsCodec` v4): reminder frequency/days/times, language, theme, Romanus-unlocked flag, auto-lock,
   optional PDF name (empty by default), last backup date.
 
 ## Validation (input plausibility, not medical targets)
@@ -101,6 +102,19 @@ pulse) or weight.
   unlocks a Latin UI; `values-la`, Latin dates/weekdays in `LocalizedDates`; the per-app
   `locales_config.xml` is hand-written with en/it only so Latin stays out of system settings).
   Every new string needs English, Italian and Latin.
+
+## Wording and notices (keep in every change)
+
+- Not a medical device: never claim to monitor, manage, diagnose, treat or prevent anything.
+- No colours, icons or alarms that judge a value (no red/green on readings). The error colour is
+  only for implausible input. Target ranges, if ever added: entered by the user, display only.
+- "Not a medical device, not a substitute for your doctor" and "provided as is; no liability for
+  lost data; without a backup data cannot be recovered" stay in Settings › About, on the first-run
+  screen and in README/README_IT; the PDF footer keeps its short notice.
+- Settings › About › Open source licences shows full texts from `res/raw/licence_*.txt`; a new
+  dependency with a new licence adds its text there (SQLCipher's BSD licence requires it).
+- `README.md` (English) and `README_IT.md` stay in step; `PRIVACY.md` must match the manifest's
+  permissions.
 
 ## Key loss
 
