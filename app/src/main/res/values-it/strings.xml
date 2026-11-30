@@ -7,7 +7,7 @@
     <!-- Diary -->
     <string name="diary_title">Diario</string>
     <string name="diary_empty_title">Ancora nessuna misurazione</string>
-    <string name="diary_empty_body">Una volta alla settimana annota glicemia a digiuno, pressione e battito. Puoi anche aggiungere una misurazione di glicemia o pressione in qualsiasi momento. Tutto resta su questo telefono.</string>
+    <string name="diary_empty_body">Una volta alla settimana annota glicemia a digiuno, pressione, battito e peso. Puoi anche aggiungere una singola misurazione in qualsiasi momento. Tutto resta su questo telefono.</string>
 
     <!-- Settings -->
     <string name="settings_title">Impostazioni</string>
@@ -26,7 +26,7 @@
 
     <!-- First run -->
     <string name="setup_title">Ti diamo il benvenuto</string>
-    <string name="setup_what">Questo diario raccoglie una misurazione alla settimana: glicemia a digiuno, pressione e battito. Puoi aggiungere altre misurazioni quando vuoi.</string>
+    <string name="setup_what">Questo diario raccoglie una misurazione alla settimana: glicemia a digiuno, pressione, battito e peso. Puoi aggiungere altre misurazioni quando vuoi.</string>
     <string name="setup_privacy">Tutto resta su questo telefono. L\'app non ha accesso a internet.</string>
     <string name="setup_lock">Il diario è cifrato e si apre solo con la tua impronta o con il blocco schermo.</string>
     <string name="setup_backup">Senza un backup, il diario non può essere recuperato se perdi il telefono o rimuovi il blocco schermo. Puoi creare un backup cifrato in qualsiasi momento dalle Impostazioni.</string>
@@ -126,13 +126,13 @@
     <string name="report_from_start">prima misurazione</string>
     <string name="report_generated">Generato il %1$s</string>
     <string name="report_col_date">Data</string>
-    <string name="report_col_glucose">Glicemia (mg/dL)</string>
-    <string name="report_col_pressure">Pressione (mmHg)</string>
+    <string name="report_col_glucose">Glicemia mg/dL</string>
+    <string name="report_col_pressure">Press. mmHg</string>
     <string name="report_col_pulse">Battito</string>
     <string name="report_col_note">Nota</string>
     <string name="report_no_entry">Nessuna misurazione (settimana %1$d)</string>
     <string name="report_summary_counts">Misurazioni: %1$d · Settimane mancanti: %2$d</string>
-    <string name="report_summary_averages">Medie: glicemia a digiuno %1$s mg/dL · pressione %2$s mmHg · battito %3$s bpm</string>
+    <string name="report_summary_averages">Medie: glicemia a digiuno %1$s mg/dL · pressione %2$s mmHg · battito %3$s bpm · peso %4$s kg</string>
     <string name="report_no_entries">Nessuna misurazione in questo periodo.</string>
     <string name="report_footer">Generato sul dispositivo, nessun dato inviato online</string>
     <string name="report_page">Pagina %1$d di %2$d</string>
@@ -181,8 +181,8 @@
     </plurals>
     <string name="romanus_unlocked">Ave! Tema Romano sbloccato</string>
     <string name="about_third_party">Realizzata con AndroidX, Kotlin e Okio (Apache License 2.0), SQLCipher (licenza in stile BSD) e il font Cinzel (SIL Open Font License 1.1).</string>
-    <string name="entry_hint">Inserisci la glicemia, la pressione con il battito, oppure entrambe. Una settimana è completa con glicemia a digiuno e pressione.</string>
-    <string name="error_nothing_measured">Inserisci la glicemia o la pressione.</string>
+    <string name="entry_hint">Inserisci glicemia, pressione con battito e peso, anche solo una parte. Una settimana è completa con glicemia a digiuno, pressione e peso.</string>
+    <string name="error_nothing_measured">Inserisci la glicemia, la pressione o il peso.</string>
     <string name="glucose_fasting">A digiuno</string>
     <string name="glucose_pre_meal">Prima del pasto</string>
     <string name="glucose_post_meal">Dopo il pasto</string>
@@ -196,9 +196,13 @@
     <string name="prompt_upgrade_subtitle">Solo questa volta: conferma di nuovo, così il diario si apre anche dopo aver sbloccato il dispositivo col volto</string>
     <string name="lock_legacy_key_hint">Se hai sbloccato il dispositivo col volto, bloccalo, sbloccalo con il PIN e riprova. Dopo, l\'app aggiorna la sua chiave e non succederà più.</string>
     <string name="week_card_title">Questa settimana · settimana %1$s</string>
-    <string name="week_card_done">Fatto: glicemia a digiuno e pressione inserite.</string>
-    <string name="week_card_partial">Non ancora completa: la misurazione settimanale richiede glicemia a digiuno e pressione insieme.</string>
+    <string name="week_card_done">Fatto: glicemia a digiuno, pressione e peso inseriti.</string>
+    <string name="week_card_partial">Non ancora completa: la misurazione settimanale richiede glicemia a digiuno, pressione e peso insieme.</string>
     <string name="week_card_not_started">Ancora nessuna misurazione questa settimana.</string>
     <string name="hint_last">Ultimo: %1$s</string>
     <string name="hint_last_glucose">Ultimo: %1$d (%2$s)</string>
+    <string name="field_weight">Peso (kg)</string>
+    <string name="col_weight">Peso\nkg</string>
+    <string name="diary_edit_entry">Modifica misurazione</string>
+    <string name="report_col_weight">kg</string>
 </resources>

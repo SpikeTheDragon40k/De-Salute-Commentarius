@@ -25,7 +25,7 @@ class ReportBuilderTest {
     ) = EntryWithReadings(
         Entry(
             measuredAt = LocalDateTime.parse(at).atZone(rome).toInstant().toEpochMilli(),
-            zoneId = rome.id, systolic = s, diastolic = d, pulse = p, note = null, createdAt = 0, updatedAt = 0,
+            zoneId = rome.id, systolic = s, diastolic = d, pulse = p, note = null, createdAt = 0, updatedAt = 0, weightGrams = if (s != null) 70_000 else null,
         ),
         listOfNotNull(g?.let { GlucoseReading(context = context, valueMgDl = it) }),
     )
@@ -100,5 +100,15 @@ class ReportBuilderTest {
         assertEquals(134, a.systolic) // (120 + 131 + 150) / 3 = 133.67
         assertEquals(87, a.diastolic) // (80 + 85 + 95) / 3 = 86.67
         assertEquals(70, a.pulse) // (60 + 71 + 80) / 3 = 70.33
+    }
+
+    @Test
+    fun weightIsAveragedToTheNearest100Grams() {
+        val withWeights = listOf(
+            all[0].let { it.copy(entry = it.entry.copy(weightGrams = 72_400)) },
+            all[1].let { it.copy(entry = it.entry.copy(weightGrams = 72_700)) },
+        )
+        val a = ReportBuilder.build(withWeights, DateRange(null, today), today).averages!!
+        assertEquals(72_600, a.weightGrams) // 72 550 rounds up
     }
 }

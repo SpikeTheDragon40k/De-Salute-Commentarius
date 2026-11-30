@@ -7,8 +7,8 @@ import androidx.room.PrimaryKey
 
 /**
  * One measurement session. Blood pressure and pulse are measured together, so they are either all
- * present or all null; glucose values live in [GlucoseReading]. An entry has glucose, blood
- * pressure, or both.
+ * present or all null; glucose values live in [GlucoseReading]. An entry has at least one of
+ * glucose, blood pressure or weight.
  */
 @Entity(tableName = "entries", indices = [Index("measuredAt")])
 data class Entry(
@@ -26,6 +26,8 @@ data class Entry(
     val note: String?,
     val createdAt: Long,
     val updatedAt: Long,
+    /** Body weight in grams, always a multiple of 100 (shown as kg with one decimal); schema v3. */
+    @ColumnInfo(defaultValue = "NULL") val weightGrams: Int? = null,
 )
 
 /** When a glucose value was measured relative to meals. Stored by name: never rename a constant. */

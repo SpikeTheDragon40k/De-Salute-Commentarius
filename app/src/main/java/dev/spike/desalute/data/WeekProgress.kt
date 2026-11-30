@@ -7,7 +7,7 @@ import java.time.ZoneId
 /** How the current ISO week stands for the weekly habit. */
 data class WeekProgress(val week: IsoWeek, val state: State) {
     enum class State {
-        /** A complete entry (fasting glucose + blood pressure) exists this week. */
+        /** A complete entry (fasting glucose + blood pressure + weight) exists this week. */
         DONE,
 
         /** Something was measured this week, but no single entry is complete. */
@@ -41,6 +41,7 @@ fun EntryWithReadings.localDate(): LocalDate {
 data class LastValues(
     val glucose: GlucoseReading?,
     val bloodPressure: BloodPressure?,
+    val weightGrams: Int? = null,
 ) {
     companion object {
         fun of(entries: List<EntryWithReadings>): LastValues {
@@ -49,7 +50,8 @@ data class LastValues(
             val pressure = newestFirst.firstOrNull { it.hasBloodPressure }?.entry?.let { e ->
                 BloodPressure(e.systolic!!, e.diastolic!!, e.pulse!!)
             }
-            return LastValues(glucose, pressure)
+            val weight = newestFirst.firstNotNullOfOrNull { it.entry.weightGrams }
+            return LastValues(glucose, pressure, weight)
         }
     }
 }

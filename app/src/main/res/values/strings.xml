@@ -9,7 +9,7 @@
     <!-- Diary -->
     <string name="diary_title">Diary</string>
     <string name="diary_empty_title">No entries yet</string>
-    <string name="diary_empty_body">Once a week, write down your fasting glucose, blood pressure and pulse. You can also add a glucose or blood pressure reading at any time. Everything stays on this phone.</string>
+    <string name="diary_empty_body">Once a week, write down your fasting glucose, blood pressure, pulse and weight. You can also add a single measurement at any time. Everything stays on this phone.</string>
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
@@ -28,7 +28,7 @@
 
     <!-- First run -->
     <string name="setup_title">Welcome</string>
-    <string name="setup_what">This diary keeps one entry a week: fasting glucose, blood pressure and pulse. You can add extra measurements whenever you like.</string>
+    <string name="setup_what">This diary keeps one entry a week: fasting glucose, blood pressure, pulse and weight. You can add extra measurements whenever you like.</string>
     <string name="setup_privacy">Everything stays on this phone. The app has no internet access.</string>
     <string name="setup_lock">The diary is encrypted and opens only with your fingerprint or screen lock.</string>
     <string name="setup_backup">Without a backup, the diary cannot be recovered if you lose this phone or remove its screen lock. You can create an encrypted backup at any time in Settings.</string>
@@ -128,13 +128,13 @@
     <string name="report_from_start">first entry</string>
     <string name="report_generated">Generated on %1$s</string>
     <string name="report_col_date">Date</string>
-    <string name="report_col_glucose">Glucose (mg/dL)</string>
-    <string name="report_col_pressure">BP (mmHg)</string>
+    <string name="report_col_glucose">Glucose mg/dL</string>
+    <string name="report_col_pressure">BP mmHg</string>
     <string name="report_col_pulse">Pulse</string>
     <string name="report_col_note">Note</string>
     <string name="report_no_entry">No entry (week %1$d)</string>
     <string name="report_summary_counts" tools:ignore="PluralsCandidate">Entries: %1$d · Missed weeks: %2$d</string>
-    <string name="report_summary_averages">Averages: fasting glucose %1$s mg/dL · pressure %2$s mmHg · pulse %3$s bpm</string>
+    <string name="report_summary_averages">Averages: fasting glucose %1$s mg/dL · pressure %2$s mmHg · pulse %3$s bpm · weight %4$s kg</string>
     <string name="report_no_entries">No entries in this period.</string>
     <string name="report_footer">Generated on device, no data sent online</string>
     <string name="report_page">Page %1$d of %2$d</string>
@@ -183,8 +183,8 @@
     </plurals>
     <string name="romanus_unlocked">Ave! Roman theme unlocked</string>
     <string name="about_third_party">Built with AndroidX, Kotlin and Okio (Apache License 2.0), SQLCipher (BSD-style licence) and the Cinzel font (SIL Open Font License 1.1).</string>
-    <string name="entry_hint">Fill in glucose, blood pressure with pulse, or both. A week counts as done with fasting glucose and blood pressure.</string>
-    <string name="error_nothing_measured">Enter glucose or blood pressure.</string>
+    <string name="entry_hint">Fill in any of glucose, blood pressure with pulse, and weight. A week counts as done with fasting glucose, blood pressure and weight.</string>
+    <string name="error_nothing_measured">Enter glucose, blood pressure or weight.</string>
     <string name="glucose_fasting">Fasting</string>
     <string name="glucose_pre_meal">Before meal</string>
     <string name="glucose_post_meal">After meal</string>
@@ -198,9 +198,13 @@
     <string name="prompt_upgrade_subtitle">One time only: confirm again so the diary also opens after unlocking this device with your face</string>
     <string name="lock_legacy_key_hint">If you unlocked this device with your face, lock it, unlock it with your PIN, then try again. After that the app updates its key and this won\'t happen again.</string>
     <string name="week_card_title">This week · week %1$s</string>
-    <string name="week_card_done">Done: fasting glucose and blood pressure are in.</string>
-    <string name="week_card_partial">Not complete yet: the weekly entry needs fasting glucose and blood pressure together.</string>
+    <string name="week_card_done">Done: fasting glucose, blood pressure and weight are in.</string>
+    <string name="week_card_partial">Not complete yet: the weekly entry needs fasting glucose, blood pressure and weight together.</string>
     <string name="week_card_not_started">No entry yet this week.</string>
     <string name="hint_last">Last: %1$s</string>
     <string name="hint_last_glucose">Last: %1$d (%2$s)</string>
+    <string name="field_weight">Weight (kg)</string>
+    <string name="col_weight">Weight\nkg</string>
+    <string name="diary_edit_entry">Edit entry</string>
+    <string name="report_col_weight">kg</string>
 </resources>

@@ -1,11 +1,11 @@
 # De Salute Commentarius
 
 A private, offline Android diary for one weekly health entry: **fasting glucose**, **blood
-pressure** and **pulse**, with an optional note. In English and Italian.
+pressure**, **pulse** and **weight**, with an optional note. In English and Italian.
 
 - Diary table, newest first, with missed weeks marked
-- Extra measurements at any time: glucose only (fasting, before or after a meal, bedtime, other),
-  blood pressure with pulse only, or both
+- Extra measurements at any time: any of glucose (fasting, before or after a meal, bedtime,
+  other), blood pressure with pulse, and weight
 - Add, edit and delete entries, with checks that catch typos
 - Weekly reminder on the day and time you choose
 - PDF report for your doctor and CSV for a spreadsheet, shared through Android's share sheet

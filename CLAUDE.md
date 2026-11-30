@@ -1,7 +1,7 @@
 # De Salute Commentarius
 
 Private, offline Android diary for one weekly health entry: fasting glucose (mg/dL),
-blood pressure (systolic/diastolic, mmHg), pulse (bpm), optional note.
+blood pressure (systolic/diastolic, mmHg), pulse (bpm), weight (kg), optional note.
 Open source (GPL-3.0), meant for anyone to install on their own phone: no accounts,
 nothing personal hard-coded, first run must be self-explanatory.
 Full spec: https://claude.ai/artifact/Tp6MBeXc9esZtrehkLmyh4
@@ -58,13 +58,15 @@ app/schemas/  Room schema JSON (exportSchema = true)
 
 ## Data model
 
-- `Entry` (schema v2): measuredAt, zoneId, systolic?, diastolic?, pulse?, note, createdAt,
-  updatedAt. Blood pressure and pulse are all present or all null.
+- `Entry` (schema v3): measuredAt, zoneId, systolic?, diastolic?, pulse?, note, createdAt,
+  updatedAt, weightGrams? (kg × 1000, multiple of 100). Blood pressure and pulse are all present
+  or all null.
 - `GlucoseReading`: entryId (FK, cascade delete), context enum
   (`FASTING`, `PRE_MEAL`, `POST_MEAL`, `BEDTIME`, `OTHER`), valueMgDl, measuredAt?.
   The UI creates at most one reading per Entry, of the type the user picks; keep the model general.
-- An Entry has glucose, blood pressure with pulse, or both, and can be added at any time.
-  It is *complete* with a FASTING reading and blood pressure.
+- An Entry has any of glucose, blood pressure with pulse, and weight, and can be added at any
+  time. It is *complete* with a FASTING reading, blood pressure and weight (for every week,
+  including ones recorded before weight existed; the diary's edit button fills them in).
 - Missed weeks are computed, never stored: an ISO week (Mon–Sun) with no *complete* Entry
   between the first Entry of any kind and the last completed week. Shown as muted rows in
   the diary and as "no entry" rows plus a count in the PDF.
@@ -74,8 +76,9 @@ app/schemas/  Room schema JSON (exportSchema = true)
 ## Validation (input plausibility, not medical targets)
 
 glucose 20–600 mg/dL · systolic 60–260 · diastolic 30–160 and < systolic ·
-pulse 30–220 · note ≤ 500 chars · date not in the future · glucose or blood pressure
-(all three of systolic, diastolic, pulse) required, both allowed.
+pulse 30–220 · weight 20–350 kg, one decimal, comma or point · note ≤ 500 chars · date not
+in the future · at least one of glucose, blood pressure (all three of systolic, diastolic,
+pulse) or weight.
 
 ## Look and feel
 

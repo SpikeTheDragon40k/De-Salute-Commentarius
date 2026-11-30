@@ -15,6 +15,8 @@ import dev.spike.desalute.data.FieldError
 import dev.spike.desalute.data.GlucoseContext
 import dev.spike.desalute.data.GlucoseReading
 import dev.spike.desalute.data.LastValues
+import dev.spike.desalute.data.Weight
+import java.util.Locale
 import dev.spike.desalute.data.ValidationResult
 import java.time.Clock
 import java.time.Instant
@@ -39,6 +41,8 @@ data class EntryFormState(
     val systolic: String = "",
     val diastolic: String = "",
     val pulse: String = "",
+    /** kg as typed, with comma or point. */
+    val weight: String = "",
     val note: String = "",
     /** Shown only after the first save attempt, then kept up to date while typing. */
     val errors: Map<EntryField, FieldError> = emptyMap(),
@@ -85,6 +89,7 @@ class EntryViewModel(
                     systolic = e.systolic?.toString().orEmpty(),
                     diastolic = e.diastolic?.toString().orEmpty(),
                     pulse = e.pulse?.toString().orEmpty(),
+                    weight = e.weightGrams?.let { Weight.format(it, Locale.getDefault()) }.orEmpty(),
                     note = e.note.orEmpty(),
                 )
             }
@@ -98,6 +103,7 @@ class EntryViewModel(
     fun onSystolic(s: String) = edit { copy(systolic = digits(s)) }
     fun onDiastolic(s: String) = edit { copy(diastolic = digits(s)) }
     fun onPulse(s: String) = edit { copy(pulse = digits(s)) }
+    fun onWeight(s: String) = edit { copy(weight = s.filter { it in '0'..'9' || it == ',' || it == '.' }.take(5)) }
     fun onNote(s: String) = edit { copy(note = s.take(EntryValidator.NOTE_MAX)) }
     fun onDate(date: LocalDate) = edit { copy(dateTime = LocalDateTime.of(date, dateTime.toLocalTime())) }
     fun onTime(time: LocalTime) = edit { copy(dateTime = LocalDateTime.of(dateTime.toLocalDate(), time)) }
@@ -116,6 +122,7 @@ class EntryViewModel(
         systolic = s.systolic,
         diastolic = s.diastolic,
         pulse = s.pulse,
+        weight = s.weight,
         note = s.note,
     )
 
@@ -146,6 +153,7 @@ class EntryViewModel(
                                 diastolic = bp?.diastolic,
                                 pulse = bp?.pulse,
                                 note = v.note,
+                                weightGrams = v.weightGrams,
                                 createdAt = 0,
                                 updatedAt = 0,
                             ),
@@ -162,6 +170,7 @@ class EntryViewModel(
                                 diastolic = bp?.diastolic,
                                 pulse = bp?.pulse,
                                 note = v.note,
+                                weightGrams = v.weightGrams,
                             ),
                             others + listOfNotNull(reading),
                         )

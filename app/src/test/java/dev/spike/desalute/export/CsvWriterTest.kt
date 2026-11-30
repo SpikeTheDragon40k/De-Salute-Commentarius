@@ -18,8 +18,8 @@ class CsvWriterTest {
     @Test
     fun headerAndRow() {
         val l = lines(CsvWriter.write(listOf(row("ok")), ','))
-        assertEquals("date,glucose_mg_dl,glucose_context,systolic_mmhg,diastolic_mmhg,pulse_bpm,note", l[0])
-        assertEquals("2026-11-23T08:05:00+01:00,95,fasting,130,85,70,ok", l[1])
+        assertEquals("date,glucose_mg_dl,glucose_context,systolic_mmhg,diastolic_mmhg,pulse_bpm,weight_kg,note", l[0])
+        assertEquals("2026-11-23T08:05:00+01:00,95,fasting,130,85,70,,ok", l[1])
         assertEquals("", l.last())
     }
 
@@ -33,7 +33,7 @@ class CsvWriterTest {
         assertEquals(';', CsvWriter.delimiterFor("it-IT"))
         assertEquals(',', CsvWriter.delimiterFor("en"))
         val l = lines(CsvWriter.write(listOf(row("a,b")), ';'))
-        assertEquals("date;glucose_mg_dl;glucose_context;systolic_mmhg;diastolic_mmhg;pulse_bpm;note", l[0])
+        assertEquals("date;glucose_mg_dl;glucose_context;systolic_mmhg;diastolic_mmhg;pulse_bpm;weight_kg;note", l[0])
         assertTrue(l[1].endsWith(";a,b"))
     }
 
@@ -59,7 +59,7 @@ class CsvWriterTest {
     @Test
     fun missingGlucoseAndNoteAreEmpty() {
         val l = lines(CsvWriter.write(listOf(row(null, glucose = null)), ','))
-        assertEquals("2026-11-23T08:05:00+01:00,,,130,85,70,", l[1])
+        assertEquals("2026-11-23T08:05:00+01:00,,,130,85,70,,", l[1])
     }
 
     @Test
@@ -71,6 +71,13 @@ class CsvWriterTest {
     @Test
     fun glucoseOnlyRowLeavesPressureEmpty() {
         val r = ReportRow.EntryRow(at, 142, GlucoseContext.POST_MEAL, null, null, null, null, complete = false)
-        assertEquals("2026-11-23T08:05:00+01:00,142,post_meal,,,,", lines(CsvWriter.write(listOf(r), ','))[1])
+        assertEquals("2026-11-23T08:05:00+01:00,142,post_meal,,,,,", lines(CsvWriter.write(listOf(r), ','))[1])
+    }
+
+    @Test
+    fun weightUsesPointWithCommaAndCommaWithSemicolon() {
+        val r = ReportRow.EntryRow(at, null, null, null, null, null, null, weightGrams = 72_400, complete = false)
+        assertEquals("2026-11-23T08:05:00+01:00,,,,,,72.4,", lines(CsvWriter.write(listOf(r), ','))[1])
+        assertEquals("2026-11-23T08:05:00+01:00;;;;;;72,4;", lines(CsvWriter.write(listOf(r), ';'))[1])
     }
 }

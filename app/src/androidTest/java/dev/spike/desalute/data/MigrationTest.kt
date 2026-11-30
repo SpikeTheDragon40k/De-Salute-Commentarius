@@ -71,6 +71,25 @@ class MigrationTest {
     }
 
     @Test
+    fun migrate2To3AddsEmptyWeightAndKeepsRows() {
+        createV1()
+        helper.runMigrationsAndValidate(name, 2, true, MIGRATION_1_2).close()
+        val db = helper.runMigrationsAndValidate(name, 3, true, MIGRATION_2_3)
+        db.query("SELECT id, systolic, weightGrams FROM entries ORDER BY id").use { c ->
+            c.moveToNext(); assertEquals(1L, c.getLong(0)); assertEquals(130, c.getInt(1)); assertEquals(true, c.isNull(2))
+            c.moveToNext(); assertEquals(5L, c.getLong(0)); assertEquals(true, c.isNull(2))
+        }
+        db.execSQL("UPDATE entries SET weightGrams = 72400 WHERE id = 1")
+        db.close()
+    }
+
+    @Test
+    fun migrate1To3InOneGo() {
+        createV1()
+        helper.runMigrationsAndValidate(name, 3, true, MIGRATION_1_2, MIGRATION_2_3).close()
+    }
+
+    @Test
     fun appOpensMigratedDatabaseAndCascadeStillWorks() = runBlocking {
         createV1()
         val db = AppDatabase.open(context, key(), name)

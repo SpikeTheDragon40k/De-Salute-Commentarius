@@ -51,8 +51,15 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
     }
 }
 
+/** v2 -> v3: optional body weight. Adding a nullable column needs no rebuild. */
+val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `entries` ADD COLUMN `weightGrams` INTEGER DEFAULT NULL")
+    }
+}
+
 /**
  * Every schema change needs a hand-written migration here and a migration test.
  * Destructive fallback is never enabled.
  */
-val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2)
+val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3)

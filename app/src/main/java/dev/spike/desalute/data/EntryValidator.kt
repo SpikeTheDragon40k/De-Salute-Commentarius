@@ -2,7 +2,7 @@ package dev.spike.desalute.data
 
 import java.time.Instant
 
-enum class EntryField { DATE, GLUCOSE, SYSTOLIC, DIASTOLIC, PULSE, NOTE, MEASUREMENTS }
+enum class EntryField { DATE, GLUCOSE, SYSTOLIC, DIASTOLIC, PULSE, WEIGHT, NOTE, MEASUREMENTS }
 
 sealed interface FieldError {
     data object Required : FieldError
@@ -17,7 +17,7 @@ sealed interface FieldError {
 
     data object InFuture : FieldError
 
-    /** Neither glucose nor blood pressure was entered. */
+    /** Neither glucose, blood pressure nor weight was entered. */
     data object NothingMeasured : FieldError
 }
 
@@ -30,18 +30,21 @@ data class EntryInput(
     val diastolic: String,
     val pulse: String,
     val note: String,
+    /** kg, with comma or point: "72,4". */
+    val weight: String = "",
 )
 
 /** Blood pressure and pulse, always measured together. */
 data class BloodPressure(val systolic: Int, val diastolic: Int, val pulse: Int)
 
-/** A checked entry, ready to save: glucose, blood pressure, or both. */
+/** A checked entry, ready to save: any combination of glucose, blood pressure and weight. */
 data class ValidEntry(
     val measuredAt: Instant,
     val glucoseMgDl: Int?,
     val glucoseContext: GlucoseContext,
     val bloodPressure: BloodPressure?,
     val note: String?,
+    val weightGrams: Int? = null,
 )
 
 sealed interface ValidationResult {
@@ -99,7 +102,18 @@ object EntryValidator {
             }
             if (systolic != null && diastolic != null && pulse != null) pressure = BloodPressure(systolic, diastolic, pulse)
         }
-        if (!hasGlucose && !hasPressure) errors[EntryField.MEASUREMENTS] = FieldError.NothingMeasured
+        val hasWeight = input.weight.isNotBlank()
+        var weightGrams: Int? = null
+        if (hasWeight) {
+            val grams = Weight.parseGrams(input.weight)
+            when {
+                grams == null -> errors[EntryField.WEIGHT] = FieldError.NotANumber
+                grams !in Weight.RANGE_KG.first * 1000..Weight.RANGE_KG.last * 1000 ->
+                    errors[EntryField.WEIGHT] = FieldError.OutOfRange(Weight.RANGE_KG.first, Weight.RANGE_KG.last)
+                else -> weightGrams = grams
+            }
+        }
+        if (!hasGlucose && !hasPressure && !hasWeight) errors[EntryField.MEASUREMENTS] = FieldError.NothingMeasured
 
         val note = input.note.trim()
         if (note.length > NOTE_MAX) errors[EntryField.NOTE] = FieldError.TooLong(NOTE_MAX)
@@ -112,6 +126,7 @@ object EntryValidator {
                 glucoseContext = input.glucoseContext,
                 bloodPressure = pressure,
                 note = note.ifEmpty { null },
+                weightGrams = weightGrams,
             ),
         )
     }

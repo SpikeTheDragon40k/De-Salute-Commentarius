@@ -92,7 +92,7 @@ class BackupCodecTest {
     @Test
     fun newerPayloadVersionIsRefused() {
         val good = String(BackupCodec.encode(payload()))
-        assertEquals(BackupException.Reason.UNSUPPORTED_VERSION, decodeText(good.replace("\"payloadVersion\":2", "\"payloadVersion\":3")))
+        assertEquals(BackupException.Reason.UNSUPPORTED_VERSION, decodeText(good.replace("\"payloadVersion\":3", "\"payloadVersion\":4")))
     }
 
     @Test
@@ -123,5 +123,32 @@ class BackupCodecTest {
         assertEquals(1, back.entries.size)
         assertEquals(130, back.entries.single().entry.systolic)
         assertEquals(95, back.entries.single().fastingGlucose?.valueMgDl)
+    }
+
+    private fun withWeight(g: Int?, readings: List<GlucoseReading> = listOf(GlucoseReading(context = GlucoseContext.FASTING, valueMgDl = 95))) =
+        entry(readings = readings).let { it.copy(entry = it.entry.copy(weightGrams = g)) }
+
+    @Test
+    fun weightRoundTripsAndCanBeTheOnlyValue() {
+        val onlyWeight = withWeight(72_400, readings = emptyList()).let {
+            it.copy(entry = it.entry.copy(systolic = null, diastolic = null, pulse = null))
+        }
+        val p = payload(withWeight(80_100), onlyWeight)
+        assertEquals(p.entries, roundTrip(p).entries)
+    }
+
+    @Test
+    fun implausibleWeightIsRejected() {
+        invalid(payload(withWeight(19_900)))
+        invalid(payload(withWeight(350_100)))
+        invalid(payload(withWeight(72_450))) // not a multiple of 100 g
+    }
+
+    @Test
+    fun version2BackupsRestoreWithoutWeight() {
+        val v3 = String(BackupCodec.encode(payload(withWeight(null))))
+        val v2 = v3.replace("\"payloadVersion\":3", "\"payloadVersion\":2").replace(",\"weightGrams\":null", "")
+        val back = BackupCodec.decode(v2.toByteArray(), now)
+        assertEquals(null, back.entries.single().entry.weightGrams)
     }
 }

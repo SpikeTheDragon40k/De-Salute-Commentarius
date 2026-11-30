@@ -54,6 +54,8 @@ import dev.spike.desalute.R
 import dev.spike.desalute.data.EntryField
 import dev.spike.desalute.data.EntryValidator
 import dev.spike.desalute.data.GlucoseContext
+import dev.spike.desalute.data.Weight
+import dev.spike.desalute.ui.components.currentLocale
 import dev.spike.desalute.ui.components.labelRes
 import dev.spike.desalute.ui.components.dateFormatter
 import dev.spike.desalute.ui.components.message
@@ -73,11 +75,12 @@ fun EntryScreen(viewModel: EntryViewModel, onClose: () -> Unit) {
 
     LaunchedEffect(s.finished) { if (s.finished) onClose() }
 
-    // Keyboard order: glucose -> systolic -> diastolic -> pulse -> note -> Done saves.
+    // Keyboard order: glucose -> systolic -> diastolic -> pulse -> weight -> note -> Done saves.
     val glucoseFocus = remember { FocusRequester() }
     val systolicFocus = remember { FocusRequester() }
     val diastolicFocus = remember { FocusRequester() }
     val pulseFocus = remember { FocusRequester() }
+    val weightFocus = remember { FocusRequester() }
     val noteFocus = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
     LaunchedEffect(s.loading, s.isNew) {
@@ -166,8 +169,14 @@ fun EntryScreen(viewModel: EntryViewModel, onClose: () -> Unit) {
             }
             NumberField(
                 s.pulse, viewModel::onPulse, R.string.field_pulse, s.errors[EntryField.PULSE]?.message(),
-                focus = pulseFocus, next = noteFocus,
+                focus = pulseFocus, next = weightFocus,
                 hint = lastPressure?.let { stringResource(R.string.hint_last, it.pulse.toString()) }.takeIf { s.pulse.isEmpty() },
+            )
+            val locale = currentLocale()
+            NumberField(
+                s.weight, viewModel::onWeight, R.string.field_weight, s.errors[EntryField.WEIGHT]?.message(),
+                focus = weightFocus, next = noteFocus, decimal = true,
+                hint = hints?.weightGrams?.let { stringResource(R.string.hint_last, Weight.format(it, locale)) }.takeIf { s.weight.isEmpty() },
             )
 
             OutlinedTextField(
@@ -278,6 +287,7 @@ private fun NumberField(
     focus: FocusRequester? = null,
     next: FocusRequester? = null,
     hint: String? = null,
+    decimal: Boolean = false,
 ) {
     val supporting = error ?: hint
     OutlinedTextField(
@@ -288,7 +298,7 @@ private fun NumberField(
         supportingText = supporting?.let { { Text(it) } },
         singleLine = true,
         keyboardOptions = KeyboardOptions(
-            keyboardType = KeyboardType.Number,
+            keyboardType = if (decimal) KeyboardType.Decimal else KeyboardType.Number,
             imeAction = ImeAction.Next,
             autoCorrectEnabled = false,
         ),

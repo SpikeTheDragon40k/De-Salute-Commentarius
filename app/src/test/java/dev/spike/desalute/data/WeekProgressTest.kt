@@ -17,7 +17,7 @@ class WeekProgressTest {
                 measuredAt = LocalDateTime.parse(at).atZone(rome).toInstant().toEpochMilli(),
                 zoneId = rome.id,
                 systolic = if (bp) 130 else null, diastolic = if (bp) 85 else null, pulse = if (bp) 70 else null,
-                note = null, createdAt = 0, updatedAt = 0,
+                note = null, createdAt = 0, updatedAt = 0, weightGrams = if (bp) 72_000 else null,
             ),
             listOfNotNull(glucose?.let { GlucoseReading(context = context, valueMgDl = it) }),
         )
@@ -68,5 +68,18 @@ class WeekProgressTest {
         val last = LastValues.of(emptyList())
         assertNull(last.glucose)
         assertNull(last.bloodPressure)
+    }
+
+    @Test
+    fun withoutWeightTheWeekIsNotComplete() {
+        val noWeight = entry("2026-11-30T07:30").let { it.copy(entry = it.entry.copy(weightGrams = null)) }
+        assertEquals(WeekProgress.State.PARTIAL, WeekProgress.of(listOf(noWeight), today).state)
+    }
+
+    @Test
+    fun lastWeightIsTheNewestOne() {
+        val a = entry("2026-11-20T08:00").let { it.copy(entry = it.entry.copy(weightGrams = 71_000)) }
+        val b = entry("2026-11-25T08:00").let { it.copy(entry = it.entry.copy(weightGrams = 72_400)) }
+        assertEquals(72_400, LastValues.of(listOf(a, b)).weightGrams)
     }
 }

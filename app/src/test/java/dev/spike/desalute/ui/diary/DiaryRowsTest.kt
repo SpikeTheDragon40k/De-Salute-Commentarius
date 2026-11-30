@@ -18,7 +18,7 @@ class DiaryRowsTest {
             id = id,
             measuredAt = LocalDateTime.parse(at).atZone(zone).toInstant().toEpochMilli(),
             zoneId = zone.id, systolic = 120, diastolic = 80, pulse = 60, note = null,
-            createdAt = 0, updatedAt = 0,
+            createdAt = 0, updatedAt = 0, weightGrams = if (complete) 72_000 else null,
         ),
         if (complete) listOf(GlucoseReading(context = GlucoseContext.FASTING, valueMgDl = 90)) else emptyList(),
     )
