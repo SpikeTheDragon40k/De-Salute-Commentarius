@@ -34,7 +34,7 @@ class ReminderScheduler(
         }
         // A minute of margin so a run that starts a little early can't schedule itself again.
         val now = ZonedDateTime.now(clock()).plusMinutes(1)
-        val next = ReminderSchedule.nextFire(now, s.reminderDay, s.reminderTime)
+        val next = ReminderPlan.nextFire(now, s)
         val delay = Duration.between(ZonedDateTime.now(clock()), next).toMillis().coerceAtLeast(0)
         val request = OneTimeWorkRequestBuilder<ReminderWorker>()
             .setInitialDelay(delay, TimeUnit.MILLISECONDS)

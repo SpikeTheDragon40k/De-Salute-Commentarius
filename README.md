@@ -1,18 +1,28 @@
 # De Salute Commentarius
 
-A private, offline Android diary for one weekly health entry: **fasting glucose**, **blood
-pressure**, **pulse** and **weight**, with an optional note. In English and Italian.
+🇮🇹 [Per il README italiano clicca qui](README_IT.md)
+
+A private, offline Android diary where you write down your own measurements once a week:
+**fasting glucose**, **blood pressure**, **pulse** and **weight**, with an optional note. In
+English and Italian.
+
+> **Not a medical device.** The app does not replace your doctor. It only stores the values you
+> type in and shows them back to you; it does not assess them, flag them or give advice. See
+> [Disclaimer](#disclaimer).
 
 - Diary table, newest first, with missed weeks marked
 - Extra measurements at any time: any of glucose (fasting, before or after a meal, bedtime,
   other), blood pressure with pulse, and weight
 - Add, edit and delete entries, with checks that catch typos
-- Weekly reminder on the day and time you choose
-- PDF report for your doctor and CSV for a spreadsheet, shared through Android's share sheet
+- Reminder weekly, on the days you choose (e.g. Mon, Wed, Fri) or every day, at one time for all
+  days or a different time per day
+- PDF report you can show your doctor and CSV for a spreadsheet, shared through Android's share
+  sheet
 - Passphrase-encrypted backup and restore
 - Light, Dark and Dracula themes (or follow the system)
 
-Free software under the [GNU GPL v3.0](LICENSE). No accounts, no ads, no tracking.
+Free software under the [GNU GPL v3.0](LICENSE). No accounts, no ads, no tracking. Privacy
+policy: [PRIVACY.md](PRIVACY.md).
 
 ## Privacy model
 
@@ -31,7 +41,8 @@ Free software under the [GNU GPL v3.0](LICENSE). No accounts, no ads, no trackin
   exclude everything). Use the app's own encrypted backup instead.
 - **No screenshots or recents preview** (`FLAG_SECURE`), and the keyboard is asked not to learn
   what you type.
-- **Reminders say nothing.** The notification only says it is time for your weekly entry.
+- **Reminders say nothing.** The notification only says it is time for your weekly entry (or
+  "Time for a measurement" when it fires on more than one day).
 - **Exports are the only unencrypted files.** They are created when you share them, in the app's
   private cache, and deleted at the next export or app start. What you share is up to you.
 
@@ -117,8 +128,24 @@ To sign locally instead, put the same four values in a git-ignored `keystore.pro
 The build avoids non-reproducible extras (no Google dependency blob in the APK, native libraries
 kept as shipped) with F-Droid in mind.
 
+## Disclaimer
+
+- **Not a medical device** and not a substitute for your doctor. The app does not diagnose,
+  treat or prevent anything. The validation ranges (for example glucose 20–600 mg/dL) only catch
+  typing mistakes; they are not medical targets, and values inside them are not "good".
+- **Provided as is**, without any warranty (GPL-3.0, sections 15–16). Check the values you enter.
+  The authors accept no liability for lost or incorrect data.
+- **Without a backup, your data cannot be recovered** if the phone is lost or reset or its screen
+  lock is removed.
+
 ## Licence
 
-GNU General Public License v3.0, see [LICENSE](LICENSE). Third-party components: AndroidX, Kotlin
-and Okio (Apache 2.0), SQLCipher (BSD-style), and the Cinzel font used by an optional theme
-(SIL Open Font License 1.1, see [third_party/Cinzel-OFL.txt](third_party/Cinzel-OFL.txt)).
+GNU General Public License v3.0, see [LICENSE](LICENSE). Third-party components:
+
+| Component | Licence |
+|---|---|
+| AndroidX, Jetpack Compose, Kotlin, Okio | Apache License 2.0 |
+| SQLCipher for Android (© Zetetic LLC) | BSD 3-clause; bundles SQLite and LibTomCrypt (public domain) |
+| Cinzel font, used by an optional theme | SIL Open Font License 1.1 ([third_party/Cinzel-OFL.txt](third_party/Cinzel-OFL.txt)) |
+
+The full text of each licence is in the app under Settings › About › Open source licences.

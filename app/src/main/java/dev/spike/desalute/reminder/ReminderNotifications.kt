@@ -12,7 +12,7 @@ import dev.spike.desalute.R
 import dev.spike.desalute.ui.theme.RomanDays
 import java.time.LocalDate
 
-/** The weekly notification. Its text is always generic: never a value, never a name. */
+/** The reminder notification. Its text is always generic: never a value, never a name. */
 object ReminderNotifications {
     private const val CHANNEL_ID = "weekly_reminder"
     private const val NOTIFICATION_ID = 1
@@ -42,7 +42,8 @@ object ReminderNotifications {
     fun canNotify(context: Context): Boolean =
         context.getSystemService(NotificationManager::class.java).areNotificationsEnabled()
 
-    fun show(context: Context) {
+    /** Weekly reminders keep the "weekly entry" text; more frequent ones say "a measurement". */
+    fun show(context: Context, weekly: Boolean) {
         val manager = context.getSystemService(NotificationManager::class.java)
         if (!manager.areNotificationsEnabled()) return
         // Two explicit intents to our own activity, told apart by action and request code.
@@ -65,7 +66,12 @@ object ReminderNotifications {
             .setContentTitle(context.getString(R.string.app_name))
             .setContentText(
                 context.getString(
-                    if (RomanDays.isIdesOfMarch(LocalDate.now())) R.string.reminder_text_ides else R.string.reminder_text,
+                    when {
+                        RomanDays.isIdesOfMarch(LocalDate.now()) ->
+                            if (weekly) R.string.reminder_text_ides else R.string.reminder_text_ides_measurement
+                        weekly -> R.string.reminder_text
+                        else -> R.string.reminder_text_measurement
+                    },
                 ),
             )
             .setCategory(Notification.CATEGORY_REMINDER)

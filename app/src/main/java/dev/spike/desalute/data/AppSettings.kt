@@ -7,6 +7,9 @@ import java.time.LocalTime
 /** LATIN is offered only once unlocked. Stored by name: never rename a constant. */
 enum class AppLanguage { SYSTEM, ENGLISH, ITALIAN, LATIN }
 
+/** How often the reminder fires. Stored by name: never rename a constant. */
+enum class ReminderFrequency { WEEKLY, CHOSEN_DAYS, DAILY }
+
 enum class AutoLockTimeout(val millis: Long) {
     IMMEDIATELY(0),
     ONE_MINUTE(60_000),
@@ -16,8 +19,18 @@ enum class AutoLockTimeout(val millis: Long) {
 /** Everything in the encrypted settings store. Defaults are what a fresh install sees. */
 data class AppSettings(
     val reminderEnabled: Boolean = true,
+    /** Weekly: the one day. */
     val reminderDay: DayOfWeek = DayOfWeek.MONDAY,
+    /** The time used when the same time applies to every day (and for weekly). */
     val reminderTime: LocalTime = LocalTime.of(8, 0),
+    /** Settings format version 4 from here to [dayTimes]. */
+    val reminderFrequency: ReminderFrequency = ReminderFrequency.WEEKLY,
+    /** Chosen days: never empty in practice (the UI keeps at least one). */
+    val reminderDays: Set<DayOfWeek> = setOf(DayOfWeek.MONDAY),
+    /** Chosen days / every day: one time for all, or [dayTimes] per day. */
+    val sameTimeEveryDay: Boolean = true,
+    /** Per-day times; a day without one uses [reminderTime]. */
+    val dayTimes: Map<DayOfWeek, LocalTime> = emptyMap(),
     val language: AppLanguage = AppLanguage.SYSTEM,
     val theme: ThemeOption = ThemeOption.SYSTEM,
     val romanusUnlocked: Boolean = false,

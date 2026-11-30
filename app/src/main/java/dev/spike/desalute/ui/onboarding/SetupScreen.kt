@@ -18,6 +18,7 @@ fun SetupScreen(busy: Boolean, error: String?, onContinue: () -> Unit) {
         GateBody(stringResource(R.string.setup_privacy))
         GateBody(stringResource(R.string.setup_lock))
         GateBody(stringResource(R.string.setup_backup))
+        GateBody(stringResource(R.string.setup_not_medical))
         GateError(error)
         BusyButton(stringResource(R.string.setup_continue), busy, onContinue)
     }

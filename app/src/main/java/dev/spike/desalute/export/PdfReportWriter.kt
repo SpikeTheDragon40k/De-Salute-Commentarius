@@ -193,6 +193,7 @@ class PdfReportWriter(private val context: Context) {
     private fun drawFooter(c: Canvas, page: Int, pages: Int) {
         val y = PAGE_HEIGHT - MARGIN + 10f
         c.drawText(s(R.string.report_footer), MARGIN, y, small)
+        c.drawText(s(R.string.report_disclaimer), MARGIN, y + 10f, small)
         val pageText = s(R.string.report_page, page, pages)
         c.drawText(pageText, PAGE_WIDTH - MARGIN - small.measureText(pageText), y, small)
     }

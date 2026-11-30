@@ -90,12 +90,15 @@ class SettingsCodecTest {
         assertThrows(GeneralSecurityException::class.java) { gcmDecrypt(key, ByteArray(5)) }
     }
 
+    /** Bytes added by version 4 (frequency name, day mask, same-time flag, 7 per-day times). */
+    private fun v4Tail(s: AppSettings) = 2 + s.reminderFrequency.name.length + 4 + 1 + 7 * 4
+
     @Test
     fun legioBestRoundTripsAndVersion1ReadsAsZero() {
         val s = AppSettings(legioBest = 1234)
         assertEquals(1234, SettingsCodec.decode(SettingsCodec.encode(s)).legioBest)
         // A version 1 record (written by 1.0-1.3) has no score field.
-        val v1 = SettingsCodec.encode(custom).let { it.copyOf(it.size - 4) }
+        val v1 = SettingsCodec.encode(custom).let { it.copyOf(it.size - v4Tail(custom) - 1 - 4) }
         v1[3] = 1
         val back = SettingsCodec.decode(v1)
         assertEquals(0, back.legioBest)
@@ -109,10 +112,36 @@ class SettingsCodecTest {
         assertEquals(true, back.latinUnlocked)
         assertEquals(AppLanguage.LATIN, back.language)
         // A version 2 record (1.4.0) ends with the Legio score.
-        val v2 = SettingsCodec.encode(custom.copy(legioBest = 9)).let { it.copyOf(it.size - 1) }
+        val v2 = SettingsCodec.encode(custom.copy(legioBest = 9)).let { it.copyOf(it.size - v4Tail(custom) - 1) }
         v2[3] = 2
         val old = SettingsCodec.decode(v2)
         assertEquals(false, old.latinUnlocked)
         assertEquals(9, old.legioBest)
+    }
+
+    @Test
+    fun reminderFrequencyRoundTrips() {
+        val s = custom.copy(
+            reminderFrequency = ReminderFrequency.CHOSEN_DAYS,
+            reminderDays = setOf(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.SUNDAY),
+            sameTimeEveryDay = false,
+            dayTimes = mapOf(DayOfWeek.MONDAY to LocalTime.of(7, 5), DayOfWeek.SUNDAY to LocalTime.of(23, 59)),
+        )
+        assertEquals(s, SettingsCodec.decode(SettingsCodec.encode(s)))
+        val daily = AppSettings(reminderFrequency = ReminderFrequency.DAILY)
+        assertEquals(daily, SettingsCodec.decode(SettingsCodec.encode(daily)))
+    }
+
+    @Test
+    fun version3RecordsKeepTheWeeklyReminder() {
+        val v3 = SettingsCodec.encode(custom.copy(latinUnlocked = true)).let { it.copyOf(it.size - v4Tail(custom)) }
+        v3[3] = 3
+        val old = SettingsCodec.decode(v3)
+        assertEquals(ReminderFrequency.WEEKLY, old.reminderFrequency)
+        assertEquals(setOf(DayOfWeek.FRIDAY), old.reminderDays)
+        assertEquals(true, old.sameTimeEveryDay)
+        assertEquals(emptyMap<DayOfWeek, LocalTime>(), old.dayTimes)
+        assertEquals(true, old.latinUnlocked)
+        assertEquals(custom.reminderTime, old.reminderTime)
     }
 }

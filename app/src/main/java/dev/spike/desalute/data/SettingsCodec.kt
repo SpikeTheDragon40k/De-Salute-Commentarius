@@ -5,6 +5,7 @@ import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.io.IOException
+import java.time.DayOfWeek
 import java.time.LocalTime
 
 /**
@@ -15,7 +16,7 @@ import java.time.LocalTime
  * an unknown name falls back to the default, so a downgrade never fails to read.
  */
 object SettingsCodec {
-    const val VERSION = 3
+    const val VERSION = 4
 
     fun encode(s: AppSettings): ByteArray {
         val bytes = ByteArrayOutputStream()
@@ -33,6 +34,11 @@ object SettingsCodec {
             out.writeBoolean(s.reminderOnboardingDone)
             out.writeInt(s.legioBest) // version 2
             out.writeBoolean(s.latinUnlocked) // version 3
+            // version 4: reminder frequency, chosen days (bit mask, Monday = bit 0), per-day times
+            out.writeUTF(s.reminderFrequency.name)
+            out.writeInt(s.reminderDays.fold(0) { mask, d -> mask or (1 shl (d.value - 1)) })
+            out.writeBoolean(s.sameTimeEveryDay)
+            for (d in DayOfWeek.entries) out.writeInt(s.dayTimes[d]?.let { it.toSecondOfDay() / 60 } ?: -1)
         }
         return bytes.toByteArray()
     }
@@ -55,6 +61,20 @@ object SettingsCodec {
             val onboardingDone = input.readBoolean()
             val legioBest = if (version >= 2) input.readInt().coerceAtLeast(0) else 0
             val latinUnlocked = if (version >= 3) input.readBoolean() else false
+            var frequency = d.reminderFrequency
+            var days = d.reminderDays
+            var sameTime = d.sameTimeEveryDay
+            val dayTimes = mutableMapOf<DayOfWeek, LocalTime>()
+            if (version >= 4) {
+                frequency = enumOr(input.readUTF(), d.reminderFrequency)
+                val mask = input.readInt()
+                days = DayOfWeek.entries.filter { mask and (1 shl (it.value - 1)) != 0 }.toSet()
+                sameTime = input.readBoolean()
+                for (day in DayOfWeek.entries) {
+                    val m = input.readInt()
+                    if (m in 0 until 24 * 60) dayTimes[day] = LocalTime.of(m / 60, m % 60)
+                }
+            }
             // Fields added in later versions are read here, guarded by `if (version >= N)`.
             return AppSettings(
                 reminderEnabled = reminderEnabled,
@@ -73,6 +93,11 @@ object SettingsCodec {
                 reminderOnboardingDone = onboardingDone,
                 legioBest = legioBest,
                 latinUnlocked = latinUnlocked,
+                reminderFrequency = frequency,
+                // Before version 4 the only day was the weekly one.
+                reminderDays = days.ifEmpty { setOf(reminderDay) }.let { if (version >= 4) it else setOf(reminderDay) },
+                sameTimeEveryDay = sameTime,
+                dayTimes = dayTimes,
             )
         }
     }

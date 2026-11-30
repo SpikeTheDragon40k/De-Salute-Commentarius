@@ -92,7 +92,7 @@
 
     <!-- Settings: reminder and security -->
     <string name="settings_section_reminder">Monitum</string>
-    <string name="reminder_weekly">Monitum hebdomadale</string>
+    <string name="reminder_weekly">Me mone ut metiar</string>
     <string name="reminder_notifications_off">Nuntii huic applicationi interdicti sunt, itaque monitum ostendi non potest.</string>
     <string name="reminder_open_notification_settings">Nuntios permitte</string>
     <string name="settings_section_security">Securitas</string>
@@ -102,8 +102,8 @@
     <string name="autolock_five_minutes">Post 5 minuta</string>
 
     <!-- Reminder -->
-    <string name="reminder_channel_name">Monitum hebdomadale</string>
-    <string name="reminder_channel_description">Semel in hebdomade monitum ad mensuram scribendam.</string>
+    <string name="reminder_channel_name">Monitum</string>
+    <string name="reminder_channel_description">Monitum ad mensuram scribendam, diebus quos eligis.</string>
     <string name="reminder_text">Tempus est mensurae hebdomadalis</string>
     <string name="reminder_setup_title">Monitum hebdomadale</string>
     <string name="reminder_setup_body">Elige diem et horam qua soles metiri. Applicatio te semel in hebdomade monebit. Nuntius numquam ullos numeros ostendit.</string>
@@ -225,4 +225,25 @@
     <string name="legio_again">Tange ut iterum procedas</string>
     <string name="reminder_text_ides">Cave Idus Martias! Tempus est mensurae hebdomadalis</string>
     <string name="latin_unlocked">Salve! Lingua Latina aperta</string>
+    <!-- 1.6.0: reminder frequency -->
+    <string name="reminder_frequency_weekly">Hebdomadale</string>
+    <string name="reminder_frequency_chosen_days">Dies electi</string>
+    <string name="reminder_frequency_daily">Cotidie</string>
+    <string name="reminder_same_time">Eadem hora cotidie</string>
+    <string name="reminder_text_measurement">Tempus est mensurae</string>
+    <string name="reminder_text_ides_measurement">Cave Idus Martias! Tempus est mensurae</string>
+    <!-- 1.6.0: notices and licences -->
+    <string name="about_not_medical">Non est instrumentum medicum nec medicum supplet. Applicatio numeros a te inscriptos tantum servat: eos non iudicat nec consilium dat.</string>
+    <string name="about_as_is">Praebetur ut est, sine ulla cautione. Numeros quos inscribis inspice. Auctores pro datis amissis aut erratis non respondent. Sine exemplari tuto data restitui non possunt.</string>
+    <string name="setup_not_medical">Hoc diarium privatum est, non instrumentum medicum: medicum non supplet. Praebetur ut est, itaque numeros quos inscribis inspice.</string>
+    <string name="report_disclaimer">Numeri ab ipso scripti. Non instrumentum medicum.</string>
+    <string name="licences_title">Licentiae fontis aperti</string>
+    <string name="licence_gpl_title">GNU General Public License v3.0</string>
+    <string name="licence_gpl_covers">De Salute Commentarius</string>
+    <string name="licence_apache_title">Apache License 2.0</string>
+    <string name="licence_apache_covers">AndroidX, Jetpack Compose, Kotlin, Okio</string>
+    <string name="licence_sqlcipher_title">Licentia SQLCipher (BSD)</string>
+    <string name="licence_sqlcipher_covers">SQLCipher © Zetetic LLC; continet SQLite et LibTomCrypt (publici iuris)</string>
+    <string name="licence_ofl_title">SIL Open Font License 1.1</string>
+    <string name="licence_ofl_covers">Litterae Cinzel © The Cinzel Project Authors</string>
 </resources>

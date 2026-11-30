@@ -9,6 +9,7 @@ import dev.spike.desalute.AppContainer
 import dev.spike.desalute.data.AppLanguage
 import dev.spike.desalute.data.AppSettings
 import dev.spike.desalute.data.AutoLockTimeout
+import dev.spike.desalute.data.ReminderFrequency
 import dev.spike.desalute.data.SettingsRepository
 import dev.spike.desalute.reminder.ReminderScheduler
 import dev.spike.desalute.ui.components.AppLocales
@@ -52,6 +53,20 @@ class SettingsViewModel(
     fun setReminderDay(day: DayOfWeek) = update(reschedule = true) { it.copy(reminderDay = day) }
 
     fun setReminderTime(time: LocalTime) = update(reschedule = true) { it.copy(reminderTime = time) }
+
+    fun setReminderFrequency(frequency: ReminderFrequency) =
+        update(reschedule = true) { it.copy(reminderFrequency = frequency) }
+
+    /** Chosen days: toggles a day, but never removes the last one. */
+    fun toggleReminderDay(day: DayOfWeek) = update(reschedule = true) {
+        val days = if (day in it.reminderDays) it.reminderDays - day else it.reminderDays + day
+        if (days.isEmpty()) it else it.copy(reminderDays = days)
+    }
+
+    fun setSameTimeEveryDay(same: Boolean) = update(reschedule = true) { it.copy(sameTimeEveryDay = same) }
+
+    fun setDayTime(day: DayOfWeek, time: LocalTime) =
+        update(reschedule = true) { it.copy(dayTimes = it.dayTimes + (day to time)) }
 
     /** First-run reminder step: save the choice and never show the step again. */
     fun finishReminderOnboarding(enabled: Boolean) = update(reschedule = true) {

@@ -8,6 +8,7 @@ import dev.spike.desalute.data.EntryValidator
 import dev.spike.desalute.data.EntryWithReadings
 import dev.spike.desalute.data.GlucoseContext
 import dev.spike.desalute.data.GlucoseReading
+import dev.spike.desalute.data.ReminderFrequency
 import dev.spike.desalute.data.Weight
 import dev.spike.desalute.ui.theme.ThemeOption
 import java.time.DateTimeException
@@ -66,6 +67,11 @@ object BackupCodec {
                     "theme" to s.theme.name,
                     "romanusUnlocked" to s.romanusUnlocked,
                     "latinUnlocked" to s.latinUnlocked,
+                    "reminderFrequency" to s.reminderFrequency.name,
+                    "reminderDays" to s.reminderDays.sorted().map { it.name },
+                    "sameTimeEveryDay" to s.sameTimeEveryDay,
+                    "dayTimes" to s.dayTimes.entries.sortedBy { it.key }
+                        .associate { (day, time) -> day.name to (time.toSecondOfDay() / 60).toLong() },
                     "autoLock" to s.autoLock.name,
                     "pdfName" to s.pdfName,
                 )
@@ -176,6 +182,18 @@ object BackupCodec {
             romanusUnlocked = s.bool("romanusUnlocked"),
             // Added in 1.5.0; older backups simply don't have it.
             latinUnlocked = s["latinUnlocked"] as? Boolean ?: false,
+            // Added in 1.6.0; older backups keep the weekly reminder.
+            reminderFrequency = (s["reminderFrequency"] as? String)
+                ?.let { name -> ReminderFrequency.entries.firstOrNull { it.name == name } } ?: d.reminderFrequency,
+            reminderDays = (s["reminderDays"] as? List<*>).orEmpty()
+                .mapNotNull { name -> DayOfWeek.entries.firstOrNull { it.name == name } }.toSet()
+                .ifEmpty { setOf(DayOfWeek.entries.firstOrNull { it.name == s.string("reminderDay") } ?: d.reminderDay) },
+            sameTimeEveryDay = s["sameTimeEveryDay"] as? Boolean ?: true,
+            dayTimes = (s["dayTimes"] as? Map<*, *>).orEmpty().mapNotNull { (k, v) ->
+                val day = DayOfWeek.entries.firstOrNull { it.name == k } ?: return@mapNotNull null
+                val minute = (v as? Long)?.takeIf { it in 0 until 24 * 60 } ?: invalid()
+                day to LocalTime.of((minute / 60).toInt(), (minute % 60).toInt())
+            }.toMap(),
             autoLock = AutoLockTimeout.entries.firstOrNull { it.name == s.string("autoLock") } ?: d.autoLock,
             pdfName = s.string("pdfName").take(80),
         )

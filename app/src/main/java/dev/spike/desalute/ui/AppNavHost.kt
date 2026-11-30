@@ -24,6 +24,7 @@ import dev.spike.desalute.backup.BackupManager
 import dev.spike.desalute.ui.components.AppLocales
 import dev.spike.desalute.ui.settings.BackupViewModel
 import kotlinx.coroutines.launch
+import dev.spike.desalute.ui.settings.LicencesScreen
 import dev.spike.desalute.ui.settings.SettingsScreen
 import dev.spike.desalute.ui.settings.SettingsViewModel
 
@@ -32,6 +33,7 @@ object Routes {
     const val SETTINGS = "settings"
     const val EXPORT = "export"
     const val LEGIO = "legio"
+    const val LICENCES = "licences"
     const val NEW_ENTRY = "entry/new"
     const val EDIT_ENTRY = "entry/{id}"
 
@@ -110,8 +112,12 @@ fun AppNavHost(container: AppContainer, session: Session) {
                 viewModel = vm,
                 backupViewModel = backupVm,
                 onBeforePicker = { container.autoLock.allowNextAbsence(AutoLock.OWN_ACTIVITY_ALLOWANCE_MS) },
+                onOpenLicences = { navController.navigate(Routes.LICENCES) },
                 onBack = { navController.popBackStack() },
             )
+        }
+        composable(Routes.LICENCES) {
+            LicencesScreen(onBack = { navController.popBackStack() })
         }
     }
 }
