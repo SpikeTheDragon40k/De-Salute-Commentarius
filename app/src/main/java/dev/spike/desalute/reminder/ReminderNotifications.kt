@@ -9,6 +9,8 @@ import android.content.Intent
 import android.graphics.drawable.Icon
 import dev.spike.desalute.MainActivity
 import dev.spike.desalute.R
+import dev.spike.desalute.ui.theme.RomanDays
+import java.time.LocalDate
 
 /** The weekly notification. Its text is always generic: never a value, never a name. */
 object ReminderNotifications {
@@ -61,7 +63,11 @@ object ReminderNotifications {
         fun base() = Notification.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(context.getString(R.string.app_name))
-            .setContentText(context.getString(R.string.reminder_text))
+            .setContentText(
+                context.getString(
+                    if (RomanDays.isIdesOfMarch(LocalDate.now())) R.string.reminder_text_ides else R.string.reminder_text,
+                ),
+            )
             .setCategory(Notification.CATEGORY_REMINDER)
         val notification = base()
             .setVisibility(Notification.VISIBILITY_PRIVATE)

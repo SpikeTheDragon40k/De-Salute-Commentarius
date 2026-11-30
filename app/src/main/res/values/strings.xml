@@ -208,4 +208,12 @@
     <string name="diary_edit_entry">Edit entry</string>
     <string name="report_col_weight">kg</string>
     <string name="reminder_action_add">Add entry</string>
+    <string name="legio_title" translatable="false">Legio Currit</string>
+    <string name="legio_hint">Tap to jump · hold to duck</string>
+    <string name="legio_score">%1$s passus</string>
+    <string name="legio_best">Best: %1$s</string>
+    <string name="legio_over">Ave! %1$s passus</string>
+    <string name="legio_again">Tap to march again</string>
+    <string name="ides_lock" translatable="false">Cave Idus Martias!</string>
+    <string name="reminder_text_ides">Cave Idus Martias! Time for your weekly entry</string>
 </resources>

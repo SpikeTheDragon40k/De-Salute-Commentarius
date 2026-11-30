@@ -89,4 +89,16 @@ class SettingsCodecTest {
     fun tooShortBlobIsRejected() {
         assertThrows(GeneralSecurityException::class.java) { gcmDecrypt(key, ByteArray(5)) }
     }
+
+    @Test
+    fun legioBestRoundTripsAndVersion1ReadsAsZero() {
+        val s = AppSettings(legioBest = 1234)
+        assertEquals(1234, SettingsCodec.decode(SettingsCodec.encode(s)).legioBest)
+        // A version 1 record (written by 1.0-1.3) has no score field.
+        val v1 = SettingsCodec.encode(custom).let { it.copyOf(it.size - 4) }
+        v1[3] = 1
+        val back = SettingsCodec.decode(v1)
+        assertEquals(0, back.legioBest)
+        assertEquals(custom.pdfName, back.pdfName)
+    }
 }

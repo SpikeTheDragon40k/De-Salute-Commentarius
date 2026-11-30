@@ -27,4 +27,6 @@ data class AppSettings(
     val lastBackupAt: Long? = null,
     /** True once the first-run reminder step has been shown. */
     val reminderOnboardingDone: Boolean = false,
+    /** Best Legio Currit score, in paces (settings format version 2). */
+    val legioBest: Int = 0,
 )

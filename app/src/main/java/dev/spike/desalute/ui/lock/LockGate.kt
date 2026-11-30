@@ -43,6 +43,9 @@ import dev.spike.desalute.security.LockState
 import dev.spike.desalute.ui.onboarding.SetupScreen
 import dev.spike.desalute.ui.theme.LocalPalette
 import dev.spike.desalute.ui.theme.Palette
+import dev.spike.desalute.ui.theme.RomanDays
+import java.time.LocalDate
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.res.painterResource
 import kotlinx.coroutines.launch
@@ -165,6 +168,22 @@ private fun LockScreen(busy: Boolean, error: String?, legacyKey: Boolean, onUnlo
             )
         }
         GateTitle(stringResource(R.string.app_name))
+        if (RomanDays.isIdesOfMarch(LocalDate.now())) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                androidx.compose.material3.Icon(
+                    painterResource(R.drawable.ic_pugio),
+                    contentDescription = null,
+                    tint = androidx.compose.ui.graphics.Color.Unspecified,
+                    modifier = Modifier.size(20.dp),
+                )
+                Text(
+                    stringResource(R.string.ides_lock),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.secondary,
+                    modifier = Modifier.padding(start = 6.dp),
+                )
+            }
+        }
         GateBody(stringResource(R.string.lock_body))
         GateError(error)
         if (error != null && legacyKey) GateBody(stringResource(R.string.lock_legacy_key_hint))
