@@ -71,7 +71,7 @@ footer a { margin: 0 8px; }
 <div class="wrap">
   <header class="top">
     <a class="brand" href="#"><img src="logo.svg" alt="">De Salute</a>
-    <button class="toggle" id="toggle" type="button" aria-label="Switch light or dark theme">Dark</button>
+    <span><button class="toggle" id="lang" type="button" aria-label="Switch language / Cambia lingua">IT</button> <button class="toggle" id="toggle" type="button" aria-label="Switch light or dark theme">Dark</button></span>
   </header>
 
   <div class="hero">
@@ -82,53 +82,66 @@ footer a { margin: 0 8px; }
       <path fill="currentColor" d="M6,10c-2,-1 -3,-3 -2.5,-5c2,0.5 3,2.5 2.5,5zM7.5,14c-2.3,-0.4 -4,-2 -4.2,-4.2c2.2,0.2 3.8,2 4.2,4.2zM10.5,17.5c-2.3,0.1 -4.3,-1.2 -5,-3.3c2.2,-0.2 4.2,1.2 5,3.3zM14.5,20.2c-2.2,0.6 -4.4,-0.2 -5.5,-2.1c2.1,-0.6 4.3,0.3 5.5,2.1zM9,9.5c-0.4,-2.3 0.6,-4.4 2.5,-5.3c0.5,2.1 -0.6,4.3 -2.5,5.3zM11.5,13.8c0.2,-2.3 1.7,-4.1 3.8,-4.5c0,2.2 -1.6,4 -3.8,4.5zM15,17.2c0.6,-2.2 2.4,-3.7 4.5,-3.8c-0.4,2.2 -2.3,3.7 -4.5,3.8z"/>
       <path fill="currentColor" d="M42,10c2,-1 3,-3 2.5,-5c-2,0.5 -3,2.5 -2.5,5zM40.5,14c2.3,-0.4 4,-2 4.2,-4.2c-2.2,0.2 -3.8,2 -4.2,4.2zM37.5,17.5c2.3,0.1 4.300,-1.2 5,-3.3c-2.2,-0.2 -4.2,1.2 -5,3.3zM33.5,20.2c2.2,0.6 4.4,-0.2 5.5,-2.1c-2.1,-0.6 -4.3,0.3 -5.5,2.1zM39,9.5c0.4,-2.3 -0.6,-4.4 -2.5,-5.3c-0.5,2.1 0.6,4.3 2.5,5.3zM36.5,13.8c-0.2,-2.3 -1.7,-4.1 -3.8,-4.5c0,2.2 1.6,4 3.8,4.5zM33,17.2c-0.6,-2.2 -2.4,-3.7 -4.5,-3.8c0.4,2.2 2.3,3.7 4.5,3.8z"/>
     </svg>
-    <p class="tagline">A private health diary for your phone. One entry a week. Nothing leaves your phone.</p>
-    <ul class="measures"><li>Fasting glucose</li><li>Blood pressure</li><li>Pulse</li><li>Weight</li><li>A short note</li></ul>
-    <a class="btn primary" href="https://github.com/SpikeTheDragon40k/De-Salute-Commentarius/releases">Download the APK</a>
-    <a class="btn ghost" href="https://github.com/SpikeTheDragon40k/De-Salute-Commentarius">Source code</a>
-    <p class="note">Android 13 or later · English and Italian · free software (GPL-3.0)<br>
+    <p class="tagline" data-it="Un diario della salute privato per il telefono. Una voce a settimana. Nulla esce dal telefono.">A private health diary for your phone. One entry a week. Nothing leaves your phone.</p>
+    <ul class="measures"><li data-it="Glicemia a digiuno">Fasting glucose</li><li data-it="Pressione">Blood pressure</li><li data-it="Battito">Pulse</li><li data-it="Peso">Weight</li><li data-it="Una breve nota">A short note</li></ul>
+    <a class="btn primary" href="https://github.com/SpikeTheDragon40k/De-Salute-Commentarius/releases" data-it="Scarica l&#x27;APK">Download the APK</a>
+    <a class="btn ghost" href="https://github.com/SpikeTheDragon40k/De-Salute-Commentarius" data-it="Codice sorgente">Source code</a>
+    <p class="note" data-it-html="Android 13 o successivo · inglese e italiano · software libero (GPL-3.0)&lt;br&gt;Consiglio: aggiungi il repository a &lt;a href=&#x27;https://github.com/ImranR98/Obtainium&#x27;&gt;Obtainium&lt;/a&gt; per ricevere gli aggiornamenti.">Android 13 or later · English and Italian · free software (GPL-3.0)<br>
     Tip: add the repository to <a href="https://github.com/ImranR98/Obtainium">Obtainium</a> to get updates.</p>
   </div>
 
   <section id="features">
-    <h2>What it does</h2>
+    <h2 data-it="Cosa fa">What it does</h2>
     <div class="grid">
-      <div class="card"><h3>Your weekly diary</h3><p>A simple table, newest first. Weeks you missed are marked, so nothing slips by.</p></div>
-      <div class="card"><h3>Extra readings any time</h3><p>Add glucose (fasting, before or after a meal, bedtime), blood pressure with pulse, or weight whenever you like.</p></div>
-      <div class="card"><h3>Catches typos</h3><p>Add, edit and delete entries. Values that look implausible are flagged before you save.</p></div>
-      <div class="card bronze"><h3>A gentle reminder</h3><p>A weekly notification on the day and time you choose. It only says it's time for your entry.</p></div>
-      <div class="card bronze"><h3>Ready for your doctor</h3><p>A PDF report, or a CSV for a spreadsheet, shared through Android's usual share sheet.</p></div>
-      <div class="card bronze"><h3>Your own backup</h3><p>A passphrase-encrypted backup file you keep wherever you like, and restore when you need it.</p></div>
+      <div class="card"><h3 data-it="Il tuo diario settimanale">Your weekly diary</h3><p data-it="Una tabella semplice, dalla più recente. Le settimane saltate sono segnate, così non sfugge nulla.">A simple table, newest first. Weeks you missed are marked, so nothing slips by.</p></div>
+      <div class="card"><h3 data-it="Misure extra quando vuoi">Extra readings any time</h3><p data-it="Aggiungi glicemia (a digiuno, prima o dopo un pasto, prima di dormire), pressione con battito o peso quando vuoi.">Add glucose (fasting, before or after a meal, bedtime), blood pressure with pulse, or weight whenever you like.</p></div>
+      <div class="card"><h3 data-it="Intercetta gli errori di battitura">Catches typos</h3><p data-it="Aggiungi, modifica ed elimina le voci. I valori poco plausibili vengono segnalati prima di salvare.">Add, edit and delete entries. Values that look implausible are flagged before you save.</p></div>
+      <div class="card bronze"><h3 data-it="Un promemoria discreto">A gentle reminder</h3><p data-it="Una notifica settimanale nel giorno e all&#x27;ora che scegli. Dice solo che è ora della tua voce.">A weekly notification on the day and time you choose. It only says it's time for your entry.</p></div>
+      <div class="card bronze"><h3 data-it="Pronto per il medico">Ready for your doctor</h3><p data-it="Un report PDF, o un CSV per un foglio di calcolo, condivisi con il normale menu di condivisione di Android.">A PDF report, or a CSV for a spreadsheet, shared through Android's usual share sheet.</p></div>
+      <div class="card bronze"><h3 data-it="Il tuo backup">Your own backup</h3><p data-it="Un file di backup cifrato con una passphrase, da tenere dove vuoi e ripristinare quando serve.">A passphrase-encrypted backup file you keep wherever you like, and restore when you need it.</p></div>
     </div>
   </section>
 
   <section id="privacy">
-    <h2>Private by design</h2>
+    <h2 data-it="Privato per costruzione">Private by design</h2>
     <div class="grid">
-      <div class="card"><h3>No internet at all</h3><p>The app has no internet permission, so it cannot reach the network. No accounts, no ads, no tracking.</p></div>
-      <div class="card"><h3>Encrypted on your phone</h3><p>The diary is an encrypted database. Its key is protected by your phone's secure hardware and opens only with your fingerprint or screen lock.</p></div>
-      <div class="card"><h3>Locks itself</h3><p>After a minute in the background (you can choose) the diary closes and the screens are cleared.</p></div>
-      <div class="card bronze"><h3>No hidden copies</h3><p>No Android cloud backup or device transfer, and no screenshots or preview in recent apps.</p></div>
-      <div class="card bronze"><h3>Exports are yours to share</h3><p>A PDF or CSV exists only while you share it, and is deleted afterwards.</p></div>
-      <div class="card bronze"><h3>Keep a backup</h3><p>If the phone is lost, reset, or its screen lock removed, the diary can't be recovered without a backup. The app reminds you.</p></div>
+      <div class="card"><h3 data-it="Nessun accesso a internet">No internet at all</h3><p data-it="L&#x27;app non ha il permesso internet, quindi non può accedere alla rete. Niente account, pubblicità o tracciamento.">The app has no internet permission, so it cannot reach the network. No accounts, no ads, no tracking.</p></div>
+      <div class="card"><h3 data-it="Cifrato sul telefono">Encrypted on your phone</h3><p data-it="Il diario è un database cifrato. La chiave è protetta dall&#x27;hardware sicuro del telefono e si apre solo con l&#x27;impronta o il blocco schermo.">The diary is an encrypted database. Its key is protected by your phone's secure hardware and opens only with your fingerprint or screen lock.</p></div>
+      <div class="card"><h3 data-it="Si blocca da solo">Locks itself</h3><p data-it="Dopo un minuto in background (puoi scegliere) il diario si chiude e le schermate vengono svuotate.">After a minute in the background (you can choose) the diary closes and the screens are cleared.</p></div>
+      <div class="card bronze"><h3 data-it="Nessuna copia nascosta">No hidden copies</h3><p data-it="Nessun backup cloud di Android né trasferimento tra dispositivi, e niente screenshot o anteprima nelle app recenti.">No Android cloud backup or device transfer, and no screenshots or preview in recent apps.</p></div>
+      <div class="card bronze"><h3 data-it="Le esportazioni le condividi tu">Exports are yours to share</h3><p data-it="Un PDF o CSV esiste solo mentre lo condividi, poi viene eliminato.">A PDF or CSV exists only while you share it, and is deleted afterwards.</p></div>
+      <div class="card bronze"><h3 data-it="Fai un backup">Keep a backup</h3><p data-it="Se il telefono viene perso, ripristinato o perde il blocco schermo, il diario non si recupera senza un backup. L&#x27;app te lo ricorda.">If the phone is lost, reset, or its screen lock removed, the diary can't be recovered without a backup. The app reminds you.</p></div>
     </div>
-    <p class="limits">Honest limits: a rooted or compromised phone is outside what the app can protect against. Full details are in the <a href="https://github.com/SpikeTheDragon40k/De-Salute-Commentarius#privacy-model">privacy model</a>.</p>
+    <p class="limits" data-it-html="Limiti onesti: un telefono con root o compromesso è fuori da ciò che l&#x27;app può proteggere. Tutti i dettagli nel &lt;a href=&#x27;https://github.com/SpikeTheDragon40k/De-Salute-Commentarius#privacy-model&#x27;&gt;modello di privacy&lt;/a&gt; (in inglese).">Honest limits: a rooted or compromised phone is outside what the app can protect against. Full details are in the <a href="https://github.com/SpikeTheDragon40k/De-Salute-Commentarius#privacy-model">privacy model</a>.</p>
   </section>
 
   <footer>
     <div>
       <a href="https://github.com/SpikeTheDragon40k/De-Salute-Commentarius/blob/main/LICENSE">GPL-3.0</a>
-      <a href="https://github.com/SpikeTheDragon40k/De-Salute-Commentarius">Source</a>
-      <a href="https://github.com/SpikeTheDragon40k/De-Salute-Commentarius/issues">Issues</a>
-      <a href="https://github.com/SpikeTheDragon40k/De-Salute-Commentarius/security">Security</a>
+      <a href="https://github.com/SpikeTheDragon40k/De-Salute-Commentarius" data-it="Sorgente">Source</a>
+      <a href="https://github.com/SpikeTheDragon40k/De-Salute-Commentarius/issues" data-it="Segnalazioni">Issues</a>
+      <a href="https://github.com/SpikeTheDragon40k/De-Salute-Commentarius/security" data-it="Sicurezza">Security</a>
     </div>
-    <p>Cinzel font © The Cinzel Project Authors, <a href="Cinzel-OFL.txt">SIL Open Font License 1.1</a>. A personal diary, not a medical device.</p>
+    <p data-it-html="Font Cinzel © The Cinzel Project Authors, &lt;a href=&#x27;Cinzel-OFL.txt&#x27;&gt;SIL Open Font License 1.1&lt;/a&gt;. Un diario personale, non un dispositivo medico.">Cinzel font © The Cinzel Project Authors, <a href="Cinzel-OFL.txt">SIL Open Font License 1.1</a>. A personal diary, not a medical device.</p>
   </footer>
 </div>
 <script>
   var b = document.getElementById("toggle"), r = document.documentElement;
-  function label() { b.textContent = r.dataset.theme === "dark" ? "Light" : "Dark"; }
-  label();
+  var DARK = { en: ["Dark", "Light"], it: ["Scuro", "Chiaro"] };
+  var lang = localStorage.getItem("lang") || (navigator.language.slice(0, 2) === "it" ? "it" : "en");
+  var l = document.getElementById("lang");
+  function applyLang() {
+    r.lang = lang;
+    document.querySelectorAll("[data-it],[data-it-html]").forEach(function (e) {
+      if (e.dataset.en === undefined) e.dataset.en = e.innerHTML;
+      e.innerHTML = lang === "it" ? (e.dataset.itHtml || e.dataset.it.replace(/&/g, "&amp;").replace(/</g, "&lt;")) : e.dataset.en;
+    });
+    l.textContent = lang === "it" ? "EN" : "IT";
+    label();
+  }
+  l.onclick = function () { lang = lang === "it" ? "en" : "it"; localStorage.setItem("lang", lang); applyLang(); };
+  function label() { b.textContent = DARK[lang || "en"][r.dataset.theme === "dark" ? 1 : 0]; }
+  applyLang();
   b.onclick = function () {
     r.dataset.theme = r.dataset.theme === "dark" ? "light" : "dark";
     localStorage.setItem("theme", r.dataset.theme);
