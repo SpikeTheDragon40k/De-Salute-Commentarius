@@ -1,0 +1,1 @@
+Diary: dates and values no longer wrap onto two lines with a large font; they get slightly smaller instead. Screenshots added to the store listing.
