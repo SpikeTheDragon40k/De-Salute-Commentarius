@@ -37,6 +37,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.spike.desalute.R
 import dev.spike.desalute.data.GlucoseContext
@@ -144,6 +146,7 @@ private fun EmptyDiary(modifier: Modifier) {
 }
 
 private val EditColumnWidth = 32.dp
+private const val DateWeight = 1.5f
 
 @Composable
 private fun RowScope.Cell(
@@ -152,9 +155,23 @@ private fun RowScope.Cell(
     style: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.bodyLarge,
     color: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.onSurface,
     align: TextAlign = TextAlign.End,
+    singleLine: Boolean = true,
 ) {
-    Text(text, Modifier.weight(weight), style = style, color = color, textAlign = align)
+    Text(
+        text,
+        Modifier.weight(weight),
+        style = style,
+        color = color,
+        textAlign = align,
+        maxLines = if (singleLine) 1 else Int.MAX_VALUE,
+        softWrap = !singleLine,
+        autoSize = if (singleLine) shrinkToFit(style) else null,
+    )
 }
+
+/** Values never wrap: with a large font they get a little smaller instead (dates broke as "11/30/2" + "6"). */
+private fun shrinkToFit(style: androidx.compose.ui.text.TextStyle) =
+    TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = style.fontSize, stepSize = 0.5.sp)
 
 @Composable
 private fun DiaryTable(
@@ -184,11 +201,11 @@ private fun DiaryTable(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.Bottom,
             ) {
-                Cell(stringResource(R.string.col_date), 1.3f, header, muted, TextAlign.Start)
-                Cell(stringResource(R.string.col_glucose), 1f, header, muted)
-                Cell(stringResource(R.string.col_pressure), 1.2f, header, muted)
-                Cell(stringResource(R.string.col_pulse), 0.7f, header, muted)
-                Cell(stringResource(R.string.col_weight), 1f, header, muted)
+                Cell(stringResource(R.string.col_date), DateWeight, header, muted, TextAlign.Start, singleLine = false)
+                Cell(stringResource(R.string.col_glucose), 1f, header, muted, singleLine = false)
+                Cell(stringResource(R.string.col_pressure), 1.2f, header, muted, singleLine = false)
+                Cell(stringResource(R.string.col_pulse), 0.7f, header, muted, singleLine = false)
+                Cell(stringResource(R.string.col_weight), 1f, header, muted, singleLine = false)
                 Box(Modifier.size(EditColumnWidth))
             }
             HorizontalDivider()
@@ -213,8 +230,16 @@ private fun DiaryTable(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Row(Modifier.weight(1.3f), verticalAlignment = Alignment.CenterVertically) {
-                            Text(row.at.format(dates), style = MaterialTheme.typography.bodyLarge)
+                        Row(Modifier.weight(DateWeight), verticalAlignment = Alignment.CenterVertically) {
+                            val body = MaterialTheme.typography.bodyLarge
+                            Text(
+                                row.at.format(dates),
+                                Modifier.weight(1f, fill = false),
+                                style = body,
+                                maxLines = 1,
+                                softWrap = false,
+                                autoSize = shrinkToFit(body),
+                            )
                             if (!e.note.isNullOrBlank()) {
                                 Icon(
                                     painter = painterResource(R.drawable.ic_note),
@@ -228,7 +253,14 @@ private fun DiaryTable(
                         }
                         val glucose = row.item.glucose
                         Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-                            Text(glucose?.valueMgDl?.toString() ?: "–", style = MaterialTheme.typography.bodyLarge)
+                            val body = MaterialTheme.typography.bodyLarge
+                            Text(
+                                glucose?.valueMgDl?.toString() ?: "–",
+                                style = body,
+                                maxLines = 1,
+                                softWrap = false,
+                                autoSize = shrinkToFit(body),
+                            )
                             if (glucose != null && glucose.context != GlucoseContext.FASTING) {
                                 Text(
                                     stringResource(glucose.context.labelRes()),
@@ -279,8 +311,8 @@ private fun DiaryTable(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         val small = MaterialTheme.typography.bodyMedium
-                        Cell(row.week.monday.format(dates), 1.3f, small, muted, TextAlign.Start)
-                        Cell(label, 3.9f, small, muted, TextAlign.Start)
+                        Cell(row.week.monday.format(dates), DateWeight, small, muted, TextAlign.Start)
+                        Cell(label, 3.9f, small, muted, TextAlign.Start, singleLine = false)
                         Box(Modifier.size(EditColumnWidth))
                     }
                 }

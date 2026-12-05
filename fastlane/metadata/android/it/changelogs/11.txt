@@ -1,0 +1,1 @@
+Diario: con i caratteri grandi date e valori non vanno più a capo, si rimpiccioliscono un poco. Aggiunti gli screenshot alla scheda dello store.
