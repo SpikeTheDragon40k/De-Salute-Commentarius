@@ -2,15 +2,17 @@
 
 🇮🇹 [Per il README italiano clicca qui](README_IT.md)
 
-A private, offline Android diary where you write down your own measurements once a week:
-**fasting glucose**, **blood pressure**, **pulse** and **weight**, with an optional note. In
+A private, offline Android health diary for your own measurements: **glucose**, **blood
+pressure** with **pulse**, and **weight**, with an optional note. You choose which ones you want
+every week; all the others stay optional. In
 English and Italian.
 
 > **Not a medical device.** The app does not replace your doctor. It only stores the values you
 > type in and shows them back to you; it does not assess them, flag them or give advice. See
 > [Disclaimer](#disclaimer).
 
-- Diary table, newest first, with missed weeks marked
+- Diary table, newest first. Weeks without the measurements you marked as required are shown
+  as missed (a week counts when one day has all of them); mark none to keep everything optional
 - Extra measurements at any time: any of glucose (fasting, before or after a meal, bedtime,
   other), blood pressure with pulse, and weight
 - Add, edit and delete entries, with checks that catch typos

@@ -10,6 +10,7 @@ import dev.spike.desalute.data.AppLanguage
 import dev.spike.desalute.data.AppSettings
 import dev.spike.desalute.data.AutoLockTimeout
 import dev.spike.desalute.data.ReminderFrequency
+import dev.spike.desalute.data.RequiredMeasure
 import dev.spike.desalute.data.SettingsRepository
 import dev.spike.desalute.reminder.ReminderScheduler
 import dev.spike.desalute.ui.components.AppLocales
@@ -61,6 +62,11 @@ class SettingsViewModel(
     fun toggleReminderDay(day: DayOfWeek) = update(reschedule = true) {
         val days = if (day in it.reminderDays) it.reminderDays - day else it.reminderDays + day
         if (days.isEmpty()) it else it.copy(reminderDays = days)
+    }
+
+    fun toggleRequiredMeasure(measure: RequiredMeasure) = update {
+        val required = if (measure in it.requiredMeasures) it.requiredMeasures - measure else it.requiredMeasures + measure
+        it.copy(requiredMeasures = required)
     }
 
     fun setSameTimeEveryDay(same: Boolean) = update(reschedule = true) { it.copy(sameTimeEveryDay = same) }

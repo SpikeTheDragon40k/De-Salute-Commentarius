@@ -40,7 +40,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.spike.desalute.R
 import dev.spike.desalute.data.GlucoseContext
+import dev.spike.desalute.data.RequiredMeasure
 import dev.spike.desalute.data.WeekProgress
+import dev.spike.desalute.ui.settings.nameInSentence
 import dev.spike.desalute.data.Weight
 import dev.spike.desalute.ui.components.currentLocale
 import dev.spike.desalute.ui.components.dateFormatter
@@ -108,11 +110,11 @@ fun DiaryScreen(
         val current = ui ?: return@Scaffold
         if (current.rows.isEmpty()) {
             Column(Modifier.padding(padding)) {
-                ThisWeekCard(current.week, onAddEntry)
+                ThisWeekCard(current.week, current.required, onAddEntry)
                 EmptyDiary(Modifier)
             }
         } else {
-            DiaryTable(current.rows, padding, onOpenEntry, header = { ThisWeekCard(current.week, onAddEntry) })
+            DiaryTable(current.rows, padding, onOpenEntry, header = { ThisWeekCard(current.week, current.required, onAddEntry) })
         }
     }
 }
@@ -289,7 +291,10 @@ private fun DiaryTable(
 }
 
 @Composable
-private fun ThisWeekCard(progress: WeekProgress, onAddEntry: () -> Unit) {
+private fun ThisWeekCard(progress: WeekProgress?, required: Set<RequiredMeasure>, onAddEntry: () -> Unit) {
+    // Nothing required each week: no weekly goal to show.
+    if (progress == null) return
+    val needed = required.sorted().map { stringResource(it.nameInSentence()) }.joinToString(", ")
     val done = progress.state == WeekProgress.State.DONE
     val weekNumber = if (LocalPalette.current == Palette.ROMANUS) {
         RomanNumerals.of(progress.week.number)
@@ -308,13 +313,11 @@ private fun ThisWeekCard(progress: WeekProgress, onAddEntry: () -> Unit) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.week_card_title, weekNumber), style = MaterialTheme.typography.titleMedium)
                 Text(
-                    stringResource(
-                        when (progress.state) {
-                            WeekProgress.State.DONE -> R.string.week_card_done
-                            WeekProgress.State.PARTIAL -> R.string.week_card_partial
-                            WeekProgress.State.NOT_STARTED -> R.string.week_card_not_started
-                        },
-                    ),
+                    when (progress.state) {
+                        WeekProgress.State.DONE -> stringResource(R.string.week_card_done)
+                        WeekProgress.State.PARTIAL -> stringResource(R.string.week_card_partial, needed)
+                        WeekProgress.State.NOT_STARTED -> stringResource(R.string.week_card_not_started)
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(top = 4.dp),
                 )

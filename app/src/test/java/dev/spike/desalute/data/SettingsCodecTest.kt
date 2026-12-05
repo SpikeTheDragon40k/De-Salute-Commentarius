@@ -48,7 +48,8 @@ class SettingsCodecTest {
                 it.writeUTF(""); it.writeLong(-1); it.writeBoolean(false)
             }
         }.toByteArray()
-        assertEquals(AppSettings(), SettingsCodec.decode(bytes))
+        // A version 1 record also predates optional measurements: all three were required.
+        assertEquals(AppSettings(requiredMeasures = Completeness.ALL), SettingsCodec.decode(bytes))
     }
 
     @Test
@@ -90,8 +91,8 @@ class SettingsCodecTest {
         assertThrows(GeneralSecurityException::class.java) { gcmDecrypt(key, ByteArray(5)) }
     }
 
-    /** Bytes added by version 4 (frequency name, day mask, same-time flag, 7 per-day times). */
-    private fun v4Tail(s: AppSettings) = 2 + s.reminderFrequency.name.length + 4 + 1 + 7 * 4
+    /** Bytes added by version 4 (frequency name, day mask, same-time flag, 7 per-day times) and 5 (required mask). */
+    private fun v4Tail(s: AppSettings) = 2 + s.reminderFrequency.name.length + 4 + 1 + 7 * 4 + 4
 
     @Test
     fun legioBestRoundTripsAndVersion1ReadsAsZero() {
@@ -130,6 +131,25 @@ class SettingsCodecTest {
         assertEquals(s, SettingsCodec.decode(SettingsCodec.encode(s)))
         val daily = AppSettings(reminderFrequency = ReminderFrequency.DAILY)
         assertEquals(daily, SettingsCodec.decode(SettingsCodec.encode(daily)))
+    }
+
+    @Test
+    fun requiredMeasuresRoundTripAndVersion4ReadsAsAllThree() {
+        for (required in listOf(emptySet(), setOf(RequiredMeasure.WEIGHT), Completeness.ALL)) {
+            val s = custom.copy(requiredMeasures = required)
+            assertEquals(required, SettingsCodec.decode(SettingsCodec.encode(s)).requiredMeasures)
+        }
+        // A version 4 record (1.6.x) has no mask: a week needed all three then.
+        val v4 = SettingsCodec.encode(custom.copy(requiredMeasures = emptySet())).let { it.copyOf(it.size - 4) }
+        v4[3] = 4
+        val old = SettingsCodec.decode(v4)
+        assertEquals(Completeness.ALL, old.requiredMeasures)
+        assertEquals(custom.pdfName, old.pdfName)
+    }
+
+    @Test
+    fun newInstallsHaveEverythingOptional() {
+        assertEquals(emptySet<RequiredMeasure>(), AppSettings().requiredMeasures)
     }
 
     @Test

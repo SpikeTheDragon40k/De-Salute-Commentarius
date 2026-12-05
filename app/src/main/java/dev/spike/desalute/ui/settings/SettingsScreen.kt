@@ -116,6 +116,11 @@ fun SettingsScreen(
             HorizontalDivider(Modifier.padding(vertical = 16.dp))
 
             SectionHeader(R.string.settings_section_reminder)
+            RequiredMeasureChips(
+                selected = s.requiredMeasures,
+                onToggle = viewModel::toggleRequiredMeasure,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            )
             Row(
                 Modifier
                     .fillMaxWidth()

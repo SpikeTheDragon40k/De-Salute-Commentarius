@@ -11,7 +11,7 @@ class CsvWriterTest {
     private val at = ZonedDateTime.of(2026, 11, 23, 8, 5, 0, 0, ZoneId.of("Europe/Rome"))
 
     private fun row(note: String?, glucose: Int? = 95) =
-        ReportRow.EntryRow(at, glucose, glucose?.let { GlucoseContext.FASTING }, 130, 85, 70, note, complete = glucose != null)
+        ReportRow.EntryRow(at, glucose, glucose?.let { GlucoseContext.FASTING }, 130, 85, 70, note)
 
     private fun lines(csv: String) = csv.removePrefix("﻿").split("\r\n")
 
@@ -70,13 +70,13 @@ class CsvWriterTest {
 
     @Test
     fun glucoseOnlyRowLeavesPressureEmpty() {
-        val r = ReportRow.EntryRow(at, 142, GlucoseContext.POST_MEAL, null, null, null, null, complete = false)
+        val r = ReportRow.EntryRow(at, 142, GlucoseContext.POST_MEAL, null, null, null, null)
         assertEquals("2026-11-23T08:05:00+01:00,142,post_meal,,,,,", lines(CsvWriter.write(listOf(r), ','))[1])
     }
 
     @Test
     fun weightUsesPointWithCommaAndCommaWithSemicolon() {
-        val r = ReportRow.EntryRow(at, null, null, null, null, null, null, weightGrams = 72_400, complete = false)
+        val r = ReportRow.EntryRow(at, null, null, null, null, null, null, weightGrams = 72_400)
         assertEquals("2026-11-23T08:05:00+01:00,,,,,,72.4,", lines(CsvWriter.write(listOf(r), ','))[1])
         assertEquals("2026-11-23T08:05:00+01:00;;;;;;72,4;", lines(CsvWriter.write(listOf(r), ';'))[1])
     }

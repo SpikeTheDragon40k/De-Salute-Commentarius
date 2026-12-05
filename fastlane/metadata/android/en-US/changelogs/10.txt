@@ -1,0 +1,1 @@
+Choose which measurements are required each week (fasting glucose, blood pressure, weight, or none): a week counts when one day has all of them, even across several entries. Everything else is optional.

@@ -2,6 +2,7 @@ package dev.spike.desalute.ui.settings
 
 import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -37,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import dev.spike.desalute.R
 import dev.spike.desalute.data.AppSettings
 import dev.spike.desalute.data.ReminderFrequency
+import dev.spike.desalute.data.RequiredMeasure
 import dev.spike.desalute.reminder.ReminderPlan
 import dev.spike.desalute.ui.components.LocalizedDates
 import dev.spike.desalute.ui.components.currentLocale
@@ -131,6 +133,43 @@ fun ReminderFrequencyControls(
 }
 
 private fun weekOrder(firstDay: DayOfWeek) = (0L until 7L).map { firstDay.plus(it) }
+
+/** What a week needs to be complete: one chip per measurement, any number selected. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun RequiredMeasureChips(selected: Set<RequiredMeasure>, onToggle: (RequiredMeasure) -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier) {
+        Text(stringResource(R.string.required_title), style = MaterialTheme.typography.titleSmall)
+        Text(
+            stringResource(R.string.required_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 2.dp, bottom = 4.dp),
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            RequiredMeasure.entries.forEach { m ->
+                FilterChip(
+                    selected = m in selected,
+                    onClick = { onToggle(m) },
+                    label = { Text(stringResource(m.chipLabel())) },
+                )
+            }
+        }
+    }
+}
+
+fun RequiredMeasure.chipLabel(): Int = when (this) {
+    RequiredMeasure.FASTING_GLUCOSE -> R.string.required_chip_fasting_glucose
+    RequiredMeasure.BLOOD_PRESSURE -> R.string.required_chip_blood_pressure
+    RequiredMeasure.WEIGHT -> R.string.required_chip_weight
+}
+
+/** Lower-case name for use inside a sentence ("enter fasting glucose, weight"). */
+fun RequiredMeasure.nameInSentence(): Int = when (this) {
+    RequiredMeasure.FASTING_GLUCOSE -> R.string.measure_fasting_glucose
+    RequiredMeasure.BLOOD_PRESSURE -> R.string.measure_blood_pressure
+    RequiredMeasure.WEIGHT -> R.string.measure_weight
+}
 
 /** One chip per weekday, in the locale's week order. */
 @OptIn(ExperimentalLayoutApi::class)

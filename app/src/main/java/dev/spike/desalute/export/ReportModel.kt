@@ -1,9 +1,11 @@
 package dev.spike.desalute.export
 
+import dev.spike.desalute.data.Completeness
 import dev.spike.desalute.data.EntryWithReadings
 import dev.spike.desalute.data.GlucoseContext
 import dev.spike.desalute.data.IsoWeek
 import dev.spike.desalute.data.MissedWeeks
+import dev.spike.desalute.data.RequiredMeasure
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -31,8 +33,6 @@ sealed interface ReportRow {
         val pulse: Int?,
         val note: String?,
         val weightGrams: Int? = null,
-        /** Fasting glucose, blood pressure and weight: covers its week. */
-        val complete: Boolean,
     ) : ReportRow
 
     data class MissedRow(val week: IsoWeek) : ReportRow
@@ -49,7 +49,12 @@ data class Averages(
 )
 
 object ReportBuilder {
-    fun build(all: List<EntryWithReadings>, range: DateRange, today: LocalDate): ReportModel {
+    fun build(
+        all: List<EntryWithReadings>,
+        range: DateRange,
+        today: LocalDate,
+        required: Set<RequiredMeasure> = Completeness.ALL,
+    ): ReportModel {
         val allRows = all.map { item ->
             val zone = runCatching { ZoneId.of(item.entry.zoneId) }.getOrDefault(ZoneId.systemDefault())
             val e = item.entry
@@ -62,12 +67,11 @@ object ReportBuilder {
                 pulse = e.pulse,
                 note = e.note,
                 weightGrams = e.weightGrams,
-                complete = item.isComplete,
             )
         }
         val inRange = allRows.filter { range.contains(it.at.toLocalDate()) }
-        val missed = MissedWeeks.compute(
-            coveredDates = allRows.filter { it.complete }.map { it.at.toLocalDate() },
+        val missed = if (required.isEmpty()) emptyList() else MissedWeeks.compute(
+            coveredDates = Completeness.coveredDates(all, required),
             today = today,
             since = allRows.minOfOrNull { it.at.toLocalDate() },
         )

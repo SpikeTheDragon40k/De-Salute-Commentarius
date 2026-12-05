@@ -1,6 +1,6 @@
 # De Salute Commentarius
 
-Private, offline Android diary for one weekly health entry: fasting glucose (mg/dL),
+Private, offline Android health diary, weekly by default: fasting glucose (mg/dL),
 blood pressure (systolic/diastolic, mmHg), pulse (bpm), weight (kg), optional note.
 Open source (GPL-3.0), meant for anyone to install on their own phone: no accounts,
 nothing personal hard-coded, first run must be self-explanatory.
@@ -67,12 +67,16 @@ app/schemas/  Room schema JSON (exportSchema = true)
   (`FASTING`, `PRE_MEAL`, `POST_MEAL`, `BEDTIME`, `OTHER`), valueMgDl, measuredAt?.
   The UI creates at most one reading per Entry, of the type the user picks; keep the model general.
 - An Entry has any of glucose, blood pressure with pulse, and weight, and can be added at any
-  time. It is *complete* with a FASTING reading, blood pressure and weight (for every week,
-  including ones recorded before weight existed; the diary's edit button fills them in).
-- Missed weeks are computed, never stored: an ISO week (Mon–Sun) with no *complete* Entry
+  time. Every measurement is optional unless the user marks it *required* (`RequiredMeasure`:
+  FASTING_GLUCOSE, BLOOD_PRESSURE, WEIGHT; chips on the first-run reminder step and in Settings ›
+  Reminder). New installs require nothing; settings and backups from before 1.7.0 require all three.
+- A week is *complete* when one day (in the entries' own time zone) has every required measurement,
+  possibly across several entries of that day (`Completeness.coveredDates`).
+- Missed weeks are computed, never stored: an ISO week (Mon–Sun) with no complete day
   between the first Entry of any kind and the last completed week. Shown as muted rows in
-  the diary and as "no entry" rows plus a count in the PDF.
-- Settings (encrypted DataStore, `SettingsCodec` v4): reminder frequency/days/times, language, theme, Romanus-unlocked flag, auto-lock,
+  the diary and as "no entry" rows plus a count in the PDF. With nothing required there are no
+  missed weeks and no "this week" card.
+- Settings (encrypted DataStore, `SettingsCodec` v5): required measurements, reminder frequency/days/times, language, theme, Romanus-unlocked flag, auto-lock,
   optional PDF name (empty by default), last backup date.
 
 ## Validation (input plausibility, not medical targets)
