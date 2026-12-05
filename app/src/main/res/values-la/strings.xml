@@ -28,7 +28,7 @@
 
     <!-- First run -->
     <string name="setup_title">Salve</string>
-    <string name="setup_what">Hoc diarium unam mensuram in hebdomade servat: glucosum ieiunii, pressionem sanguinis, pulsum et pondus. Alias mensuras quotiens vis addere potes.</string>
+    <string name="setup_what">Diarium privatum mensurarum tuarum: glucosum, pressio sanguinis cum pulsu, pondus. Elige quas quaque hebdomade vis; ceterae liberae manent, et mensuras quotiens vis addere potes.</string>
     <string name="setup_privacy">Omnia in hoc telephono manent. Applicatio interrete non attingit.</string>
     <string name="setup_lock">Diarium occultatum est et tantum vestigio digiti aut sera telephoni aperitur.</string>
     <string name="setup_backup">Sine exemplari tuto diarium recuperari non potest, si telephonum amittis aut seram eius removes. Exemplar tutum occultatum quovis tempore in Optionibus facere potes.</string>
@@ -204,8 +204,8 @@
 
     <!-- This week -->
     <string name="week_card_title">Haec hebdomas · hebdomas %1$s</string>
-    <string name="week_card_done">Factum: glucosum ieiunii, pressio et pondus inscripta sunt.</string>
-    <string name="week_card_partial">Nondum perfecta: mensura hebdomadalis glucosum ieiunii, pressionem et pondus simul postulat.</string>
+    <string name="week_card_done">Factum: haec hebdomas omnes mensuras electas habet.</string>
+    <string name="week_card_partial">Nondum perfecta: uno die inscribe %1$s.</string>
     <string name="week_card_not_started">Nulla adhuc mensura hac hebdomade.</string>
     <string name="hint_last">Ultimum: %1$s</string>
     <string name="hint_last_glucose">Ultimum: %1$d (%2$s)</string>
@@ -246,4 +246,13 @@
     <string name="licence_sqlcipher_covers">SQLCipher © Zetetic LLC; continet SQLite et LibTomCrypt (publici iuris)</string>
     <string name="licence_ofl_title">SIL Open Font License 1.1</string>
     <string name="licence_ofl_covers">Litterae Cinzel © The Cinzel Project Authors</string>
+    <!-- 1.7.0: required measurements -->
+    <string name="required_title">Necessaria quaque hebdomade</string>
+    <string name="required_hint">Hebdomas perfecta est cum uno die omnes mensurae hic notatae adsunt. Ceterae liberae manent; si nullam notas, nulla hebdomas omissa ostenditur.</string>
+    <string name="required_chip_fasting_glucose">Glucosum ieiunii</string>
+    <string name="required_chip_blood_pressure">Pressio sanguinis</string>
+    <string name="required_chip_weight">Pondus</string>
+    <string name="measure_fasting_glucose">glucosum ieiunii</string>
+    <string name="measure_blood_pressure">pressionem sanguinis et pulsum</string>
+    <string name="measure_weight">pondus</string>
 </resources>

@@ -28,7 +28,7 @@
 
     <!-- First run -->
     <string name="setup_title">Welcome</string>
-    <string name="setup_what">This diary keeps one entry a week: fasting glucose, blood pressure, pulse and weight. You can add extra measurements whenever you like.</string>
+    <string name="setup_what">A private diary for your own measurements: glucose, blood pressure with pulse, and weight. Choose which ones you want each week; the others stay optional, and you can add measurements whenever you like.</string>
     <string name="setup_privacy">Everything stays on this phone. The app has no internet access.</string>
     <string name="setup_lock">The diary is encrypted and opens only with your fingerprint or screen lock.</string>
     <string name="setup_backup">Without a backup, the diary cannot be recovered if you lose this phone or remove its screen lock. You can create an encrypted backup at any time in Settings.</string>
@@ -198,8 +198,8 @@
     <string name="prompt_upgrade_subtitle">One time only: confirm again so the diary also opens after unlocking this device with your face</string>
     <string name="lock_legacy_key_hint">If you unlocked this device with your face, lock it, unlock it with your PIN, then try again. After that the app updates its key and this won\'t happen again.</string>
     <string name="week_card_title">This week · week %1$s</string>
-    <string name="week_card_done">Done: fasting glucose, blood pressure and weight are in.</string>
-    <string name="week_card_partial">Not complete yet: the weekly entry needs fasting glucose, blood pressure and weight together.</string>
+    <string name="week_card_done">Done: this week has all the measurements you chose.</string>
+    <string name="week_card_partial">Not complete yet: on one day, enter %1$s.</string>
     <string name="week_card_not_started">No entry yet this week.</string>
     <string name="hint_last">Last: %1$s</string>
     <string name="hint_last_glucose">Last: %1$d (%2$s)</string>
@@ -239,4 +239,13 @@
     <string name="licence_sqlcipher_covers">SQLCipher © Zetetic LLC; includes SQLite and LibTomCrypt (public domain)</string>
     <string name="licence_ofl_title">SIL Open Font License 1.1</string>
     <string name="licence_ofl_covers">Cinzel font © The Cinzel Project Authors</string>
+    <!-- 1.7.0: required measurements -->
+    <string name="required_title">Required each week</string>
+    <string name="required_hint">A week is complete when one day has every measurement marked here. The others stay optional; with none marked, no week is ever shown as missed.</string>
+    <string name="required_chip_fasting_glucose">Fasting glucose</string>
+    <string name="required_chip_blood_pressure">Blood pressure</string>
+    <string name="required_chip_weight">Weight</string>
+    <string name="measure_fasting_glucose">fasting glucose</string>
+    <string name="measure_blood_pressure">blood pressure and pulse</string>
+    <string name="measure_weight">weight</string>
 </resources>

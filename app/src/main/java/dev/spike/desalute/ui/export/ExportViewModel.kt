@@ -62,7 +62,7 @@ class ExportViewModel(
                 withContext(Dispatchers.IO) {
                     val day = today
                     val range = DateRange.of(s.preset, day, s.customFrom, s.customTo)
-                    val model = ReportBuilder.build(entries.getAll(), range, day)
+                    val model = ReportBuilder.build(entries.getAll(), range, day, settings.current().requiredMeasures)
                     when (s.format) {
                         ExportFormat.PDF -> ShareHelper.newFile(context, "desalute-report-$day.pdf").also { f ->
                             f.outputStream().use { out ->

@@ -52,7 +52,7 @@ fun AppNavHost(container: AppContainer, session: Session) {
     }
     NavHost(navController = navController, startDestination = Routes.DIARY) {
         composable(Routes.DIARY) {
-            val vm: DiaryViewModel = viewModel(factory = DiaryViewModel.factory(session.entries, container.clock))
+            val vm: DiaryViewModel = viewModel(factory = DiaryViewModel.factory(session.entries, container.currentSettings, container.clock))
             DiaryScreen(
                 viewModel = vm,
                 onAddEntry = { navController.navigate(Routes.NEW_ENTRY) },

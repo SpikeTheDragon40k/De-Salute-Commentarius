@@ -1,10 +1,10 @@
-<p>A private, offline diary where you write down your own measurements once a week: fasting glucose, blood pressure, pulse and weight, with an optional note. Extra measurements can be added at any time.</p>
+<p>A private, offline health diary for your own measurements: glucose, blood pressure with pulse, and weight, with an optional note. You choose which ones you want every week; all the others stay optional and can be added at any time.</p>
 
 <p><b>Not a medical device.</b> The app does not replace your doctor. It only stores the values you type in and shows them back to you; it does not assess them, flag them or give advice.</p>
 
 <p><b>Features</b></p>
 <ul>
-<li>Diary table, newest first, with missed weeks marked</li>
+<li>Diary table, newest first; weeks without the measurements you marked as required are shown as missed</li>
 <li>Glucose (fasting, before or after a meal, bedtime, other), blood pressure with pulse, and weight</li>
 <li>Edit and delete entries, with checks that catch typing mistakes</li>
 <li>Reminder weekly, on the days you choose or every day, at one time or a different time per day</li>

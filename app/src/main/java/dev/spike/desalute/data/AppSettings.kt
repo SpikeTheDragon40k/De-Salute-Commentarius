@@ -31,6 +31,11 @@ data class AppSettings(
     val sameTimeEveryDay: Boolean = true,
     /** Per-day times; a day without one uses [reminderTime]. */
     val dayTimes: Map<DayOfWeek, LocalTime> = emptyMap(),
+    /**
+     * Settings format version 5: what a week needs to be complete. Empty = everything optional
+     * (the default for new installs); records and backups from before 1.7.0 read as all three.
+     */
+    val requiredMeasures: Set<RequiredMeasure> = emptySet(),
     val language: AppLanguage = AppLanguage.SYSTEM,
     val theme: ThemeOption = ThemeOption.SYSTEM,
     val romanusUnlocked: Boolean = false,

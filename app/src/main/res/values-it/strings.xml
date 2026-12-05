@@ -26,7 +26,7 @@
 
     <!-- First run -->
     <string name="setup_title">Ti diamo il benvenuto</string>
-    <string name="setup_what">Questo diario raccoglie una misurazione alla settimana: glicemia a digiuno, pressione, battito e peso. Puoi aggiungere altre misurazioni quando vuoi.</string>
+    <string name="setup_what">Un diario privato per le tue misurazioni: glicemia, pressione con pulsazioni e peso. Scegli quali vuoi ogni settimana; le altre restano facoltative, e puoi aggiungere misurazioni quando vuoi.</string>
     <string name="setup_privacy">Tutto resta su questo telefono. L\'app non ha accesso a internet.</string>
     <string name="setup_lock">Il diario è cifrato e si apre solo con la tua impronta o con il blocco schermo.</string>
     <string name="setup_backup">Senza un backup, il diario non può essere recuperato se perdi il telefono o rimuovi il blocco schermo. Puoi creare un backup cifrato in qualsiasi momento dalle Impostazioni.</string>
@@ -196,8 +196,8 @@
     <string name="prompt_upgrade_subtitle">Solo questa volta: conferma di nuovo, così il diario si apre anche dopo aver sbloccato il dispositivo col volto</string>
     <string name="lock_legacy_key_hint">Se hai sbloccato il dispositivo col volto, bloccalo, sbloccalo con il PIN e riprova. Dopo, l\'app aggiorna la sua chiave e non succederà più.</string>
     <string name="week_card_title">Questa settimana · settimana %1$s</string>
-    <string name="week_card_done">Fatto: glicemia a digiuno, pressione e peso inseriti.</string>
-    <string name="week_card_partial">Non ancora completa: la misurazione settimanale richiede glicemia a digiuno, pressione e peso insieme.</string>
+    <string name="week_card_done">Fatto: questa settimana ci sono tutte le misurazioni che hai scelto.</string>
+    <string name="week_card_partial">Non ancora completa: in un giorno inserisci %1$s.</string>
     <string name="week_card_not_started">Ancora nessuna misurazione questa settimana.</string>
     <string name="hint_last">Ultimo: %1$s</string>
     <string name="hint_last_glucose">Ultimo: %1$d (%2$s)</string>
@@ -234,4 +234,13 @@
     <string name="licence_sqlcipher_covers">SQLCipher © Zetetic LLC; include SQLite e LibTomCrypt (pubblico dominio)</string>
     <string name="licence_ofl_title">SIL Open Font License 1.1</string>
     <string name="licence_ofl_covers">Carattere Cinzel © The Cinzel Project Authors</string>
+    <!-- 1.7.0: required measurements -->
+    <string name="required_title">Obbligatorie ogni settimana</string>
+    <string name="required_hint">Una settimana è completa quando in un giorno ci sono tutte le misurazioni segnate qui. Le altre restano facoltative; se non ne segni nessuna, nessuna settimana risulta mancante.</string>
+    <string name="required_chip_fasting_glucose">Glicemia a digiuno</string>
+    <string name="required_chip_blood_pressure">Pressione</string>
+    <string name="required_chip_weight">Peso</string>
+    <string name="measure_fasting_glucose">glicemia a digiuno</string>
+    <string name="measure_blood_pressure">pressione e pulsazioni</string>
+    <string name="measure_weight">peso</string>
 </resources>

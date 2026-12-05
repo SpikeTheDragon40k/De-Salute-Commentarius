@@ -9,6 +9,8 @@ import dev.spike.desalute.data.EntryWithReadings
 import dev.spike.desalute.data.GlucoseContext
 import dev.spike.desalute.data.GlucoseReading
 import dev.spike.desalute.data.ReminderFrequency
+import dev.spike.desalute.data.RequiredMeasure
+import dev.spike.desalute.data.Completeness
 import dev.spike.desalute.data.Weight
 import dev.spike.desalute.ui.theme.ThemeOption
 import java.time.DateTimeException
@@ -70,6 +72,7 @@ object BackupCodec {
                     "reminderFrequency" to s.reminderFrequency.name,
                     "reminderDays" to s.reminderDays.sorted().map { it.name },
                     "sameTimeEveryDay" to s.sameTimeEveryDay,
+                    "requiredMeasures" to s.requiredMeasures.sorted().map { it.name },
                     "dayTimes" to s.dayTimes.entries.sortedBy { it.key }
                         .associate { (day, time) -> day.name to (time.toSecondOfDay() / 60).toLong() },
                     "autoLock" to s.autoLock.name,
@@ -189,6 +192,10 @@ object BackupCodec {
                 .mapNotNull { name -> DayOfWeek.entries.firstOrNull { it.name == name } }.toSet()
                 .ifEmpty { setOf(DayOfWeek.entries.firstOrNull { it.name == s.string("reminderDay") } ?: d.reminderDay) },
             sameTimeEveryDay = s["sameTimeEveryDay"] as? Boolean ?: true,
+            // Added in 1.7.0; older backups come from apps where all three were required.
+            requiredMeasures = (s["requiredMeasures"] as? List<*>)
+                ?.mapNotNull { name -> RequiredMeasure.entries.firstOrNull { it.name == name } }?.toSet()
+                ?: Completeness.ALL,
             dayTimes = (s["dayTimes"] as? Map<*, *>).orEmpty().mapNotNull { (k, v) ->
                 val day = DayOfWeek.entries.firstOrNull { it.name == k } ?: return@mapNotNull null
                 val minute = (v as? Long)?.takeIf { it in 0 until 24 * 60 } ?: invalid()

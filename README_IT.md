@@ -2,15 +2,18 @@
 
 🇬🇧 [English README](README.md)
 
-Un diario Android privato e offline in cui annoti le tue misurazioni una volta alla settimana:
-**glicemia a digiuno**, **pressione**, **pulsazioni** e **peso**, con una nota facoltativa. In
+Un diario della salute Android, privato e offline, per le tue misurazioni: **glicemia**,
+**pressione** con **pulsazioni** e **peso**, con una nota facoltativa. Scegli tu quali vuoi ogni
+settimana; tutte le altre restano facoltative. In
 italiano e in inglese.
 
 > **Non è un dispositivo medico.** L'app non sostituisce il medico. Conserva solo i valori che
 > inserisci e te li mostra; non li valuta, non li segnala e non dà consigli. Vedi
 > [Avvertenze](#avvertenze).
 
-- Tabella del diario, dalla più recente, con le settimane mancanti segnate
+- Tabella del diario, dalla più recente. Le settimane senza le misurazioni che hai segnato come
+  obbligatorie sono indicate come mancanti (una settimana conta quando un giorno le ha tutte); se non
+  ne segni nessuna, tutto resta facoltativo
 - Misurazioni extra in qualsiasi momento: glicemia (a digiuno, prima o dopo un pasto, prima di
   dormire, altro), pressione con pulsazioni, peso
 - Aggiunta, modifica ed eliminazione delle misurazioni, con controlli che intercettano gli errori

@@ -8,6 +8,8 @@ import dev.spike.desalute.data.EntryWithReadings
 import dev.spike.desalute.data.GlucoseContext
 import dev.spike.desalute.data.GlucoseReading
 import dev.spike.desalute.data.ReminderFrequency
+import dev.spike.desalute.data.RequiredMeasure
+import dev.spike.desalute.data.Completeness
 import dev.spike.desalute.ui.theme.ThemeOption
 import java.time.DayOfWeek
 import java.time.LocalTime
@@ -162,6 +164,18 @@ class BackupCodecTest {
         assertEquals(AppLanguage.LATIN, back.language)
         val without = String(BackupCodec.encode(p)).replace(",\"latinUnlocked\":true", "")
         assertEquals(false, BackupCodec.decode(without.toByteArray(), now).settings.latinUnlocked)
+    }
+
+    @Test
+    fun requiredMeasuresTravelWithTheBackupAndOlderBackupsNeedAllThree() {
+        val p = BackupPayload(now, emptyList(), settings.copy(requiredMeasures = setOf(RequiredMeasure.WEIGHT)))
+        assertEquals(setOf(RequiredMeasure.WEIGHT), roundTrip(p).settings.requiredMeasures)
+        val none = BackupPayload(now, emptyList(), settings.copy(requiredMeasures = emptySet()))
+        assertEquals(emptySet<RequiredMeasure>(), roundTrip(none).settings.requiredMeasures)
+        // A 1.6.x backup has no key: a week needed all three then.
+        val old = String(BackupCodec.encode(p)).replace(",\"requiredMeasures\":[\"WEIGHT\"]", "")
+        assertFalse(old.contains("requiredMeasures"))
+        assertEquals(Completeness.ALL, BackupCodec.decode(old.toByteArray(), now).settings.requiredMeasures)
     }
 
     @Test

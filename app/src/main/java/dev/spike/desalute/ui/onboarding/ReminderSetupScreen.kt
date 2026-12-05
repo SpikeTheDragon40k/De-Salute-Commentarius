@@ -20,6 +20,7 @@ import dev.spike.desalute.ui.lock.GateBody
 import dev.spike.desalute.ui.lock.GateColumn
 import dev.spike.desalute.ui.lock.GateTitle
 import dev.spike.desalute.ui.settings.ReminderControls
+import dev.spike.desalute.ui.settings.RequiredMeasureChips
 import dev.spike.desalute.ui.settings.SettingsViewModel
 
 /** Second first-run step, shown once after the diary is created: pick the reminder day and time. */
@@ -33,6 +34,7 @@ fun ReminderSetupScreen(settings: AppSettings, viewModel: SettingsViewModel) {
     GateColumn {
         GateTitle(stringResource(R.string.reminder_setup_title))
         GateBody(stringResource(R.string.reminder_setup_body))
+        RequiredMeasureChips(settings.requiredMeasures, viewModel::toggleRequiredMeasure, Modifier.fillMaxWidth())
         ReminderControls(
             day = settings.reminderDay,
             time = settings.reminderTime,

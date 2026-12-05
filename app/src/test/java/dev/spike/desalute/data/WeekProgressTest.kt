@@ -25,28 +25,37 @@ class WeekProgressTest {
     @Test
     fun notStartedWhenOnlyLastWeekHasEntries() {
         val p = WeekProgress.of(listOf(entry("2026-11-29T08:00")), today) // Sunday of week 48
-        assertEquals(WeekProgress.State.NOT_STARTED, p.state)
-        assertEquals(49, p.week.number)
+        assertEquals(WeekProgress.State.NOT_STARTED, p?.state)
+        assertEquals(49, p?.week?.number)
     }
 
     @Test
     fun doneWithACompleteEntryThisWeek() {
-        assertEquals(WeekProgress.State.DONE, WeekProgress.of(listOf(entry("2026-11-30T07:30")), today).state)
+        assertEquals(WeekProgress.State.DONE, WeekProgress.of(listOf(entry("2026-11-30T07:30")), today)?.state)
     }
 
     @Test
-    fun separatePartialEntriesDoNotMakeTheWeekDone() {
+    fun partialEntriesOnDifferentDaysDoNotMakeTheWeekDone() {
+        val p = WeekProgress.of(
+            listOf(entry("2026-11-30T07:30", bp = false), entry("2026-12-01T19:00", glucose = null)),
+            today,
+        )
+        assertEquals(WeekProgress.State.PARTIAL, p?.state)
+    }
+
+    @Test
+    fun partialEntriesOnTheSameDayAddUp() {
         val p = WeekProgress.of(
             listOf(entry("2026-11-30T07:30", bp = false), entry("2026-11-30T19:00", glucose = null)),
             today,
         )
-        assertEquals(WeekProgress.State.PARTIAL, p.state)
+        assertEquals(WeekProgress.State.DONE, p?.state)
     }
 
     @Test
     fun nonFastingGlucoseWithPressureIsPartial() {
         val p = WeekProgress.of(listOf(entry("2026-11-30T13:00", context = GlucoseContext.POST_MEAL)), today)
-        assertEquals(WeekProgress.State.PARTIAL, p.state)
+        assertEquals(WeekProgress.State.PARTIAL, p?.state)
     }
 
     @Test
@@ -73,7 +82,7 @@ class WeekProgressTest {
     @Test
     fun withoutWeightTheWeekIsNotComplete() {
         val noWeight = entry("2026-11-30T07:30").let { it.copy(entry = it.entry.copy(weightGrams = null)) }
-        assertEquals(WeekProgress.State.PARTIAL, WeekProgress.of(listOf(noWeight), today).state)
+        assertEquals(WeekProgress.State.PARTIAL, WeekProgress.of(listOf(noWeight), today)?.state)
     }
 
     @Test

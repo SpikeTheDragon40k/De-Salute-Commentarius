@@ -24,11 +24,11 @@ data class IsoWeek(val monday: LocalDate) {
 
 object MissedWeeks {
     /**
-     * Weeks without a complete entry (see [EntryWithReadings.isComplete]), from the week of the
+     * Weeks without a covered day (see [Completeness.coveredDates]), from the week of the
      * very first entry of any kind up to the last completed week (the current week is never
      * "missed" yet). Newest first. Computed, never stored.
      *
-     * @param coveredDates dates of the complete entries
+     * @param coveredDates days that have every required measurement
      * @param since date of the first entry of any kind; null when there are none
      */
     fun compute(coveredDates: Collection<LocalDate>, today: LocalDate, since: LocalDate? = coveredDates.minOrNull()): List<IsoWeek> {

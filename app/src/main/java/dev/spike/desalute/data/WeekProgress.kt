@@ -7,10 +7,10 @@ import java.time.ZoneId
 /** How the current ISO week stands for the weekly habit. */
 data class WeekProgress(val week: IsoWeek, val state: State) {
     enum class State {
-        /** A complete entry (fasting glucose + blood pressure + weight) exists this week. */
+        /** One day this week has every required measurement. */
         DONE,
 
-        /** Something was measured this week, but no single entry is complete. */
+        /** Something was measured this week, but no day has every required measurement yet. */
         PARTIAL,
 
         /** Nothing yet this week. */
@@ -18,11 +18,17 @@ data class WeekProgress(val week: IsoWeek, val state: State) {
     }
 
     companion object {
-        fun of(entries: List<EntryWithReadings>, today: LocalDate): WeekProgress {
+        /** Null when nothing is required: then there is no weekly goal to show. */
+        fun of(
+            entries: List<EntryWithReadings>,
+            today: LocalDate,
+            required: Set<RequiredMeasure> = Completeness.ALL,
+        ): WeekProgress? {
+            if (required.isEmpty()) return null
             val week = IsoWeek.of(today)
             val thisWeek = entries.filter { week.contains(it.localDate()) }
             val state = when {
-                thisWeek.any { it.isComplete } -> State.DONE
+                Completeness.coveredDates(thisWeek, required).isNotEmpty() -> State.DONE
                 thisWeek.isNotEmpty() -> State.PARTIAL
                 else -> State.NOT_STARTED
             }
