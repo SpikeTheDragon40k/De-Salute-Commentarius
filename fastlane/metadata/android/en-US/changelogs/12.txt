@@ -1,0 +1,1 @@
+Updated SQLCipher (4.21.0, with its bundled SQLite), Compose and the build tools. No visible changes.

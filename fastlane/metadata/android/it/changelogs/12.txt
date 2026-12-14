@@ -1,0 +1,1 @@
+Aggiornati SQLCipher (4.21.0, con il suo SQLite incluso), Compose e gli strumenti di compilazione. Nessuna modifica visibile.
