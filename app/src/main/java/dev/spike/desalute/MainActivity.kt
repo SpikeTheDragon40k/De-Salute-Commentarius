@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
+import dev.spike.desalute.reminder.DoseNotifications
 import dev.spike.desalute.reminder.ReminderNotifications
 import dev.spike.desalute.security.LockState
 import dev.spike.desalute.ui.AppNavHost
@@ -83,6 +84,7 @@ class MainActivity : ComponentActivity() {
                 container.pendingAddEntry.value = true
             }
             ReminderNotifications.ACTION_OPEN_DIARY -> ReminderNotifications.dismiss(this)
+            DoseNotifications.ACTION_OPEN_MEDICATIONS -> container.pendingOpenMedications.value = true
         }
     }
 

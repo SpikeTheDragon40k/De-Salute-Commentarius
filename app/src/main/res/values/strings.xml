@@ -307,4 +307,20 @@
     <string name="med_delete">Delete medication</string>
     <string name="med_delete_confirm_title">Delete this medication?</string>
     <string name="med_delete_confirm_body">Its schedule and the record of its doses are deleted too. This cannot be undone.</string>
+    <!-- Medication reminders -->
+    <string name="settings_section_doses">Medication reminders</string>
+    <string name="dose_reminders_switch">Notify me at dose times</string>
+    <string name="dose_show_names">Show medication names in notifications</string>
+    <string name="dose_show_names_hint">When off, a notification only says that a medication is due; you see which one after unlocking the app. Notifications only bring you back to the app: doses are recorded there.</string>
+    <string name="dose_exact_off">On-time reminders need the “Alarms &amp; reminders” permission. Without it they can arrive up to 10 minutes late.</string>
+    <string name="dose_exact_open">Allow alarms &amp; reminders</string>
+    <string name="dose_notifications_off">Notifications are turned off for this app, so medication reminders can\'t be shown.</string>
+    <string name="dose_channel_name">Medication reminders</string>
+    <string name="dose_channel_description">At the dose times you set for your medications</string>
+    <string name="dose_notify_due_names">Due now: %1$s. Open the app to record the doses.</string>
+    <string name="dose_notify_missed">Some medication reminders couldn\'t be shown, for example while the phone was off. Open the app to record those doses.</string>
+    <plurals name="dose_notify_due">
+        <item quantity="one">A medication is due now. Open the app to record it.</item>
+        <item quantity="other">%d medications are due now. Open the app to record them.</item>
+    </plurals>
 </resources>

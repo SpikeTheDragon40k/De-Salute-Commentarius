@@ -20,7 +20,10 @@ italiano e in inglese.
   di battitura
 - Farmaci: i tuoi orari per ciascuno (ore, giorni, unità per dose), ogni dose registrata come
   presa o saltata, unità rimaste con un avviso quando è ora di riordinarlo. Le dosi degli ultimi
-  7 giorni senza registrazione, per esempio mentre il telefono era spento, si possono registrare dopo
+  7 giorni senza registrazione, per esempio mentre il telefono era spento, si possono registrare dopo.
+  Notifiche puntuali a ogni orario di dose (più farmaci alla stessa ora ne condividono una); ti
+  riportano solo nell'app, dove registri la dose. I nomi sono nascosti, a meno che tu scelga di
+  mostrarli
 - Promemoria settimanale, nei giorni che scegli (es. lun, mer, ven) oppure ogni giorno, alla stessa
   ora o con un orario diverso per ogni giorno
 - Report PDF da mostrare al medico e CSV per un foglio di calcolo, condivisi con il menu di
@@ -50,7 +53,8 @@ tracciamento. Informativa sulla privacy: [PRIVACY.md](PRIVACY.md).
 - **Niente screenshot né anteprima tra le app recenti** (`FLAG_SECURE`), e la tastiera è invitata a
   non imparare ciò che scrivi.
 - **I promemoria non dicono nulla.** La notifica dice solo che è ora della misurazione settimanale
-  (o "È ora di una misurazione" se arriva in più giorni).
+  (o "È ora di una misurazione" se arriva in più giorni). I promemoria dei farmaci dicono solo che
+  è l'ora di un farmaco, a meno che tu attivi i nomi; la schermata di blocco non li mostra mai.
 - **Le esportazioni sono gli unici file non cifrati.** Vengono create quando le condividi, nella
   cache privata dell'app, e cancellate alla successiva esportazione o all'avvio. Cosa condividi lo
   decidi tu.

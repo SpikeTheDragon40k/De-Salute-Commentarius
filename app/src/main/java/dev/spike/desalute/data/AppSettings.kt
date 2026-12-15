@@ -50,4 +50,8 @@ data class AppSettings(
     val legioBest: Int = 0,
     /** Lingua Latina unlocked (settings format version 3). */
     val latinUnlocked: Boolean = false,
+    /** Settings format version 6: notify at each scheduled dose time. */
+    val doseReminders: Boolean = true,
+    /** Show medication names in dose notifications; off = a generic text until unlocked. */
+    val doseShowNames: Boolean = false,
 )

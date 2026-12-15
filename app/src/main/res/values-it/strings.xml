@@ -305,4 +305,21 @@
     <string name="med_delete">Elimina farmaco</string>
     <string name="med_delete_confirm_title">Eliminare questo farmaco?</string>
     <string name="med_delete_confirm_body">Vengono eliminati anche i suoi orari e la registrazione delle dosi. Non si può annullare.</string>
+    <!-- Medication reminders -->
+    <string name="settings_section_doses">Promemoria farmaci</string>
+    <string name="dose_reminders_switch">Avvisami agli orari delle dosi</string>
+    <string name="dose_show_names">Mostra i nomi dei farmaci nelle notifiche</string>
+    <string name="dose_show_names_hint">Se disattivato, la notifica dice solo che è l\'ora di un farmaco; quale lo vedi dopo aver sbloccato l\'app. Le notifiche ti riportano solo nell\'app: le dosi si registrano lì.</string>
+    <string name="dose_exact_off">I promemoria puntuali richiedono l\'autorizzazione “Sveglie e promemoria”. Senza, possono arrivare fino a 10 minuti in ritardo.</string>
+    <string name="dose_exact_open">Consenti sveglie e promemoria</string>
+    <string name="dose_notifications_off">Le notifiche sono disattivate per questa app, quindi i promemoria dei farmaci non possono essere mostrati.</string>
+    <string name="dose_channel_name">Promemoria farmaci</string>
+    <string name="dose_channel_description">Agli orari delle dosi impostati per i tuoi farmaci</string>
+    <string name="dose_notify_due_names">È l\'ora di: %1$s. Apri l\'app per registrare le dosi.</string>
+    <string name="dose_notify_missed">Alcuni promemoria dei farmaci non sono stati mostrati, per esempio a telefono spento. Apri l\'app per registrare quelle dosi.</string>
+    <plurals name="dose_notify_due">
+        <item quantity="one">È l\'ora di un farmaco. Apri l\'app per registrarlo.</item>
+        <item quantity="many">È l\'ora di %d farmaci. Apri l\'app per registrarli.</item>
+        <item quantity="other">È l\'ora di %d farmaci. Apri l\'app per registrarli.</item>
+    </plurals>
 </resources>

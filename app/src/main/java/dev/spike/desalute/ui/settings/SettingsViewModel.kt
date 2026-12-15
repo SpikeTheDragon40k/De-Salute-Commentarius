@@ -74,6 +74,11 @@ class SettingsViewModel(
     fun setDayTime(day: DayOfWeek, time: LocalTime) =
         update(reschedule = true) { it.copy(dayTimes = it.dayTimes + (day to time)) }
 
+    /** The dose plan follows these by itself (see AppContainer.startDosePlanSync). */
+    fun setDoseReminders(enabled: Boolean) = update { it.copy(doseReminders = enabled) }
+
+    fun setDoseShowNames(show: Boolean) = update { it.copy(doseShowNames = show) }
+
     /** First-run reminder step: save the choice and never show the step again. */
     fun finishReminderOnboarding(enabled: Boolean) = update(reschedule = true) {
         it.copy(reminderEnabled = enabled, reminderOnboardingDone = true)

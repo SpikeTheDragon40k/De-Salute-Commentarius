@@ -37,6 +37,11 @@ Full spec: https://claude.ai/artifact/Tp6MBeXc9esZtrehkLmyh4
   stay unusable (seen on an Honor Magic Pad 4). Version 1 keys had it; they are replaced after
   the next successful unlock (`DSK1` → `DSK2` wrapped-key file). Unlock via BiometricPrompt with a `CryptoObject`; zero the
   passphrase bytes after opening the DB.
+- AlarmManager exact alarms (`SCHEDULE_EXACT_ALARM`, inexact 10-minute window without it) for dose
+  reminders: `DosePlan` (times, start day, names only if shown) is copied from the database on
+  every unlock into `dose_plan.bin`, encrypted with the settings key; one alarm at a time, one
+  notification per time, which only opens the medications screen. After a reboot, reminders that
+  fell while off are mentioned once (`handledUpTo`).
 - WorkManager one-time work, rescheduled after each fire, for the reminder: weekly, chosen days or
   every day, one time for all days or per-day times (`ReminderPlan` picks the next slot).
 - `android.graphics.pdf.PdfDocument` for the PDF report; hand-written CSV writer.
@@ -86,7 +91,7 @@ app/schemas/  Room schema JSON (exportSchema = true)
   adds them back. Slots are computed (`DoseSlots`), never stored; unrecorded slots of the last
   7 days are offered for recording afterwards. The app only repeats what the user enters: no dose
   calculation, no interaction checks, no advice.
-- Settings (encrypted DataStore, `SettingsCodec` v5): required measurements, reminder frequency/days/times, language, theme, Romanus-unlocked flag, auto-lock,
+- Settings (encrypted DataStore, `SettingsCodec` v6): required measurements, reminder frequency/days/times, dose reminders on/off and show names, language, theme, Romanus-unlocked flag, auto-lock,
   optional PDF name (empty by default), last backup date.
 
 ## Validation (input plausibility, not medical targets)

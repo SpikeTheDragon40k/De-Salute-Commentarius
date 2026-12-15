@@ -16,7 +16,7 @@ import java.time.LocalTime
  * an unknown name falls back to the default, so a downgrade never fails to read.
  */
 object SettingsCodec {
-    const val VERSION = 5
+    const val VERSION = 6
 
     fun encode(s: AppSettings): ByteArray {
         val bytes = ByteArrayOutputStream()
@@ -41,6 +41,9 @@ object SettingsCodec {
             for (d in DayOfWeek.entries) out.writeInt(s.dayTimes[d]?.let { it.toSecondOfDay() / 60 } ?: -1)
             // version 5: required measurements as a bit mask (bit = ordinal)
             out.writeInt(s.requiredMeasures.fold(0) { mask, m -> mask or (1 shl m.ordinal) })
+            // version 6: dose reminders
+            out.writeBoolean(s.doseReminders)
+            out.writeBoolean(s.doseShowNames)
         }
         return bytes.toByteArray()
     }
@@ -84,6 +87,8 @@ object SettingsCodec {
             } else {
                 Completeness.ALL
             }
+            val doseReminders = if (version >= 6) input.readBoolean() else d.doseReminders
+            val doseShowNames = if (version >= 6) input.readBoolean() else d.doseShowNames
             // Fields added in later versions are read here, guarded by `if (version >= N)`.
             return AppSettings(
                 reminderEnabled = reminderEnabled,
@@ -108,6 +113,8 @@ object SettingsCodec {
                 sameTimeEveryDay = sameTime,
                 dayTimes = dayTimes,
                 requiredMeasures = required,
+                doseReminders = doseReminders,
+                doseShowNames = doseShowNames,
             )
         }
     }
