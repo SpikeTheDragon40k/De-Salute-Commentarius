@@ -17,8 +17,9 @@ There is no account, no analytics, no crash reporting and no advertising.
 - **Your preferences** (reminder, theme, language, optional name for the PDF) are stored only on
   your phone, encrypted.
 - **Medication reminder times** (and the medication names, only if you turn on "Show medication
-  names in notifications") are copied into a separate encrypted file each time you unlock the
-  diary, so reminders can fire while it is locked.
+  names in notifications"), and the day each medication is expected to run low, are copied into a
+  separate encrypted file each time you unlock the diary, so reminders can fire while it is
+  locked.
 - Nothing is stored anywhere else. The developers cannot see, access or recover your data.
 
 ## When data leaves the app
@@ -72,8 +73,9 @@ niente. Nessun account, nessuna statistica d'uso, nessun report degli errori, ne
 - **Le preferenze** (promemoria, tema, lingua, nome facoltativo sul PDF) sono salvate solo sul
   telefono, cifrate.
 - **Gli orari dei promemoria dei farmaci** (e i nomi dei farmaci, solo se attivi "Mostra i nomi
-  dei farmaci nelle notifiche") vengono copiati in un file cifrato separato a ogni sblocco del
-  diario, così i promemoria possono suonare anche a diario bloccato.
+  dei farmaci nelle notifiche"), e il giorno in cui ogni farmaco dovrebbe essere in esaurimento,
+  vengono copiati in un file cifrato separato a ogni sblocco del diario, così i promemoria possono
+  suonare anche a diario bloccato.
 - Nient'altro è salvato altrove. Gli sviluppatori non possono vedere, leggere o recuperare i tuoi
   dati.
 

@@ -18,6 +18,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Switch
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -60,9 +62,9 @@ fun ExportScreen(viewModel: ExportViewModel, onBeforeShare: () -> Unit, onBack: 
     val chooserTitle = stringResource(R.string.export_share_title)
 
     LaunchedEffect(s.ready) {
-        val file = s.ready ?: return@LaunchedEffect
+        val files = s.ready ?: return@LaunchedEffect
         onBeforeShare()
-        ShareHelper.share(context, file, s.format.mimeType, chooserTitle)
+        ShareHelper.share(context, files, s.format.mimeType, chooserTitle)
         viewModel.shared()
     }
 
@@ -103,6 +105,25 @@ fun ExportScreen(viewModel: ExportViewModel, onBeforeShare: () -> Unit, onBack: 
                 modifier = Modifier.padding(top = 16.dp),
             )
             Options(ExportFormat.entries, s.format, { it.labelRes() }, viewModel::setFormat)
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .toggleable(value = s.includeMedications, role = Role.Switch, onValueChange = viewModel::setIncludeMedications)
+                    .padding(top = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.export_include_meds), style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        stringResource(
+                            if (s.format == ExportFormat.PDF) R.string.export_include_meds_pdf else R.string.export_include_meds_csv,
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(checked = s.includeMedications, onCheckedChange = null)
+            }
 
             Text(
                 stringResource(R.string.export_privacy_note),

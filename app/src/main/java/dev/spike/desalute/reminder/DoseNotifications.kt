@@ -17,6 +17,7 @@ object DoseNotifications {
     private const val CHANNEL_ID = "dose_reminder"
     private const val DUE_ID = 2
     private const val MISSED_ID = 3
+    private const val LOW_ID = 4
 
     /** Tap on a dose notification: unlock, then the medications screen. */
     const val ACTION_OPEN_MEDICATIONS = "dev.spike.desalute.action.OPEN_MEDICATIONS"
@@ -37,6 +38,7 @@ object DoseNotifications {
         val manager = context.getSystemService(NotificationManager::class.java)
         manager.cancel(DUE_ID)
         manager.cancel(MISSED_ID)
+        manager.cancel(LOW_ID)
     }
 
     /** One notification for every medication due at the same time; [names] empty = hidden. */
@@ -44,6 +46,13 @@ object DoseNotifications {
         val generic = context.resources.getQuantityString(R.plurals.dose_notify_due, count, count)
         val text = if (names.isEmpty()) generic else context.getString(R.string.dose_notify_due_names, names.joinToString(", "))
         notify(context, DUE_ID, text, generic)
+    }
+
+    /** Medications expected to have reached their "running low" threshold; [names] empty = hidden. */
+    fun showLow(context: Context, count: Int, names: List<String>) {
+        val generic = context.resources.getQuantityString(R.plurals.dose_notify_low, count, count)
+        val text = if (names.isEmpty()) generic else context.getString(R.string.dose_notify_low_names, names.joinToString(", "))
+        notify(context, LOW_ID, text, generic)
     }
 
     fun showMissed(context: Context) {

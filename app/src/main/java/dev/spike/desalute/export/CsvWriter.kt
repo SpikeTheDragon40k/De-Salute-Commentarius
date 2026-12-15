@@ -37,6 +37,26 @@ object CsvWriter {
         return sb.toString()
     }
 
+    const val DOSE_HEADER = "scheduled_at,recorded_at,medication,status,units"
+
+    /** The dose history as its own file: scheduled_at is empty for a dose taken as needed. */
+    fun writeDoses(rows: List<DoseRow>, delimiter: Char): String {
+        val sb = StringBuilder(BOM)
+        sb.append(DOSE_HEADER.replace(',', delimiter)).append("\r\n")
+        for (r in rows) {
+            val fields = listOf(
+                r.scheduledAt?.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME).orEmpty(),
+                r.recordedAt?.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME).orEmpty(),
+                text(r.medication),
+                r.status.name.lowercase(),
+                r.units.toString(),
+            )
+            fields.joinTo(sb, delimiter.toString()) { field(it, delimiter) }
+            sb.append("\r\n")
+        }
+        return sb.toString()
+    }
+
     /** Neutralises text a spreadsheet would run as a formula (CSV injection). */
     internal fun text(value: String): String =
         if (value.isNotEmpty() && value[0] in "=+-@\t\r") "'$value" else value

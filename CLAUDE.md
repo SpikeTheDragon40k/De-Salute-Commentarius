@@ -41,10 +41,14 @@ Full spec: https://claude.ai/artifact/Tp6MBeXc9esZtrehkLmyh4
   reminders: `DosePlan` (times, start day, names only if shown) is copied from the database on
   every unlock into `dose_plan.bin`, encrypted with the settings key; one alarm at a time, one
   notification per time, which only opens the medications screen. After a reboot, reminders that
-  fell while off are mentioned once (`handledUpTo`).
+  fell while off are mentioned once (`handledUpTo`). The plan also holds `LowStock`: the day each
+  medication reaches its reorder threshold if doses are taken as scheduled; the next dose alarm
+  from that day shows one "may be running low" notification per episode.
 - WorkManager one-time work, rescheduled after each fire, for the reminder: weekly, chosen days or
   every day, one time for all days or per-day times (`ReminderPlan` picks the next slot).
-- `android.graphics.pdf.PdfDocument` for the PDF report; hand-written CSV writer.
+- `android.graphics.pdf.PdfDocument` for the PDF report; hand-written CSV writer. With "Include
+  medications", the PDF adds a per-medication page (taken, skipped, not recorded, as needed) and
+  the CSV export shares a second file of doses (`DoseReport`).
 - Storage Access Framework for backup files; FileProvider + share sheet for exports.
 - Backup: `DSC1` format, AES-256-GCM, PBKDF2-HMAC-SHA256 with 600,000 iterations,
   16-byte salt, 12-byte IV, JSON payload (v4: entries, settings, medications, dose logs; older

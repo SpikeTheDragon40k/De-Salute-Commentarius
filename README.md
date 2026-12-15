@@ -20,12 +20,12 @@ English and Italian.
   as taken or skipped, units left with a warning when it is time to reorder. Doses from the last
   7 days with nothing recorded, for example while the phone was off, can be recorded afterwards.
   On-time notifications at each dose time (several medications at the same time share one); they
-  only bring you back to the app, where you record the dose. Names are hidden unless you choose to
-  show them
+  only bring you back to the app, where you record the dose, and one when a medication may be
+  running low. Names are hidden unless you choose to show them
 - Reminder weekly, on the days you choose (e.g. Mon, Wed, Fri) or every day, at one time for all
   days or a different time per day
 - PDF report you can show your doctor and CSV for a spreadsheet, shared through Android's share
-  sheet
+  sheet, optionally with the medications (a summary page in the PDF, every dose in a second CSV)
 - Passphrase-encrypted backup and restore
 - Light, Dark and Dracula themes (or follow the system)
 

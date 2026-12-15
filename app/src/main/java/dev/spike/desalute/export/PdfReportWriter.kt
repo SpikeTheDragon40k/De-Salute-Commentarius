@@ -56,7 +56,13 @@ class PdfReportWriter(private val context: Context) {
             .setEllipsize(TextUtils.TruncateAt.END)
             .build()
 
-    fun write(model: ReportModel, name: String, today: LocalDate, out: OutputStream) {
+    fun write(
+        model: ReportModel,
+        name: String,
+        today: LocalDate,
+        out: OutputStream,
+        medications: List<MedicationSummary> = emptyList(),
+    ) {
         // Measure every row, then split into pages so the footer can say "page X of Y".
         val heights = model.rows.map { row ->
             when (row) {
@@ -80,7 +86,8 @@ class PdfReportWriter(private val context: Context) {
         val lastY = (if (pages.size == 1) FIRST_TABLE_TOP else TABLE_TOP) + HEADER_HEIGHT +
             pages.last().sumOf { heights[it].toDouble() }.toFloat()
         val summaryOnNewPage = lastY + SUMMARY_HEIGHT > TABLE_BOTTOM
-        val pageCount = pages.size + if (summaryOnNewPage) 1 else 0
+        val medPages = medications.chunked(MED_ROWS_PER_PAGE)
+        val pageCount = pages.size + (if (summaryOnNewPage) 1 else 0) + medPages.size
 
         val doc = PdfDocument()
         try {
@@ -104,6 +111,13 @@ class PdfReportWriter(private val context: Context) {
                 pageNumber++
                 val page = doc.startPage(PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, pageNumber).create())
                 drawSummary(page.canvas, model, TABLE_TOP)
+                drawFooter(page.canvas, pageNumber, pageCount)
+                doc.finishPage(page)
+            }
+            for (chunk in medPages) {
+                pageNumber++
+                val page = doc.startPage(PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, pageNumber).create())
+                drawMedications(page.canvas, chunk)
                 drawFooter(page.canvas, pageNumber, pageCount)
                 doc.finishPage(page)
             }
@@ -190,6 +204,35 @@ class PdfReportWriter(private val context: Context) {
         c.drawText(text, MARGIN, y, body)
     }
 
+    /** Counts per medication over the period; plain numbers, no judgement. */
+    private fun drawMedications(c: Canvas, rows: List<MedicationSummary>) {
+        var y = TABLE_TOP + 14f
+        c.drawText(s(R.string.report_meds_title), MARGIN, y, title)
+        y += 10f
+        val nameWidth = MED_COL_TAKEN - MARGIN - 8f
+        val headerY = y + 14f
+        c.drawText(s(R.string.report_meds_col_name), MARGIN, headerY, bold)
+        c.drawText(s(R.string.report_meds_col_taken), MED_COL_TAKEN, headerY, bold)
+        c.drawText(s(R.string.report_meds_col_skipped), MED_COL_SKIPPED, headerY, bold)
+        c.drawText(s(R.string.report_meds_col_not_recorded), MED_COL_NOT_RECORDED, headerY, bold)
+        c.drawText(s(R.string.report_meds_col_as_needed), MED_COL_AS_NEEDED, headerY, bold)
+        y += HEADER_HEIGHT
+        c.drawLine(MARGIN, y - 4f, PAGE_WIDTH - MARGIN, y - 4f, rule)
+        for (m in rows) {
+            val baseline = y + 11f
+            c.drawText(TextUtils.ellipsize(m.name, body, nameWidth, TextUtils.TruncateAt.END).toString(), MARGIN, baseline, body)
+            c.drawText(m.taken.toString(), MED_COL_TAKEN, baseline, body)
+            c.drawText(m.skipped.toString(), MED_COL_SKIPPED, baseline, body)
+            c.drawText(m.notRecorded.toString(), MED_COL_NOT_RECORDED, baseline, body)
+            c.drawText(m.asNeeded.toString(), MED_COL_AS_NEEDED, baseline, body)
+            y += ROW_HEIGHT
+            c.drawLine(MARGIN, y - 1f, PAGE_WIDTH - MARGIN, y - 1f, rule)
+        }
+        val note = s(R.string.report_meds_note)
+        StaticLayout.Builder.obtain(note, 0, note.length, muted, (PAGE_WIDTH - 2 * MARGIN).toInt()).build()
+            .let { layout -> c.withTranslation(MARGIN, y + 8f) { layout.draw(this) } }
+    }
+
     private fun drawFooter(c: Canvas, page: Int, pages: Int) {
         val y = PAGE_HEIGHT - MARGIN + 10f
         c.drawText(s(R.string.report_footer), MARGIN, y, small)
@@ -209,5 +252,10 @@ class PdfReportWriter(private val context: Context) {
         const val HEADER_HEIGHT = 20f
         const val ROW_HEIGHT = 18f
         const val SUMMARY_HEIGHT = 50f
+        const val MED_ROWS_PER_PAGE = 35
+        const val MED_COL_TAKEN = MARGIN + 250f
+        const val MED_COL_SKIPPED = MARGIN + 310f
+        const val MED_COL_NOT_RECORDED = MARGIN + 375f
+        const val MED_COL_AS_NEEDED = MARGIN + 455f
     }
 }
