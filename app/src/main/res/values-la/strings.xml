@@ -326,4 +326,18 @@
     <plurals name="dose_notify_due">
         <item quantity="other">Medicamenta nunc sumenda: %d. Aperi applicationem ut inscribas.</item>
     </plurals>
+    <string name="export_include_meds">Medicamenta adde</string>
+    <string name="export_include_meds_pdf">Paginam addit cum dosibus sumptis, omissis et non inscriptis cuiusque medicamenti.</string>
+    <string name="export_include_meds_csv">Alterum documentum addit cum omnibus dosibus temporis.</string>
+    <string name="report_meds_title">Medicamenta</string>
+    <string name="report_meds_col_name">Medicamentum</string>
+    <string name="report_meds_col_taken">Sumptae</string>
+    <string name="report_meds_col_skipped">Omissae</string>
+    <string name="report_meds_col_not_recorded">Non inscriptae</string>
+    <string name="report_meds_col_as_needed">Ex usu</string>
+    <string name="report_meds_note">Ut in applicatione inscriptum est. Non inscriptae: doses statutae sine ulla inscriptione, ex horis nunc statutis numeratae.</string>
+    <string name="dose_notify_low_names">Fortasse deficit: %1$s. Aperi applicationem ut inspicias.</string>
+    <plurals name="dose_notify_low">
+        <item quantity="other">Medicamenta fortasse deficientia: %d. Aperi applicationem ut inspicias.</item>
+    </plurals>
 </resources>

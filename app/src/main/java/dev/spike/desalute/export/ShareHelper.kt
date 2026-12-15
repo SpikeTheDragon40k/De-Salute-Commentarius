@@ -21,11 +21,21 @@ object ShareHelper {
         return File(exportDir(context).apply { mkdirs() }, name)
     }
 
-    fun share(context: Context, file: File, mimeType: String, chooserTitle: String) {
-        val uri = FileProvider.getUriForFile(context, "${context.packageName}.exports", file)
-        val send = Intent(Intent.ACTION_SEND)
+    /** Several files of one export (the CSV and the dose history), after a single clear. */
+    fun newFiles(context: Context, vararg names: String): List<File> {
+        clear(context)
+        val dir = exportDir(context).apply { mkdirs() }
+        return names.map { File(dir, it) }
+    }
+
+    fun share(context: Context, files: List<File>, mimeType: String, chooserTitle: String) {
+        val uris = files.map { FileProvider.getUriForFile(context, "${context.packageName}.exports", it) }
+        val send = if (uris.size == 1) {
+            Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, uris[0])
+        } else {
+            Intent(Intent.ACTION_SEND_MULTIPLE).putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(uris))
+        }
             .setType(mimeType)
-            .putExtra(Intent.EXTRA_STREAM, uri)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         context.startActivity(Intent.createChooser(send, chooserTitle))
     }

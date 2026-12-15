@@ -7,6 +7,10 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import dev.spike.desalute.data.EntryRepository
+import dev.spike.desalute.data.MedicationRepository
+import dev.spike.desalute.export.DoseReport
+import dev.spike.desalute.export.DoseReportModel
+import java.time.ZonedDateTime
 import dev.spike.desalute.data.SettingsRepository
 import dev.spike.desalute.export.CsvWriter
 import dev.spike.desalute.export.DateRange
@@ -32,15 +36,18 @@ data class ExportState(
     val customFrom: LocalDate,
     val customTo: LocalDate,
     val format: ExportFormat = ExportFormat.PDF,
+    /** Medications page in the PDF, or a second file with the dose history next to the CSV. */
+    val includeMedications: Boolean = true,
     val busy: Boolean = false,
     val failed: Boolean = false,
-    /** A finished file waiting to be handed to the share sheet. */
-    val ready: File? = null,
+    /** Finished files waiting to be handed to the share sheet. */
+    val ready: List<File>? = null,
 )
 
 class ExportViewModel(
     private val context: Application,
     private val entries: EntryRepository,
+    private val medications: MedicationRepository,
     private val settings: SettingsRepository,
     private val clock: () -> Clock,
 ) : ViewModel() {
@@ -50,6 +57,7 @@ class ExportViewModel(
 
     fun setPreset(p: RangePreset) = _state.update { it.copy(preset = p) }
     fun setFormat(f: ExportFormat) = _state.update { it.copy(format = f) }
+    fun setIncludeMedications(include: Boolean) = _state.update { it.copy(includeMedications = include) }
     fun setCustomFrom(d: LocalDate) = _state.update { it.copy(customFrom = d) }
     fun setCustomTo(d: LocalDate) = _state.update { it.copy(customTo = d) }
 
@@ -58,25 +66,36 @@ class ExportViewModel(
         if (s.busy) return
         _state.update { it.copy(busy = true, failed = false) }
         viewModelScope.launch {
-            val file = runCatching {
+            val files = runCatching {
                 withContext(Dispatchers.IO) {
                     val day = today
                     val range = DateRange.of(s.preset, day, s.customFrom, s.customTo)
                     val model = ReportBuilder.build(entries.getAll(), range, day, settings.current().requiredMeasures)
+                    val doses = if (s.includeMedications) {
+                        DoseReport.build(medications.getAll(), medications.getAllLogs(), range, ZonedDateTime.now(clock()))
+                    } else {
+                        DoseReportModel(emptyList(), emptyList())
+                    }
                     when (s.format) {
-                        ExportFormat.PDF -> ShareHelper.newFile(context, "desalute-report-$day.pdf").also { f ->
+                        ExportFormat.PDF -> ShareHelper.newFiles(context, "desalute-report-$day.pdf").onEach { f ->
                             f.outputStream().use { out ->
-                                PdfReportWriter(context).write(model, settings.current().pdfName, day, out)
+                                PdfReportWriter(context).write(model, settings.current().pdfName, day, out, doses.summaries)
                             }
                         }
-                        ExportFormat.CSV -> ShareHelper.newFile(context, "desalute-export-$day.csv").also { f ->
+                        ExportFormat.CSV -> {
                             val language = context.resources.configuration.locales[0].toLanguageTag()
-                            f.writeText(CsvWriter.write(model.entries, CsvWriter.delimiterFor(language)))
+                            val delimiter = CsvWriter.delimiterFor(language)
+                            val withDoses = doses.rows.isNotEmpty()
+                            val names = listOfNotNull("desalute-export-$day.csv", "desalute-doses-$day.csv".takeIf { withDoses })
+                            ShareHelper.newFiles(context, *names.toTypedArray()).also { f ->
+                                f[0].writeText(CsvWriter.write(model.entries, delimiter))
+                                if (withDoses) f[1].writeText(CsvWriter.writeDoses(doses.rows, delimiter))
+                            }
                         }
                     }
                 }
             }.getOrNull()
-            _state.update { it.copy(busy = false, failed = file == null, ready = file) }
+            _state.update { it.copy(busy = false, failed = files == null, ready = files) }
         }
     }
 
@@ -86,10 +105,11 @@ class ExportViewModel(
         fun factory(
             context: Application,
             entries: EntryRepository,
+            medications: MedicationRepository,
             settings: SettingsRepository,
             clock: () -> Clock,
         ): ViewModelProvider.Factory = viewModelFactory {
-            initializer { ExportViewModel(context, entries, settings, clock) }
+            initializer { ExportViewModel(context, entries, medications, settings, clock) }
         }
     }
 }

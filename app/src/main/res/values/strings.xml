@@ -323,4 +323,19 @@
         <item quantity="one">A medication is due now. Open the app to record it.</item>
         <item quantity="other">%d medications are due now. Open the app to record them.</item>
     </plurals>
+    <string name="export_include_meds">Include medications</string>
+    <string name="export_include_meds_pdf">Adds a page with the doses taken, skipped and not recorded for each medication.</string>
+    <string name="export_include_meds_csv">Adds a second file with every dose in the period.</string>
+    <string name="report_meds_title">Medications</string>
+    <string name="report_meds_col_name">Medication</string>
+    <string name="report_meds_col_taken">Taken</string>
+    <string name="report_meds_col_skipped">Skipped</string>
+    <string name="report_meds_col_not_recorded">Not recorded</string>
+    <string name="report_meds_col_as_needed">As needed</string>
+    <string name="report_meds_note">As entered in the app. Not recorded: scheduled doses with nothing entered, counted from the current schedule.</string>
+    <string name="dose_notify_low_names">May be running low: %1$s. Open the app to check.</string>
+    <plurals name="dose_notify_low">
+        <item quantity="one">A medication may be running low. Open the app to check.</item>
+        <item quantity="other">%d medications may be running low. Open the app to check.</item>
+    </plurals>
 </resources>

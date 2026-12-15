@@ -22,12 +22,13 @@ italiano e in inglese.
   presa o saltata, unità rimaste con un avviso quando è ora di riordinarlo. Le dosi degli ultimi
   7 giorni senza registrazione, per esempio mentre il telefono era spento, si possono registrare dopo.
   Notifiche puntuali a ogni orario di dose (più farmaci alla stessa ora ne condividono una); ti
-  riportano solo nell'app, dove registri la dose. I nomi sono nascosti, a meno che tu scelga di
-  mostrarli
+  riportano solo nell'app, dove registri la dose, e una quando un farmaco potrebbe essere in
+  esaurimento. I nomi sono nascosti, a meno che tu scelga di mostrarli
 - Promemoria settimanale, nei giorni che scegli (es. lun, mer, ven) oppure ogni giorno, alla stessa
   ora o con un orario diverso per ogni giorno
 - Report PDF da mostrare al medico e CSV per un foglio di calcolo, condivisi con il menu di
-  condivisione di Android
+  condivisione di Android, anche con i farmaci (una pagina di riepilogo nel PDF, tutte le dosi in un
+  secondo CSV)
 - Backup cifrato con passphrase e ripristino
 - Temi chiaro, scuro e Dracula (o come il sistema)
 

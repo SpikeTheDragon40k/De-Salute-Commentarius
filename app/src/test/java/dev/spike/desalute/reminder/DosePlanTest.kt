@@ -100,9 +100,52 @@ class DosePlanTest {
         assertEquals(listOf<String?>("Secret"), DosePlan.from(meds, withNames = true, handledUpTo = 1).doses.map { it.name })
     }
 
+    private fun stocked(stock: Int, reorderDays: Int, perDayTimes: Int = 1) = MedicationWithTimes(
+        Medication(id = 1, name = "M", unitsPerBox = 20, stock = stock, reorderDays = reorderDays, createdAt = created, updatedAt = created),
+        List(perDayTimes) { MedicationTime(medicationId = 1, minuteOfDay = 480 + it, daysMask = DoseSlots.EVERY_DAY, units = 1) },
+    )
+
+    @Test
+    fun lowFromIsTheDayTheStockReachesTheThreshold() {
+        val today = java.time.LocalDate.parse("2026-12-10")
+        // 20 units, 1 a day, warn at 7 days: after 13 days 7 are left.
+        assertEquals(today.plusDays(13), DosePlan.lowFrom(stocked(20, 7), today))
+        // Already low: today.
+        assertEquals(today, DosePlan.lowFrom(stocked(5, 7), today))
+        // 2 a day, warn at 8 days: 20 units last 10 days; in 2 days 16 are left, 8 days.
+        assertEquals(today.plusDays(2), DosePlan.lowFrom(stocked(20, 8, perDayTimes = 2), today))
+        // Warning off.
+        assertNull(DosePlan.lowFrom(stocked(5, 0), today))
+    }
+
+    @Test
+    fun lowWarningIsShownOncePerEpisode() {
+        val now = at("2026-12-10T09:00").toInstant().toEpochMilli()
+        val low = DosePlan(lowStock = listOf(LowStock(1, null, from = now - 1)))
+        assertEquals(1, low.lowDue(now).size)
+        val shown = low.copy(lowStock = low.lowStock.map { it.copy(notified = true) })
+        assertEquals(0, shown.lowDue(now).size)
+        // Rewritten at the next unlock, still low: stays shown.
+        assertEquals(0, low.keepNotified(shown, now).lowDue(now).size)
+        // A box was added: the warning moves into the future and will be shown again then.
+        val refilled = DosePlan(lowStock = listOf(LowStock(1, null, from = now + 86_400_000))).keepNotified(shown, now)
+        assertEquals(1, refilled.lowDue(now + 86_400_000).size)
+    }
+
+    @Test
+    fun version1PlansStillRead() {
+        val v2 = DosePlan.encode(DosePlan(listOf(dose(1, 8)), handledUpTo = 5))
+        val v1 = v2.copyOf(v2.size - 4).also { it[3] = 1 }
+        assertEquals(DosePlan(listOf(dose(1, 8)), handledUpTo = 5), DosePlan.decode(v1))
+    }
+
     @Test
     fun encodingRoundTrips() {
-        val plan = DosePlan(listOf(dose(1, 8, name = "Àspirina ✓"), dose(2, 23, 59)), handledUpTo = 1234)
+        val plan = DosePlan(
+            listOf(dose(1, 8, name = "Àspirina ✓"), dose(2, 23, 59)),
+            handledUpTo = 1234,
+            lowStock = listOf(LowStock(1, "Àspirina ✓", 99, notified = true), LowStock(2, null, 100)),
+        )
         assertEquals(plan, DosePlan.decode(DosePlan.encode(plan)))
         assertEquals(DosePlan(), DosePlan.decode(DosePlan.encode(DosePlan())))
     }

@@ -105,7 +105,7 @@ fun AppNavHost(container: AppContainer, session: Session) {
         }
         composable(Routes.EXPORT) {
             val vm: ExportViewModel = viewModel(
-                factory = ExportViewModel.factory(container.appContext as android.app.Application, session.entries, container.settings, container.clock),
+                factory = ExportViewModel.factory(container.appContext as android.app.Application, session.entries, session.medications, container.settings, container.clock),
             )
             ExportScreen(
                 viewModel = vm,

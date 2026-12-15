@@ -322,4 +322,20 @@
         <item quantity="many">È l\'ora di %d farmaci. Apri l\'app per registrarli.</item>
         <item quantity="other">È l\'ora di %d farmaci. Apri l\'app per registrarli.</item>
     </plurals>
+    <string name="export_include_meds">Includi i farmaci</string>
+    <string name="export_include_meds_pdf">Aggiunge una pagina con le dosi prese, saltate e non registrate di ogni farmaco.</string>
+    <string name="export_include_meds_csv">Aggiunge un secondo file con tutte le dosi del periodo.</string>
+    <string name="report_meds_title">Farmaci</string>
+    <string name="report_meds_col_name">Farmaco</string>
+    <string name="report_meds_col_taken">Prese</string>
+    <string name="report_meds_col_skipped">Saltate</string>
+    <string name="report_meds_col_not_recorded">Non registrate</string>
+    <string name="report_meds_col_as_needed">Al bisogno</string>
+    <string name="report_meds_note">Come inserito nell\'app. Non registrate: dosi previste senza alcuna registrazione, contate in base agli orari attuali.</string>
+    <string name="dose_notify_low_names">Potrebbe essere in esaurimento: %1$s. Apri l\'app per controllare.</string>
+    <plurals name="dose_notify_low">
+        <item quantity="one">Un farmaco potrebbe essere in esaurimento. Apri l\'app per controllare.</item>
+        <item quantity="many">%d farmaci potrebbero essere in esaurimento. Apri l\'app per controllare.</item>
+        <item quantity="other">%d farmaci potrebbero essere in esaurimento. Apri l\'app per controllare.</item>
+    </plurals>
 </resources>

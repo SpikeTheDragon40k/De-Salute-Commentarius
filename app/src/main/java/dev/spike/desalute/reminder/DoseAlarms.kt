@@ -29,9 +29,18 @@ class DoseAlarms(
 
     /** Copies the schedule out of the unlocked database; nothing is kept with reminders off. */
     suspend fun replacePlan(meds: List<MedicationWithTimes>, enabled: Boolean, showNames: Boolean) {
-        val now = clock().millis()
+        val clock = clock()
+        val now = clock.millis()
         // The app is open: what is due so far is on screen, so it counts as handled.
-        store.update { DosePlan.from(if (enabled) meds else emptyList(), showNames, handledUpTo = now) }
+        store.update { old ->
+            DosePlan.from(
+                if (enabled) meds else emptyList(),
+                showNames,
+                handledUpTo = now,
+                today = java.time.LocalDate.now(clock),
+                zone = clock.zone,
+            ).keepNotified(old, now)
+        }
         schedule()
     }
 
@@ -78,8 +87,18 @@ class DoseAlarms(
                 )
             }
             if (missed > 0) DoseNotifications.showMissed(context)
+            val low = plan.lowDue(now.toInstant().toEpochMilli())
+            if (low.isNotEmpty()) {
+                DoseNotifications.showLow(context, count = low.size, names = low.mapNotNull { it.name })
+            }
         }
-        store.update { it.copy(handledUpTo = now.toInstant().toEpochMilli()) }
+        val shown = plan.lowDue(now.toInstant().toEpochMilli()).map { it.medicationId }.toSet()
+        store.update { p ->
+            p.copy(
+                handledUpTo = now.toInstant().toEpochMilli(),
+                lowStock = p.lowStock.map { if (it.medicationId in shown) it.copy(notified = true) else it },
+            )
+        }
         schedule()
     }
 

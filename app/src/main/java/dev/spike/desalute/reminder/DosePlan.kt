@@ -1,5 +1,6 @@
 package dev.spike.desalute.reminder
 
+import dev.spike.desalute.data.DoseSlots
 import dev.spike.desalute.data.DoseSlots.isOn
 import dev.spike.desalute.data.DoseSlots.localTime
 import dev.spike.desalute.data.MedicationTime
@@ -25,6 +26,17 @@ data class PlannedDose(
 )
 
 /**
+ * A medication expected to reach its "running low" threshold at [from] (epoch milliseconds),
+ * assuming the scheduled doses are taken. [notified] once its notification was shown.
+ */
+data class LowStock(
+    val medicationId: Long,
+    val name: String?,
+    val from: Long,
+    val notified: Boolean = false,
+)
+
+/**
  * What the dose alarms need while the diary is locked: the schedule copied out of the encrypted
  * database (written each time it is unlocked) and the time up to which reminders were handled.
  */
@@ -32,7 +44,19 @@ data class DosePlan(
     val doses: List<PlannedDose> = emptyList(),
     /** Epoch milliseconds; slots up to here were notified or seen in the app. Null = never. */
     val handledUpTo: Long? = null,
+    val lowStock: List<LowStock> = emptyList(),
 ) {
+    /** Running-low warnings due by [now] and not shown yet. */
+    fun lowDue(now: Long): List<LowStock> = lowStock.filter { !it.notified && it.from <= now }
+
+    /** Keeps "already shown" from [previous] for medications that are still low at [now]. */
+    fun keepNotified(previous: DosePlan, now: Long): DosePlan = copy(
+        lowStock = lowStock.map { l ->
+            val shown = previous.lowStock.any { it.medicationId == l.medicationId && it.notified }
+            l.copy(notified = shown && l.from <= now)
+        },
+    )
+
     private fun PlannedDose.time() = MedicationTime(medicationId = medicationId, minuteOfDay = minuteOfDay, daysMask = daysMask, units = 1)
 
     private fun PlannedDose.firstDay(zone: ZoneId): LocalDate = Instant.ofEpochMilli(startsAt).atZone(zone).toLocalDate()
@@ -78,11 +102,31 @@ data class DosePlan(
     }
 
     companion object {
-        const val VERSION = 1
+        const val VERSION = 2
         const val MISSED_LOOK_BACK_DAYS = 7L
 
+        /**
+         * The day [m] reaches its threshold if every scheduled dose is taken: the first whole day
+         * d with floor((stock - d × perDay) / perDay) <= reorderDays. Null without a warning or a
+         * schedule.
+         */
+        fun lowFrom(m: MedicationWithTimes, today: LocalDate): LocalDate? {
+            val perDay = DoseSlots.unitsPerDay(m.times)
+            val threshold = m.medication.reorderDays
+            if (perDay <= 0.0 || threshold <= 0) return null
+            val x = m.medication.stock / perDay - threshold - 1
+            val days = maxOf(0L, kotlin.math.floor(x).toLong() + 1)
+            return today.plusDays(days)
+        }
+
         /** The plan for [meds]; names are left out unless [withNames]. */
-        fun from(meds: List<MedicationWithTimes>, withNames: Boolean, handledUpTo: Long?) = DosePlan(
+        fun from(
+            meds: List<MedicationWithTimes>,
+            withNames: Boolean,
+            handledUpTo: Long?,
+            today: LocalDate = LocalDate.now(),
+            zone: ZoneId = ZoneId.systemDefault(),
+        ) = DosePlan(
             doses = meds.flatMap { m ->
                 m.times.map { t ->
                     PlannedDose(
@@ -95,6 +139,15 @@ data class DosePlan(
                 }
             },
             handledUpTo = handledUpTo,
+            lowStock = meds.mapNotNull { m ->
+                lowFrom(m, today)?.let { day ->
+                    LowStock(
+                        medicationId = m.medication.id,
+                        name = m.medication.name.takeIf { withNames },
+                        from = day.atStartOfDay(zone).toInstant().toEpochMilli(),
+                    )
+                }
+            },
         )
 
         fun encode(plan: DosePlan): ByteArray {
@@ -111,6 +164,15 @@ data class DosePlan(
                     out.writeInt(d.daysMask)
                     out.writeLong(d.startsAt)
                 }
+                // version 2: running-low warnings
+                out.writeInt(plan.lowStock.size)
+                for (l in plan.lowStock) {
+                    out.writeLong(l.medicationId)
+                    out.writeBoolean(l.name != null)
+                    if (l.name != null) out.writeUTF(l.name)
+                    out.writeLong(l.from)
+                    out.writeBoolean(l.notified)
+                }
             }
             return bytes.toByteArray()
         }
@@ -119,7 +181,7 @@ data class DosePlan(
         fun decode(bytes: ByteArray): DosePlan {
             DataInputStream(ByteArrayInputStream(bytes)).use { input ->
                 val version = input.readInt()
-                if (version != VERSION) throw IOException("Unknown dose plan version $version")
+                if (version !in 1..VERSION) throw IOException("Unknown dose plan version $version")
                 val handled = input.readLong().takeIf { it >= 0 }
                 val count = input.readInt()
                 if (count !in 0..MAX_DOSES) throw IOException("Bad dose count $count")
@@ -132,7 +194,18 @@ data class DosePlan(
                     if (minute !in 0 until 24 * 60) throw IOException("Bad minute $minute")
                     PlannedDose(id, name, minute, mask, starts)
                 }
-                return DosePlan(doses, handled)
+                val low = if (version >= 2) {
+                    val n = input.readInt()
+                    if (n !in 0..MAX_DOSES) throw IOException("Bad low-stock count $n")
+                    List(n) {
+                        val id = input.readLong()
+                        val name = if (input.readBoolean()) input.readUTF() else null
+                        LowStock(id, name, input.readLong(), input.readBoolean())
+                    }
+                } else {
+                    emptyList()
+                }
+                return DosePlan(doses, handled, low)
             }
         }
 
