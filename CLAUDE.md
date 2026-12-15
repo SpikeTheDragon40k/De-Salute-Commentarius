@@ -51,8 +51,8 @@ Full spec: https://claude.ai/artifact/Tp6MBeXc9esZtrehkLmyh4
   the CSV export shares a second file of doses (`DoseReport`).
 - Storage Access Framework for backup files; FileProvider + share sheet for exports.
 - Backup: `DSC1` format, AES-256-GCM, PBKDF2-HMAC-SHA256 with 600,000 iterations,
-  16-byte salt, 12-byte IV, JSON payload (v4: entries, settings, medications, dose logs; older
-  payloads read with no medications).
+  16-byte salt, 12-byte IV, JSON payload (v4: entries, settings incl. dose reminder switches, medications, dose logs;
+  older payloads read with no medications and default dose settings).
 
 ## Layout
 

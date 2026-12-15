@@ -238,6 +238,21 @@ class BackupCodecTest {
     }
 
     @Test
+    fun doseReminderSettingsTravelAndOlderBackupsGetDefaults() {
+        val custom = settings.copy(doseReminders = false, doseShowNames = true)
+        val back = roundTrip(BackupPayload(now, emptyList(), custom)).settings
+        assertEquals(false, back.doseReminders)
+        assertEquals(true, back.doseShowNames)
+        val older = String(BackupCodec.encode(BackupPayload(now, emptyList(), custom)))
+            .replace(",\"doseReminders\":false", "")
+            .replace(",\"doseShowNames\":true", "")
+        assertFalse(older.contains("dose"+"Reminders"))
+        val old = BackupCodec.decode(older.toByteArray(), now).settings
+        assertEquals(true, old.doseReminders)
+        assertEquals(false, old.doseShowNames)
+    }
+
+    @Test
     fun implausibleMedicationsOrDosesAreRejected() {
         fun reason(p: BackupPayload) = assertThrows(BackupException::class.java) {
             BackupCodec.decode(BackupCodec.encode(p), now)

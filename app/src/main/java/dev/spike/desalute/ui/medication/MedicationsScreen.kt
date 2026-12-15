@@ -35,6 +35,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.spike.desalute.R
+import android.app.AlarmManager
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import dev.spike.desalute.reminder.DoseNotifications
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
@@ -60,11 +67,17 @@ fun MedicationsScreen(
     onAdd: () -> Unit,
     onEdit: (Long) -> Unit,
     onBack: () -> Unit,
+    doseReminders: Boolean = true,
 ) {
     val ui by viewModel.ui.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    // The user is here to record doses: the reminder has done its job.
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { DoseNotifications.dismiss(context) }
+    val alarms = remember { context.getSystemService(AlarmManager::class.java) }
+    var exactAllowed by remember { mutableStateOf(alarms.canScheduleExactAlarms()) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        // The user is here to record doses: the reminder has done its job.
+        DoseNotifications.dismiss(context)
+        exactAllowed = alarms.canScheduleExactAlarms()
+    }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -93,6 +106,18 @@ fun MedicationsScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.fillMaxSize(),
         ) {
+            if (doseReminders && !exactAllowed && u.medications.any { it.item.times.isNotEmpty() }) {
+                item {
+                    Column(Modifier.padding(top = 8.dp)) {
+                        Muted(stringResource(R.string.dose_exact_off))
+                        TextButton(onClick = {
+                            context.startActivity(
+                                Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + context.packageName)),
+                            )
+                        }) { Text(stringResource(R.string.dose_exact_open)) }
+                    }
+                }
+            }
             if (u.medications.isEmpty()) {
                 item { Text(stringResource(R.string.meds_empty), Modifier.padding(vertical = 16.dp)) }
             } else {
