@@ -1,6 +1,9 @@
 package dev.spike.desalute.ui.settings
 
+import android.app.AlarmManager
+import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.SystemClock
 import android.widget.Toast
 import androidx.compose.foundation.clickable
@@ -74,6 +77,23 @@ private fun AutoLockTimeout.labelRes(): Int = when (this) {
     AutoLockTimeout.FIVE_MINUTES -> R.string.autolock_five_minutes
 }
 
+private fun canScheduleExact(context: Context): Boolean =
+    context.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
+
+@Composable
+private fun SwitchRow(@StringRes label: Int, checked: Boolean, onChange: (Boolean) -> Unit, enabled: Boolean = true) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChange)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(stringResource(label), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Switch(checked = checked, onCheckedChange = null, enabled = enabled)
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
@@ -88,8 +108,10 @@ fun SettingsScreen(
     val context = LocalContext.current
     val unlockedText = stringResource(R.string.latin_unlocked)
     var notificationsAllowed by remember { mutableStateOf(ReminderNotifications.canNotify(context)) }
+    var exactAlarmsAllowed by remember { mutableStateOf(canScheduleExact(context)) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         notificationsAllowed = ReminderNotifications.canNotify(context)
+        exactAlarmsAllowed = canScheduleExact(context)
     }
 
     Scaffold(
@@ -154,6 +176,44 @@ fun SettingsScreen(
                     Text(
                         stringResource(R.string.reminder_notifications_off),
                         color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                    TextButton(onClick = {
+                        context.startActivity(
+                            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
+                        )
+                    }) { Text(stringResource(R.string.reminder_open_notification_settings)) }
+                }
+            }
+
+            HorizontalDivider(Modifier.padding(vertical = 16.dp))
+
+            SectionHeader(R.string.settings_section_doses)
+            SwitchRow(R.string.dose_reminders_switch, s.doseReminders, viewModel::setDoseReminders)
+            SwitchRow(R.string.dose_show_names, s.doseShowNames, viewModel::setDoseShowNames, enabled = s.doseReminders)
+            Column(Modifier.padding(horizontal = 16.dp)) {
+                Text(
+                    stringResource(R.string.dose_show_names_hint),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (s.doseReminders && !exactAlarmsAllowed) {
+                    Text(
+                        stringResource(R.string.dose_exact_off),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                    TextButton(onClick = {
+                        context.startActivity(
+                            Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + context.packageName)),
+                        )
+                    }) { Text(stringResource(R.string.dose_exact_open)) }
+                }
+                if (s.doseReminders && !notificationsAllowed) {
+                    Text(
+                        stringResource(R.string.dose_notifications_off),
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(top = 8.dp),
                     )

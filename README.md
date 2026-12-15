@@ -18,7 +18,10 @@ English and Italian.
 - Add, edit and delete entries, with checks that catch typos
 - Medications: your own schedule for each one (times, days, units per dose), each dose recorded
   as taken or skipped, units left with a warning when it is time to reorder. Doses from the last
-  7 days with nothing recorded, for example while the phone was off, can be recorded afterwards
+  7 days with nothing recorded, for example while the phone was off, can be recorded afterwards.
+  On-time notifications at each dose time (several medications at the same time share one); they
+  only bring you back to the app, where you record the dose. Names are hidden unless you choose to
+  show them
 - Reminder weekly, on the days you choose (e.g. Mon, Wed, Fri) or every day, at one time for all
   days or a different time per day
 - PDF report you can show your doctor and CSV for a spreadsheet, shared through Android's share
@@ -47,7 +50,8 @@ policy: [PRIVACY.md](PRIVACY.md).
 - **No screenshots or recents preview** (`FLAG_SECURE`), and the keyboard is asked not to learn
   what you type.
 - **Reminders say nothing.** The notification only says it is time for your weekly entry (or
-  "Time for a measurement" when it fires on more than one day).
+  "Time for a measurement" when it fires on more than one day). Medication reminders say only
+  that a medication is due, unless you turn on names; the lock screen never shows them.
 - **Exports are the only unencrypted files.** They are created when you share them, in the app's
   private cache, and deleted at the next export or app start. What you share is up to you.
 

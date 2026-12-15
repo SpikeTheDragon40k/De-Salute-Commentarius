@@ -59,6 +59,13 @@ fun AppNavHost(container: AppContainer, session: Session) {
             navController.navigate(Routes.NEW_ENTRY) { launchSingleTop = true }
         }
     }
+    val pendingOpenMedications by container.pendingOpenMedications.collectAsStateWithLifecycle()
+    LaunchedEffect(pendingOpenMedications) {
+        if (pendingOpenMedications) {
+            container.pendingOpenMedications.value = false
+            navController.navigate(Routes.MEDICATIONS) { launchSingleTop = true }
+        }
+    }
     NavHost(navController = navController, startDestination = Routes.DIARY) {
         composable(Routes.DIARY) {
             val vm: DiaryViewModel = viewModel(factory = DiaryViewModel.factory(session.entries, container.currentSettings, container.clock))

@@ -16,6 +16,9 @@ There is no account, no analytics, no crash reporting and no advertising.
   database encrypted with a key protected by the Android Keystore.
 - **Your preferences** (reminder, theme, language, optional name for the PDF) are stored only on
   your phone, encrypted.
+- **Medication reminder times** (and the medication names, only if you turn on "Show medication
+  names in notifications") are copied into a separate encrypted file each time you unlock the
+  diary, so reminders can fire while it is locked.
 - Nothing is stored anywhere else. The developers cannot see, access or recover your data.
 
 ## When data leaves the app
@@ -32,8 +35,11 @@ Android's own cloud backup and device-to-device transfer are turned off for this
 
 ## Permissions
 
-- **Notifications:** for the reminder. Its text never contains your values.
-- **Run at startup:** to keep the reminder scheduled after the phone restarts.
+- **Notifications:** for the reminders. Their text never contains your values; medication names
+  appear only if you turn that on, and never on the lock screen.
+- **Alarms & reminders** (exact alarms): so medication reminders come at the time you set. You
+  grant it in Android's settings; without it they can come a few minutes late.
+- **Run at startup:** to keep the reminders scheduled after the phone restarts.
 - **Keep awake** and **foreground service:** added by Android's WorkManager library, which runs
   the reminder in the background.
 - **Biometric / screen lock:** to unlock the diary. The app never sees your fingerprint or PIN;
@@ -65,6 +71,9 @@ niente. Nessun account, nessuna statistica d'uso, nessun report degli errori, ne
   cifrato con una chiave protetta dall'Android Keystore.
 - **Le preferenze** (promemoria, tema, lingua, nome facoltativo sul PDF) sono salvate solo sul
   telefono, cifrate.
+- **Gli orari dei promemoria dei farmaci** (e i nomi dei farmaci, solo se attivi "Mostra i nomi
+  dei farmaci nelle notifiche") vengono copiati in un file cifrato separato a ogni sblocco del
+  diario, così i promemoria possono suonare anche a diario bloccato.
 - Nient'altro è salvato altrove. Gli sviluppatori non possono vedere, leggere o recuperare i tuoi
   dati.
 
@@ -81,8 +90,12 @@ Il backup su cloud di Android e il trasferimento tra dispositivi sono disattivat
 
 ## Permessi
 
-- **Notifiche:** per il promemoria. Il testo non contiene mai i tuoi valori.
-- **Avvio all'accensione:** per mantenere il promemoria dopo il riavvio del telefono.
+- **Notifiche:** per i promemoria. Il testo non contiene mai i tuoi valori; i nomi dei farmaci
+  compaiono solo se lo attivi, e mai sulla schermata di blocco.
+- **Sveglie e promemoria** (sveglie esatte): perché i promemoria dei farmaci arrivino all'ora
+  impostata. Lo concedi nelle impostazioni di Android; senza, possono arrivare qualche minuto in
+  ritardo.
+- **Avvio all'accensione:** per mantenere i promemoria dopo il riavvio del telefono.
 - **Mantenere attivo il dispositivo** e **servizio in primo piano:** aggiunti dalla libreria
   WorkManager di Android, che esegue il promemoria in background.
 - **Biometria / blocco schermo:** per sbloccare il diario. L'app non vede mai l'impronta o il PIN;

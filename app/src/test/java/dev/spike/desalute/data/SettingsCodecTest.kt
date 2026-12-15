@@ -91,8 +91,13 @@ class SettingsCodecTest {
         assertThrows(GeneralSecurityException::class.java) { gcmDecrypt(key, ByteArray(5)) }
     }
 
-    /** Bytes added by version 4 (frequency name, day mask, same-time flag, 7 per-day times) and 5 (required mask). */
-    private fun v4Tail(s: AppSettings) = 2 + s.reminderFrequency.name.length + 4 + 1 + 7 * 4 + 4
+    /**
+     * Bytes added by version 4 (frequency name, day mask, same-time flag, 7 per-day times),
+     * 5 (required mask) and 6 (two dose flags).
+     */
+    private fun v4Tail(s: AppSettings) = 2 + s.reminderFrequency.name.length + 4 + 1 + 7 * 4 + 4 + V6_TAIL
+
+    private val V6_TAIL = 2
 
     @Test
     fun legioBestRoundTripsAndVersion1ReadsAsZero() {
@@ -140,10 +145,22 @@ class SettingsCodecTest {
             assertEquals(required, SettingsCodec.decode(SettingsCodec.encode(s)).requiredMeasures)
         }
         // A version 4 record (1.6.x) has no mask: a week needed all three then.
-        val v4 = SettingsCodec.encode(custom.copy(requiredMeasures = emptySet())).let { it.copyOf(it.size - 4) }
+        val v4 = SettingsCodec.encode(custom.copy(requiredMeasures = emptySet())).let { it.copyOf(it.size - 4 - V6_TAIL) }
         v4[3] = 4
         val old = SettingsCodec.decode(v4)
         assertEquals(Completeness.ALL, old.requiredMeasures)
+        assertEquals(custom.pdfName, old.pdfName)
+    }
+
+    @Test
+    fun doseSettingsRoundTripAndVersion5ReadsAsDefaults() {
+        val s = custom.copy(doseReminders = false, doseShowNames = true)
+        assertEquals(s, SettingsCodec.decode(SettingsCodec.encode(s)))
+        val v5 = SettingsCodec.encode(s).let { it.copyOf(it.size - V6_TAIL) }
+        v5[3] = 5
+        val old = SettingsCodec.decode(v5)
+        assertEquals(true, old.doseReminders)
+        assertEquals(false, old.doseShowNames)
         assertEquals(custom.pdfName, old.pdfName)
     }
 

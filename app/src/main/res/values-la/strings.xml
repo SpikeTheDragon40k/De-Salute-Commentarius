@@ -311,4 +311,19 @@
     <string name="med_delete">Medicamentum dele</string>
     <string name="med_delete_confirm_title">Hoc medicamentum delere?</string>
     <string name="med_delete_confirm_body">Horae eius et doses notatae etiam delentur. Hoc revocari non potest.</string>
+    <!-- Medication reminders -->
+    <string name="settings_section_doses">Monita medicamentorum</string>
+    <string name="dose_reminders_switch">Mone me horis dosium</string>
+    <string name="dose_show_names">Nomina medicamentorum in nuntiis ostende</string>
+    <string name="dose_show_names_hint">Si exstinctum est, nuntius tantum dicit medicamentum sumendum esse; quod sit, post applicationem reseratam vides. Nuntii te tantum ad applicationem reducunt: doses ibi inscribuntur.</string>
+    <string name="dose_exact_off">Monita ad horam permissionem “Horologia et monita” requirunt. Sine ea usque ad decem minuta sero advenire possunt.</string>
+    <string name="dose_exact_open">Horologia et monita permitte</string>
+    <string name="dose_notifications_off">Nuntii huic applicationi interdicti sunt, itaque monita medicamentorum ostendi non possunt.</string>
+    <string name="dose_channel_name">Monita medicamentorum</string>
+    <string name="dose_channel_description">Horis dosium quas medicamentis tuis statuisti</string>
+    <string name="dose_notify_due_names">Nunc sumendum: %1$s. Aperi applicationem ut inscribas.</string>
+    <string name="dose_notify_missed">Quaedam monita medicamentorum ostendi non potuerunt, exempli gratia telephono exstincto. Aperi applicationem ut eas doses inscribas.</string>
+    <plurals name="dose_notify_due">
+        <item quantity="other">Medicamenta nunc sumenda: %d. Aperi applicationem ut inscribas.</item>
+    </plurals>
 </resources>

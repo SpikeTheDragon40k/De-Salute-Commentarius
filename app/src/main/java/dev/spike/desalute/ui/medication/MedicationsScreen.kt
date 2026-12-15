@@ -35,6 +35,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.spike.desalute.R
+import dev.spike.desalute.reminder.DoseNotifications
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import dev.spike.desalute.data.DoseSlots
 import dev.spike.desalute.data.DoseSlots.isOn
 import dev.spike.desalute.data.DoseSlots.localTime
@@ -58,6 +62,9 @@ fun MedicationsScreen(
     onBack: () -> Unit,
 ) {
     val ui by viewModel.ui.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    // The user is here to record doses: the reminder has done its job.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { DoseNotifications.dismiss(context) }
     Scaffold(
         topBar = {
             TopAppBar(
