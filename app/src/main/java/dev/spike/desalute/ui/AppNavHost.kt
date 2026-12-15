@@ -140,6 +140,7 @@ fun AppNavHost(container: AppContainer, session: Session) {
                 onAdd = { navController.navigate(Routes.NEW_MEDICATION) },
                 onEdit = { navController.navigate(Routes.editMedication(it)) },
                 onBack = { navController.popBackStack() },
+                doseReminders = container.currentSettings.collectAsStateWithLifecycle().value?.doseReminders ?: true,
             )
         }
         composable(Routes.NEW_MEDICATION) {
