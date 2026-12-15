@@ -1,4 +1,4 @@
-<p>A private, offline health diary for your own measurements: glucose, blood pressure with pulse, and weight, with an optional note. You choose which ones you want every week; all the others stay optional and can be added at any time.</p>
+<p>A private, offline health diary for your own measurements: glucose, blood pressure with pulse, and weight, with an optional note, plus the medications you take. You choose which ones you want every week; all the others stay optional and can be added at any time.</p>
 
 <p><b>Not a medical device.</b> The app does not replace your doctor. It only stores the values you type in and shows them back to you; it does not assess them, flag them or give advice.</p>
 
@@ -7,6 +7,7 @@
 <li>Diary table, newest first; weeks without the measurements you marked as required are shown as missed</li>
 <li>Glucose (fasting, before or after a meal, bedtime, other), blood pressure with pulse, and weight</li>
 <li>Edit and delete entries, with checks that catch typing mistakes</li>
+<li>Medications with your own schedule: record each dose as taken or skipped, count the units left and see when it is time to reorder</li>
 <li>Reminder weekly, on the days you choose or every day, at one time or a different time per day</li>
 <li>PDF report you can show your doctor and CSV for a spreadsheet</li>
 <li>Passphrase-encrypted backup and restore</li>
