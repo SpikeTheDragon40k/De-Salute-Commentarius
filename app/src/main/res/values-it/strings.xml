@@ -243,4 +243,66 @@
     <string name="measure_fasting_glucose">glicemia a digiuno</string>
     <string name="measure_blood_pressure">pressione e pulsazioni</string>
     <string name="measure_weight">peso</string>
+
+    <plurals name="backup_restore_meds">
+        <item quantity="one">Contiene anche %1$d farmaco, che sostituisce i farmaci nell\'app.</item>
+        <item quantity="many">Contiene anche %1$d farmaci, che sostituiscono i farmaci nell\'app.</item>
+        <item quantity="other">Contiene anche %1$d farmaci, che sostituiscono i farmaci nell\'app.</item>
+    </plurals>
+    <string name="backup_restore_no_meds">Non contiene farmaci: gli eventuali farmaci nell\'app vengono rimossi.</string>
+
+    <!-- Medications -->
+    <string name="meds_title">Farmaci</string>
+    <string name="meds_today">Oggi</string>
+    <string name="meds_today_none">Nessuna dose prevista oggi.</string>
+    <string name="meds_unconfirmed">Non registrate</string>
+    <string name="meds_unconfirmed_hint">Dosi degli ultimi 7 giorni senza registrazione, per esempio mentre il telefono era spento.</string>
+    <string name="meds_yours">I tuoi farmaci</string>
+    <string name="meds_empty">Nessun farmaco. Aggiungine uno per registrare le dosi e tenere il conto di quante ne restano.</string>
+    <string name="meds_add">Aggiungi farmaco</string>
+    <string name="meds_notice">Orari, dosi e scorte sono solo quelli che inserisci qui. Segui sempre le indicazioni del medico o del farmacista.</string>
+    <string name="dose_take">Presa</string>
+    <string name="dose_skip">Salta</string>
+    <string name="dose_not_taken">Non presa</string>
+    <string name="dose_taken_at">Presa alle %1$s</string>
+    <string name="dose_skipped">Saltata</string>
+    <string name="dose_undo">Annulla</string>
+    <string name="med_every_day">ogni giorno</string>
+    <string name="med_as_needed">Al bisogno</string>
+    <string name="med_take_now">Presa ora</string>
+    <string name="med_add_box">Aggiungi una confezione</string>
+    <string name="med_reorder">Sta per finire: è ora di riordinarlo</string>
+    <string name="med_left">Rimaste: %1$s</string>
+    <plurals name="med_units">
+        <item quantity="one">%1$d unità</item>
+        <item quantity="many">%1$d unità</item>
+        <item quantity="other">%1$d unità</item>
+    </plurals>
+    <plurals name="med_days_left">
+        <item quantity="one">circa %1$d giorno</item>
+        <item quantity="many">circa %1$d giorni</item>
+        <item quantity="other">circa %1$d giorni</item>
+    </plurals>
+    <string name="med_new_title">Nuovo farmaco</string>
+    <string name="med_edit_title">Modifica farmaco</string>
+    <string name="med_name">Nome</string>
+    <string name="med_name_error">Inserisci un nome, fino a 60 caratteri.</string>
+    <string name="med_units_per_box">Unità per confezione</string>
+    <string name="med_units_hint">Un\'unità è una compressa, capsula, bustina, spruzzo…</string>
+    <string name="med_units_per_box_error">Da 1 a 999.</string>
+    <string name="med_stock_now">Unità rimaste ora</string>
+    <string name="med_stock_error">Da 0 a 9999.</string>
+    <string name="med_reorder_days">Avvisami questo numero di giorni prima che finisca</string>
+    <string name="med_reorder_days_hint">Con 0 l\'avviso è spento.</string>
+    <string name="med_reorder_days_error">Da 0 a 60.</string>
+    <string name="med_times">Quando</string>
+    <string name="med_times_hint">Senza orari, il farmaco si prende solo al bisogno.</string>
+    <string name="med_times_error">Ogni orario ha bisogno di almeno un giorno, e lo stesso orario non può comparire due volte.</string>
+    <string name="med_add_time">Aggiungi un orario</string>
+    <string name="med_remove_time">Rimuovi questo orario</string>
+    <string name="med_units_less">Un\'unità in meno</string>
+    <string name="med_units_more">Un\'unità in più</string>
+    <string name="med_delete">Elimina farmaco</string>
+    <string name="med_delete_confirm_title">Eliminare questo farmaco?</string>
+    <string name="med_delete_confirm_body">Vengono eliminati anche i suoi orari e la registrazione delle dosi. Non si può annullare.</string>
 </resources>

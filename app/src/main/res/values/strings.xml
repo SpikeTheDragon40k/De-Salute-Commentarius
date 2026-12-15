@@ -248,4 +248,63 @@
     <string name="measure_fasting_glucose">fasting glucose</string>
     <string name="measure_blood_pressure">blood pressure and pulse</string>
     <string name="measure_weight">weight</string>
+
+    <plurals name="backup_restore_meds">
+        <item quantity="one">It also contains %1$d medication, which replaces the medications in the app.</item>
+        <item quantity="other">It also contains %1$d medications, which replace the medications in the app.</item>
+    </plurals>
+    <string name="backup_restore_no_meds">It contains no medications: any medications in the app are removed.</string>
+
+    <!-- Medications -->
+    <string name="meds_title">Medications</string>
+    <string name="meds_today">Today</string>
+    <string name="meds_today_none">No doses scheduled today.</string>
+    <string name="meds_unconfirmed">Not recorded</string>
+    <string name="meds_unconfirmed_hint">Doses from the last 7 days with nothing recorded, for example while the phone was off.</string>
+    <string name="meds_yours">Your medications</string>
+    <string name="meds_empty">No medications yet. Add one to record its doses and keep count of how many are left.</string>
+    <string name="meds_add">Add medication</string>
+    <string name="meds_notice">Times, doses and stock are only what you enter here. Always follow your doctor\'s or pharmacist\'s instructions.</string>
+    <string name="dose_take">Taken</string>
+    <string name="dose_skip">Skip</string>
+    <string name="dose_not_taken">Not taken</string>
+    <string name="dose_taken_at">Taken at %1$s</string>
+    <string name="dose_skipped">Skipped</string>
+    <string name="dose_undo">Undo</string>
+    <string name="med_every_day">every day</string>
+    <string name="med_as_needed">As needed</string>
+    <string name="med_take_now">Taken now</string>
+    <string name="med_add_box">Add a box</string>
+    <string name="med_reorder">Running low: time to reorder</string>
+    <string name="med_left">Left: %1$s</string>
+    <plurals name="med_units">
+        <item quantity="one">%1$d unit</item>
+        <item quantity="other">%1$d units</item>
+    </plurals>
+    <plurals name="med_days_left">
+        <item quantity="one">about %1$d day</item>
+        <item quantity="other">about %1$d days</item>
+    </plurals>
+    <string name="med_new_title">New medication</string>
+    <string name="med_edit_title">Edit medication</string>
+    <string name="med_name">Name</string>
+    <string name="med_name_error">Enter a name, up to 60 characters.</string>
+    <string name="med_units_per_box">Units per box</string>
+    <string name="med_units_hint">A unit is one pill, capsule, sachet, puff…</string>
+    <string name="med_units_per_box_error">From 1 to 999.</string>
+    <string name="med_stock_now">Units left now</string>
+    <string name="med_stock_error">From 0 to 9999.</string>
+    <string name="med_reorder_days">Warn me this many days before it runs out</string>
+    <string name="med_reorder_days_hint">0 turns the warning off.</string>
+    <string name="med_reorder_days_error">From 0 to 60.</string>
+    <string name="med_times">When</string>
+    <string name="med_times_hint">With no times, the medication is taken only as needed.</string>
+    <string name="med_times_error">Each time needs at least one day, and the same time can\'t be on the list twice.</string>
+    <string name="med_add_time">Add a time</string>
+    <string name="med_remove_time">Remove this time</string>
+    <string name="med_units_less">One unit less</string>
+    <string name="med_units_more">One unit more</string>
+    <string name="med_delete">Delete medication</string>
+    <string name="med_delete_confirm_title">Delete this medication?</string>
+    <string name="med_delete_confirm_body">Its schedule and the record of its doses are deleted too. This cannot be undone.</string>
 </resources>

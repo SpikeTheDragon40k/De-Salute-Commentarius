@@ -5,6 +5,7 @@ import android.content.Context
 import dev.spike.desalute.data.AppDatabase
 import dev.spike.desalute.data.AppSettings
 import dev.spike.desalute.data.EntryRepository
+import dev.spike.desalute.data.MedicationRepository
 import dev.spike.desalute.data.SettingsRepository
 import dev.spike.desalute.reminder.ReminderScheduler
 import dev.spike.desalute.security.AutoLock
@@ -59,7 +60,7 @@ class AppContainer(context: Context) {
         isDeviceSecure = { appContext.getSystemService(KeyguardManager::class.java).isDeviceSecure },
         openSession = { rawKey ->
             val db = AppDatabase.open(appContext, rawKey)
-            DatabaseSession(EntryRepository(db.entryDao()), closeDatabase = db::close)
+            DatabaseSession(EntryRepository(db.entryDao()), MedicationRepository(db.medicationDao()), closeDatabase = db::close)
         },
         isWrongKey = { t ->
             generateSequence(t) { it.cause }.any {

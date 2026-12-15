@@ -1,6 +1,7 @@
 package dev.spike.desalute.security
 
 import dev.spike.desalute.data.EntryRepository
+import dev.spike.desalute.data.MedicationRepository
 import androidx.lifecycle.ViewModelStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -54,6 +55,7 @@ class FakeSession : Session {
     var closed = false
     override val viewModelStore = ViewModelStore()
     override val entries: EntryRepository get() = error("not used in these tests")
+    override val medications: MedicationRepository get() = error("not used in these tests")
 
     override fun close() {
         closed = true

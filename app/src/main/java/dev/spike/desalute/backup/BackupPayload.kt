@@ -11,6 +11,12 @@ import dev.spike.desalute.data.GlucoseReading
 import dev.spike.desalute.data.ReminderFrequency
 import dev.spike.desalute.data.RequiredMeasure
 import dev.spike.desalute.data.Completeness
+import dev.spike.desalute.data.DoseLog
+import dev.spike.desalute.data.DoseStatus
+import dev.spike.desalute.data.Medication
+import dev.spike.desalute.data.MedicationTime
+import dev.spike.desalute.data.MedicationValidator
+import dev.spike.desalute.data.MedicationWithTimes
 import dev.spike.desalute.data.Weight
 import dev.spike.desalute.ui.theme.ThemeOption
 import java.time.DateTimeException
@@ -24,6 +30,10 @@ data class BackupPayload(
     val entries: List<EntryWithReadings>,
     /** Preferences to restore; first-run flags and the last-backup date are device-specific. */
     val settings: AppSettings,
+    /** Medications with their times; payload v4. Older backups have none. */
+    val medications: List<MedicationWithTimes> = emptyList(),
+    /** Doses taken or skipped, linked to [medications] by id; payload v4. */
+    val doseLogs: List<DoseLog> = emptyList(),
 )
 
 /**
@@ -34,8 +44,11 @@ object BackupCodec {
     /**
      * 2: blood pressure and pulse may be null, glucose readings of any type.
      * 3: optional weightGrams. Versions 1 and 2 still read (no weight).
+     * 4: medications and dose logs. Older versions read with none.
      */
-    const val PAYLOAD_VERSION = 3L
+    const val PAYLOAD_VERSION = 4L
+    private const val MAX_MEDICATIONS = 500
+    private const val MAX_DOSE_LOGS = 500_000
     private const val MAX_READINGS_PER_ENTRY = 20
 
     fun encode(p: BackupPayload): ByteArray = Json.write(
@@ -77,6 +90,31 @@ object BackupCodec {
                         .associate { (day, time) -> day.name to (time.toSecondOfDay() / 60).toLong() },
                     "autoLock" to s.autoLock.name,
                     "pdfName" to s.pdfName,
+                )
+            },
+            "medications" to p.medications.map { item ->
+                val m = item.medication
+                mapOf(
+                    "id" to m.id,
+                    "name" to m.name,
+                    "unitsPerBox" to m.unitsPerBox,
+                    "stock" to m.stock,
+                    "reorderDays" to m.reorderDays,
+                    "createdAt" to m.createdAt,
+                    "updatedAt" to m.updatedAt,
+                    "times" to item.times.sortedBy { it.minuteOfDay }.map { t ->
+                        mapOf("minuteOfDay" to t.minuteOfDay, "daysMask" to t.daysMask, "units" to t.units)
+                    },
+                )
+            },
+            "doseLogs" to p.doseLogs.map { l ->
+                mapOf(
+                    "medicationId" to l.medicationId,
+                    "scheduledAt" to l.scheduledAt,
+                    "at" to l.at,
+                    "zoneId" to l.zoneId,
+                    "status" to l.status.name,
+                    "units" to l.units,
                 )
             },
         ),
@@ -204,6 +242,67 @@ object BackupCodec {
             autoLock = AutoLockTimeout.entries.firstOrNull { it.name == s.string("autoLock") } ?: d.autoLock,
             pdfName = s.string("pdfName").take(80),
         )
-        return BackupPayload(createdAt = root.long("createdAt"), entries = entries, settings = settings)
+        val medications = (root["medications"] as? List<*>).orEmpty().map { raw ->
+            val m = raw as? Map<*, *> ?: invalid()
+            val times = (m["times"] as? List<*> ?: invalid()).map { r ->
+                val t = r as? Map<*, *> ?: invalid()
+                MedicationTime(minuteOfDay = t.int("minuteOfDay"), daysMask = t.int("daysMask"), units = t.int("units"))
+            }
+            val (valid, _) = MedicationValidator.validate(
+                MedicationValidator.Input(
+                    m.string("name"),
+                    m.int("unitsPerBox").toString(),
+                    m.int("stock").toString(),
+                    m.int("reorderDays").toString(),
+                    times,
+                ),
+            )
+            valid ?: invalid()
+            MedicationWithTimes(
+                Medication(
+                    id = m.long("id"),
+                    name = valid.name,
+                    unitsPerBox = valid.unitsPerBox,
+                    stock = valid.stock,
+                    reorderDays = valid.reorderDays,
+                    createdAt = m.long("createdAt"),
+                    updatedAt = m.long("updatedAt"),
+                ),
+                valid.times,
+            )
+        }
+        if (medications.size > MAX_MEDICATIONS) invalid()
+        val ids = medications.map { it.medication.id }.toSet()
+        if (ids.size != medications.size) invalid()
+        val doseLogs = (root["doseLogs"] as? List<*>).orEmpty().map { raw ->
+            val l = raw as? Map<*, *> ?: invalid()
+            val medicationId = l.long("medicationId")
+            if (medicationId !in ids) invalid()
+            val at = l.long("at")
+            if (at > latest || at < 0) invalid()
+            val scheduledAt = when (val v = l["scheduledAt"]) {
+                null -> null
+                is Long -> v
+                else -> invalid()
+            }
+            val zoneId = l.string("zoneId")
+            try {
+                ZoneId.of(zoneId)
+            } catch (_: DateTimeException) {
+                invalid()
+            }
+            val status = DoseStatus.entries.firstOrNull { it.name == l.string("status") } ?: invalid()
+            val units = l.int("units")
+            if (units !in 0..MedicationValidator.UNITS_PER_DOSE.last) invalid()
+            DoseLog(medicationId = medicationId, scheduledAt = scheduledAt, at = at, zoneId = zoneId, status = status, units = units)
+        }
+        if (doseLogs.size > MAX_DOSE_LOGS) invalid()
+        return BackupPayload(
+            createdAt = root.long("createdAt"),
+            entries = entries,
+            settings = settings,
+            medications = medications,
+            doseLogs = doseLogs,
+        )
     }
 }

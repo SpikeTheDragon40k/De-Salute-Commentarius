@@ -95,6 +95,11 @@ fun BackupSection(settings: AppSettings, viewModel: BackupViewModel, onBeforePic
             onDismissRequest = viewModel::cancelRestore,
             title = { Text(stringResource(R.string.backup_restore_confirm_title)) },
             text = {
+                val meds = if (preview.medicationCount > 0) {
+                    pluralStringResource(R.plurals.backup_restore_meds, preview.medicationCount, preview.medicationCount)
+                } else {
+                    stringResource(R.string.backup_restore_no_meds)
+                }
                 Text(
                     pluralStringResource(
                         R.plurals.backup_restore_confirm_body,
@@ -103,7 +108,7 @@ fun BackupSection(settings: AppSettings, viewModel: BackupViewModel, onBeforePic
                         day(preview.firstMeasuredAt),
                         day(preview.lastMeasuredAt),
                         day(preview.payload.createdAt),
-                    ),
+                    ) + "\n\n" + meds,
                 )
             },
             confirmButton = {
