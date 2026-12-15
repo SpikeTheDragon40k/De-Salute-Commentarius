@@ -1,6 +1,6 @@
 # Privacy policy
 
-*De Salute Commentarius — last updated 30 November 2026*
+*De Salute Commentarius — last updated 15 December 2026*
 
 🇮🇹 La versione italiana è più in basso.
 
@@ -11,8 +11,9 @@ There is no account, no analytics, no crash reporting and no advertising.
 
 ## What the app stores, and where
 
-- **Your entries** (glucose, blood pressure, pulse, weight, notes, dates) are stored only on your
-  phone, in a database encrypted with a key protected by the Android Keystore.
+- **Your entries** (glucose, blood pressure, pulse, weight, notes, dates) **and medications**
+  (names, schedules, units left, doses taken or skipped) are stored only on your phone, in a
+  database encrypted with a key protected by the Android Keystore.
 - **Your preferences** (reminder, theme, language, optional name for the PDF) are stored only on
   your phone, encrypted.
 - Nothing is stored anywhere else. The developers cannot see, access or recover your data.
@@ -59,8 +60,9 @@ niente. Nessun account, nessuna statistica d'uso, nessun report degli errori, ne
 
 ## Cosa conserva l'app e dove
 
-- **Le tue misurazioni** (glicemia, pressione, pulsazioni, peso, note, date) sono salvate solo sul
-  telefono, in un database cifrato con una chiave protetta dall'Android Keystore.
+- **Le tue misurazioni** (glicemia, pressione, pulsazioni, peso, note, date) **e i farmaci**
+  (nomi, orari, unità rimaste, dosi prese o saltate) sono salvati solo sul telefono, in un database
+  cifrato con una chiave protetta dall'Android Keystore.
 - **Le preferenze** (promemoria, tema, lingua, nome facoltativo sul PDF) sono salvate solo sul
   telefono, cifrate.
 - Nient'altro è salvato altrove. Gli sviluppatori non possono vedere, leggere o recuperare i tuoi

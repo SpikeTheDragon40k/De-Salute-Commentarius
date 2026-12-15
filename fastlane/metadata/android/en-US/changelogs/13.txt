@@ -1,0 +1,1 @@
+New: Medications. Add each medication with your own times, days and units per dose, record every dose as taken or skipped, and keep count of the units left, with a warning when it is time to reorder. Doses missed while the phone was off can be recorded afterwards. Backups now include medications. Dose reminders come in a later version.

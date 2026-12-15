@@ -18,6 +18,9 @@ italiano e in inglese.
   dormire, altro), pressione con pulsazioni, peso
 - Aggiunta, modifica ed eliminazione delle misurazioni, con controlli che intercettano gli errori
   di battitura
+- Farmaci: i tuoi orari per ciascuno (ore, giorni, unità per dose), ogni dose registrata come
+  presa o saltata, unità rimaste con un avviso quando è ora di riordinarlo. Le dosi degli ultimi
+  7 giorni senza registrazione, per esempio mentre il telefono era spento, si possono registrare dopo
 - Promemoria settimanale, nei giorni che scegli (es. lun, mer, ven) oppure ogni giorno, alla stessa
   ora o con un orario diverso per ogni giorno
 - Report PDF da mostrare al medico e CSV per un foglio di calcolo, condivisi con il menu di
@@ -80,12 +83,12 @@ mostrano un avviso finché non hai un backup, o se l'ultimo ha più di tre mesi.
   poi scegli una passphrase di almeno 12 caratteri. La passphrase non viene mai salvata: conservala
   in un posto sicuro.
 - **Ripristinare:** Impostazioni › Backup › Ripristina, scegli il file e inserisci la passphrase.
-  L'app mostra quante misurazioni contiene e sostituisce il diario attuale solo dopo la tua
-  conferma. Se la chiave è andata persa, crea un nuovo diario e ripristina lì il backup.
+  L'app mostra quante misurazioni e quanti farmaci contiene e sostituisce il diario e i farmaci
+  attuali solo dopo la tua conferma. Se la chiave è andata persa, crea un nuovo diario e ripristina lì il backup.
 
 Formato del file (`DSC1`): identificativo, versione, sale di 16 byte, numero di iterazioni
 PBKDF2-HMAC-SHA256 (600.000), IV di 12 byte, poi AES-256-GCM su un documento JSON con tutte le
-misurazioni e le preferenze. L'intestazione è autenticata, quindi un file modificato o troncato
+misurazioni, i farmaci, le dosi e le preferenze. L'intestazione è autenticata, quindi un file modificato o troncato
 viene rifiutato, e ogni valore viene ricontrollato durante il ripristino.
 
 ## Compilazione e release
@@ -99,6 +102,8 @@ Le istruzioni per compilare, verificare le dipendenze e pubblicare una release s
   non previene nulla. Gli intervalli di controllo (per esempio glicemia 20–600 mg/dL) servono solo a
   intercettare errori di battitura: non sono obiettivi medici, e un valore al loro interno non è
   "buono".
+- **Farmaci:** l'app ripete solo gli orari, le dosi e le scorte che inserisci. Non controlla dosi
+  né interazioni e non dà consigli. Segui sempre le indicazioni del medico o del farmacista.
 - **Fornita così com'è**, senza alcuna garanzia (GPL-3.0, sezioni 15–16). Controlla i valori che
   inserisci. Gli autori non rispondono di dati persi o errati.
 - **Senza un backup i dati non si possono recuperare** se il telefono viene perso o resettato o se

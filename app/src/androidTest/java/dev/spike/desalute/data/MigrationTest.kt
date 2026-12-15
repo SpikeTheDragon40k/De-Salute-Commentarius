@@ -90,6 +90,46 @@ class MigrationTest {
     }
 
     @Test
+    fun migrate3To4AddsEmptyMedicationTablesAndKeepsTheDiary() {
+        createV1()
+        helper.runMigrationsAndValidate(name, 3, true, MIGRATION_1_2, MIGRATION_2_3).close()
+        // Validates the new tables against app/schemas/.../4.json.
+        val db = helper.runMigrationsAndValidate(name, 4, true, MIGRATION_3_4)
+        db.query("SELECT COUNT(*) FROM entries").use { it.moveToFirst(); assertEquals(2, it.getInt(0)) }
+        db.query("SELECT COUNT(*) FROM glucose_readings").use { it.moveToFirst(); assertEquals(2, it.getInt(0)) }
+        db.query("SELECT COUNT(*) FROM medications").use { it.moveToFirst(); assertEquals(0, it.getInt(0)) }
+        db.execSQL("INSERT INTO medications VALUES (1, 'A', 20, 20, 7, 0, 0)")
+        db.execSQL("INSERT INTO medication_times VALUES (1, 1, 480, 127, 1)")
+        db.execSQL("INSERT INTO dose_logs VALUES (1, 1, 1000, 1000, 'UTC', 'TAKEN', 1)")
+        db.close()
+    }
+
+    @Test
+    fun migrate1To4InOneGo() {
+        createV1()
+        helper.runMigrationsAndValidate(name, 4, true, MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).close()
+    }
+
+    @Test
+    fun deletingAMedicationAfterMigrationRemovesItsTimesAndLogs() = runBlocking {
+        createV1()
+        val db = AppDatabase.open(context, key(), name)
+        val meds = MedicationRepository(db.medicationDao(), now = { 0L })
+        val id = meds.add(
+            Medication(name = "A", unitsPerBox = 20, stock = 20, reorderDays = 7, createdAt = 0, updatedAt = 0),
+            listOf(MedicationTime(minuteOfDay = 480, daysMask = DoseSlots.EVERY_DAY, units = 1)),
+        )
+        meds.record(DoseLog(medicationId = id, scheduledAt = 1000, at = 1000, zoneId = "UTC", status = DoseStatus.TAKEN, units = 1))
+        assertEquals(19, meds.get(id)!!.medication.stock)
+        meds.delete(id)
+        val sql = db.openHelper.readableDatabase
+        sql.query("SELECT COUNT(*) FROM medication_times").use { it.moveToFirst(); assertEquals(0, it.getInt(0)) }
+        sql.query("SELECT COUNT(*) FROM dose_logs").use { it.moveToFirst(); assertEquals(0, it.getInt(0)) }
+        assertEquals(2, EntryRepository(db.entryDao()).getAll().size)
+        db.close()
+    }
+
+    @Test
     fun appOpensMigratedDatabaseAndCascadeStillWorks() = runBlocking {
         createV1()
         val db = AppDatabase.open(context, key(), name)

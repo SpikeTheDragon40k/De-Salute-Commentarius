@@ -255,4 +255,60 @@
     <string name="measure_fasting_glucose">glucosum ieiunii</string>
     <string name="measure_blood_pressure">pressionem sanguinis et pulsum</string>
     <string name="measure_weight">pondus</string>
+
+    <plurals name="backup_restore_meds">
+        <item quantity="other">Medicamenta quoque continet: %1$d. Ea medicamenta quae in applicatione sunt substituunt.</item>
+    </plurals>
+    <string name="backup_restore_no_meds">Nulla medicamenta continet: medicamenta quae in applicatione sunt removentur.</string>
+
+    <!-- Medications -->
+    <string name="meds_title">Medicamenta</string>
+    <string name="meds_today">Hodie</string>
+    <string name="meds_today_none">Nulla dosis hodie constituta est.</string>
+    <string name="meds_unconfirmed">Non notatae</string>
+    <string name="meds_unconfirmed_hint">Doses septem dierum proximorum non notatae, exempli gratia dum telephonum exstinctum erat.</string>
+    <string name="meds_yours">Medicamenta tua</string>
+    <string name="meds_empty">Nullum adhuc medicamentum. Adde unum ut doses notes et quot supersint numeres.</string>
+    <string name="meds_add">Medicamentum adde</string>
+    <string name="meds_notice">Horae, doses et copiae ea tantum sunt quae hic inscribis. Semper praecepta medici aut pharmacopolae sequere.</string>
+    <string name="dose_take">Sumpta</string>
+    <string name="dose_skip">Omitte</string>
+    <string name="dose_not_taken">Non sumpta</string>
+    <string name="dose_taken_at">Sumpta hora %1$s</string>
+    <string name="dose_skipped">Omissa</string>
+    <string name="dose_undo">Revoca</string>
+    <string name="med_every_day">cotidie</string>
+    <string name="med_as_needed">Cum opus est</string>
+    <string name="med_take_now">Nunc sumpta</string>
+    <string name="med_add_box">Pyxidem adde</string>
+    <string name="med_reorder">Mox deficiet: tempus est iterum emendi</string>
+    <string name="med_left">Reliquae: %1$s</string>
+    <plurals name="med_units">
+        <item quantity="other">Unitates: %1$d</item>
+    </plurals>
+    <plurals name="med_days_left">
+        <item quantity="other">dies circiter %1$d</item>
+    </plurals>
+    <string name="med_new_title">Novum medicamentum</string>
+    <string name="med_edit_title">Medicamentum muta</string>
+    <string name="med_name">Nomen</string>
+    <string name="med_name_error">Nomen inscribe, usque ad sexaginta litteras.</string>
+    <string name="med_units_per_box">Unitates in pyxide</string>
+    <string name="med_units_hint">Unitas est una pilula, capsula, sacculus, aspersio…</string>
+    <string name="med_units_per_box_error">Ab 1 ad 999.</string>
+    <string name="med_stock_now">Unitates nunc reliquae</string>
+    <string name="med_stock_error">A 0 ad 9999.</string>
+    <string name="med_reorder_days">Me mone tot diebus antequam deficiat</string>
+    <string name="med_reorder_days_hint">Numerus 0 monitionem exstinguit.</string>
+    <string name="med_reorder_days_error">A 0 ad 60.</string>
+    <string name="med_times">Quando</string>
+    <string name="med_times_hint">Sine horis medicamentum tantum cum opus est sumitur.</string>
+    <string name="med_times_error">Quaeque hora saltem unum diem requirit, neque eadem hora bis in indice esse potest.</string>
+    <string name="med_add_time">Horam adde</string>
+    <string name="med_remove_time">Hanc horam remove</string>
+    <string name="med_units_less">Una unitas minus</string>
+    <string name="med_units_more">Una unitas plus</string>
+    <string name="med_delete">Medicamentum dele</string>
+    <string name="med_delete_confirm_title">Hoc medicamentum delere?</string>
+    <string name="med_delete_confirm_body">Horae eius et doses notatae etiam delentur. Hoc revocari non potest.</string>
 </resources>

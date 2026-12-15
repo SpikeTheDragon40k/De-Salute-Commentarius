@@ -7,9 +7,15 @@ import androidx.room.RoomDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 
-@Database(entities = [Entry::class, GlucoseReading::class], version = 3, exportSchema = true)
+@Database(
+    entities = [Entry::class, GlucoseReading::class, Medication::class, MedicationTime::class, DoseLog::class],
+    version = 4,
+    exportSchema = true,
+)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun entryDao(): EntryDao
+
+    abstract fun medicationDao(): MedicationDao
 
     companion object {
         const val NAME = "diary.db"

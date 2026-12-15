@@ -42,19 +42,21 @@ Full spec: https://claude.ai/artifact/Tp6MBeXc9esZtrehkLmyh4
 - `android.graphics.pdf.PdfDocument` for the PDF report; hand-written CSV writer.
 - Storage Access Framework for backup files; FileProvider + share sheet for exports.
 - Backup: `DSC1` format, AES-256-GCM, PBKDF2-HMAC-SHA256 with 600,000 iterations,
-  16-byte salt, 12-byte IV, JSON payload.
+  16-byte salt, 12-byte IV, JSON payload (v4: entries, settings, medications, dose logs; older
+  payloads read with no medications).
 
 ## Layout
 
 ```
 app/src/main/java/dev/spike/desalute/
   MainActivity.kt, AppContainer.kt
-  data/       Entry, EntryDao, AppDatabase, migrations, EntryRepository
+  data/       Entry, EntryDao, AppDatabase, migrations, EntryRepository,
+              Medication, MedicationDao, MedicationRepository, DoseSlots
   security/   KeystoreManager, DbKeyProvider, BiometricAuthenticator, LockState
   reminder/   ReminderScheduler, ReminderWorker, BootReceiver
   export/     PdfReportWriter, CsvWriter, ShareHelper
   backup/     BackupFormat, BackupCrypto, BackupManager
-  ui/         lock/, diary/, entry/, export/, settings/, onboarding/, theme/
+  ui/         lock/, diary/, entry/, export/, settings/, onboarding/, medication/, theme/
 app/schemas/  Room schema JSON (exportSchema = true)
 ```
 
@@ -76,6 +78,14 @@ app/schemas/  Room schema JSON (exportSchema = true)
   between the first Entry of any kind and the last completed week. Shown as muted rows in
   the diary and as "no entry" rows plus a count in the PDF. With nothing required there are no
   missed weeks and no "this week" card.
+- `Medication` (schema v4): name, unitsPerBox, stock (units left, never negative), reorderDays
+  (0 = no warning). `MedicationTime`: medicationId (FK, cascade), minuteOfDay, daysMask
+  (bit = `DayOfWeek.ordinal`), units. `DoseLog`: medicationId (FK, cascade), scheduledAt? (the slot
+  it answers; null = taken as needed), at, zoneId, status (`TAKEN`, `SKIPPED`), units (0 if skipped).
+  One log per slot; "taken" subtracts its units from the stock in the same transaction and undo
+  adds them back. Slots are computed (`DoseSlots`), never stored; unrecorded slots of the last
+  7 days are offered for recording afterwards. The app only repeats what the user enters: no dose
+  calculation, no interaction checks, no advice.
 - Settings (encrypted DataStore, `SettingsCodec` v5): required measurements, reminder frequency/days/times, language, theme, Romanus-unlocked flag, auto-lock,
   optional PDF name (empty by default), last backup date.
 

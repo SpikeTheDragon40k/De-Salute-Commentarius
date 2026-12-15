@@ -16,6 +16,9 @@ English and Italian.
 - Extra measurements at any time: any of glucose (fasting, before or after a meal, bedtime,
   other), blood pressure with pulse, and weight
 - Add, edit and delete entries, with checks that catch typos
+- Medications: your own schedule for each one (times, days, units per dose), each dose recorded
+  as taken or skipped, units left with a warning when it is time to reorder. Doses from the last
+  7 days with nothing recorded, for example while the phone was off, can be recorded afterwards
 - Reminder weekly, on the days you choose (e.g. Mon, Wed, Fri) or every day, at one time for all
   days or a different time per day
 - PDF report you can show your doctor and CSV for a spreadsheet, shared through Android's share
@@ -75,11 +78,12 @@ backup, or when the last one is older than three months.
   `desalute-backup-YYYY-MM-DD.dsc` (phone storage, a USB stick, a cloud app's folder), then pick a
   passphrase of at least 12 characters. The passphrase is never stored: keep it somewhere safe.
 - **Restore:** Settings › Backup › Restore, pick the file and enter its passphrase. The app shows
-  how many entries it contains and replaces the current diary only after you confirm. After a lost
+  how many entries and medications it contains and replaces the current diary and medications only
+  after you confirm. After a lost
   key, start a new diary and restore into it.
 
 File format (`DSC1`): magic, format version, 16-byte salt, PBKDF2-HMAC-SHA256 iteration count
-(600,000), 12-byte IV, then AES-256-GCM over a JSON document with all entries and preferences. The
+(600,000), 12-byte IV, then AES-256-GCM over a JSON document with all entries, medications, doses and preferences. The
 header is authenticated, so a changed or truncated file is rejected, and every value is checked
 again on restore.
 
@@ -137,6 +141,9 @@ kept as shipped) with F-Droid in mind.
 - **Not a medical device** and not a substitute for your doctor. The app does not diagnose,
   treat or prevent anything. The validation ranges (for example glucose 20–600 mg/dL) only catch
   typing mistakes; they are not medical targets, and values inside them are not "good".
+- **Medications:** the app only repeats the schedule, doses and stock you enter. It does not check
+  doses or interactions and gives no advice. Always follow your doctor's or pharmacist's
+  instructions.
 - **Provided as is**, without any warranty (GPL-3.0, sections 15–16). Check the values you enter.
   The authors accept no liability for lost or incorrect data.
 - **Without a backup, your data cannot be recovered** if the phone is lost or reset or its screen

@@ -10,6 +10,12 @@ import dev.spike.desalute.data.GlucoseReading
 import dev.spike.desalute.data.ReminderFrequency
 import dev.spike.desalute.data.RequiredMeasure
 import dev.spike.desalute.data.Completeness
+import dev.spike.desalute.data.DoseLog
+import dev.spike.desalute.data.DoseSlots
+import dev.spike.desalute.data.DoseStatus
+import dev.spike.desalute.data.Medication
+import dev.spike.desalute.data.MedicationTime
+import dev.spike.desalute.data.MedicationWithTimes
 import dev.spike.desalute.ui.theme.ThemeOption
 import java.time.DayOfWeek
 import java.time.LocalTime
@@ -96,7 +102,7 @@ class BackupCodecTest {
     @Test
     fun newerPayloadVersionIsRefused() {
         val good = String(BackupCodec.encode(payload()))
-        assertEquals(BackupException.Reason.UNSUPPORTED_VERSION, decodeText(good.replace("\"payloadVersion\":3", "\"payloadVersion\":4")))
+        assertEquals(BackupException.Reason.UNSUPPORTED_VERSION, decodeText(good.replace("\"payloadVersion\":4", "\"payloadVersion\":5")))
     }
 
     @Test
@@ -151,7 +157,7 @@ class BackupCodecTest {
     @Test
     fun version2BackupsRestoreWithoutWeight() {
         val v3 = String(BackupCodec.encode(payload(withWeight(null))))
-        val v2 = v3.replace("\"payloadVersion\":3", "\"payloadVersion\":2").replace(",\"weightGrams\":null", "")
+        val v2 = v3.replace("\"payloadVersion\":4", "\"payloadVersion\":2").replace(",\"weightGrams\":null", "")
         val back = BackupCodec.decode(v2.toByteArray(), now)
         assertEquals(null, back.entries.single().entry.weightGrams)
     }
@@ -202,5 +208,48 @@ class BackupCodecTest {
         assertEquals(ReminderFrequency.WEEKLY, restored.reminderFrequency)
         assertEquals(setOf(DayOfWeek.TUESDAY), restored.reminderDays)
         assertEquals(true, restored.sameTimeEveryDay)
+    }
+
+    private val med = MedicationWithTimes(
+        Medication(id = 4, name = "Medicine", unitsPerBox = 20, stock = 13, reorderDays = 7, createdAt = 10, updatedAt = 20),
+        listOf(MedicationTime(minuteOfDay = 480, daysMask = DoseSlots.EVERY_DAY, units = 2)),
+    )
+    private val dose = DoseLog(medicationId = 4, scheduledAt = 1_000, at = 1_060, zoneId = "Europe/Rome", status = DoseStatus.TAKEN, units = 2)
+
+    @Test
+    fun medicationsAndDosesTravelWithTheBackup() {
+        val p = BackupPayload(now, emptyList(), settings, listOf(med), listOf(dose, dose.copy(scheduledAt = null, status = DoseStatus.SKIPPED, units = 0)))
+        val back = roundTrip(p)
+        assertEquals(listOf(med.medication), back.medications.map { it.medication })
+        assertEquals(med.times.map { it.copy(id = 0, medicationId = 0) }, back.medications.single().times)
+        assertEquals(p.doseLogs, back.doseLogs)
+    }
+
+    @Test
+    fun olderBackupsHaveNoMedications() {
+        val json = String(BackupCodec.encode(BackupPayload(now, emptyList(), settings)))
+            .replace("\"payloadVersion\":4", "\"payloadVersion\":3")
+            .replace(",\"medications\":[]", "")
+            .replace(",\"doseLogs\":[]", "")
+        assertFalse(json.contains("medications"))
+        val back = BackupCodec.decode(json.toByteArray(), now)
+        assertEquals(emptyList<MedicationWithTimes>(), back.medications)
+        assertEquals(emptyList<DoseLog>(), back.doseLogs)
+    }
+
+    @Test
+    fun implausibleMedicationsOrDosesAreRejected() {
+        fun reason(p: BackupPayload) = assertThrows(BackupException::class.java) {
+            BackupCodec.decode(BackupCodec.encode(p), now)
+        }.reason
+        val bad = BackupException.Reason.INVALID_CONTENT
+        assertEquals(bad, reason(BackupPayload(now, emptyList(), settings, listOf(med.copy(medication = med.medication.copy(name = " "))))))
+        assertEquals(bad, reason(BackupPayload(now, emptyList(), settings, listOf(med.copy(medication = med.medication.copy(stock = -1))))))
+        assertEquals(bad, reason(BackupPayload(now, emptyList(), settings, listOf(med.copy(times = listOf(med.times[0].copy(daysMask = 0)))))))
+        // Two medications with the same id, or a dose of a medication that isn't there.
+        assertEquals(bad, reason(BackupPayload(now, emptyList(), settings, listOf(med, med))))
+        assertEquals(bad, reason(BackupPayload(now, emptyList(), settings, listOf(med), listOf(dose.copy(medicationId = 5)))))
+        assertEquals(bad, reason(BackupPayload(now, emptyList(), settings, listOf(med), listOf(dose.copy(at = now + 2 * 86_400_000L)))))
+        assertEquals(bad, reason(BackupPayload(now, emptyList(), settings, listOf(med), listOf(dose.copy(units = 21)))))
     }
 }

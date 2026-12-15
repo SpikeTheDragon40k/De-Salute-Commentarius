@@ -20,6 +20,10 @@ import dev.spike.desalute.ui.diary.DiaryScreen
 import dev.spike.desalute.ui.diary.DiaryViewModel
 import dev.spike.desalute.ui.entry.EntryScreen
 import dev.spike.desalute.ui.entry.EntryViewModel
+import dev.spike.desalute.ui.medication.MedicationEditScreen
+import dev.spike.desalute.ui.medication.MedicationEditViewModel
+import dev.spike.desalute.ui.medication.MedicationsScreen
+import dev.spike.desalute.ui.medication.MedicationsViewModel
 import dev.spike.desalute.backup.BackupManager
 import dev.spike.desalute.ui.components.AppLocales
 import dev.spike.desalute.ui.settings.BackupViewModel
@@ -34,10 +38,15 @@ object Routes {
     const val EXPORT = "export"
     const val LEGIO = "legio"
     const val LICENCES = "licences"
+    const val MEDICATIONS = "medications"
+    const val NEW_MEDICATION = "medication/new"
+    const val EDIT_MEDICATION = "medication/{id}"
     const val NEW_ENTRY = "entry/new"
     const val EDIT_ENTRY = "entry/{id}"
 
     fun editEntry(id: Long) = "entry/$id"
+
+    fun editMedication(id: Long) = "medication/$id"
 }
 
 @Composable
@@ -59,6 +68,7 @@ fun AppNavHost(container: AppContainer, session: Session) {
                 onOpenEntry = { navController.navigate(Routes.editEntry(it)) },
                 onOpenSettings = { navController.navigate(Routes.SETTINGS) },
                 onOpenExport = { navController.navigate(Routes.EXPORT) },
+                onOpenMedications = { navController.navigate(Routes.MEDICATIONS) },
                 onOpenLegio = { navController.navigate(Routes.LEGIO) },
             )
         }
@@ -101,7 +111,7 @@ fun AppNavHost(container: AppContainer, session: Session) {
             val backupVm: BackupViewModel = viewModel(
                 factory = BackupViewModel.factory(
                     container.appContext as android.app.Application,
-                    BackupManager(session.entries, container.settings, container.clock),
+                    BackupManager(session.entries, session.medications, container.settings, container.clock),
                     onRestored = { restored ->
                         AppLocales.apply(container.appContext, restored.language)
                         container.appScope.launch { container.reminderScheduler.sync() }
@@ -115,6 +125,27 @@ fun AppNavHost(container: AppContainer, session: Session) {
                 onOpenLicences = { navController.navigate(Routes.LICENCES) },
                 onBack = { navController.popBackStack() },
             )
+        }
+        composable(Routes.MEDICATIONS) {
+            val vm: MedicationsViewModel = viewModel(factory = MedicationsViewModel.factory(session.medications, container.clock))
+            MedicationsScreen(
+                viewModel = vm,
+                onAdd = { navController.navigate(Routes.NEW_MEDICATION) },
+                onEdit = { navController.navigate(Routes.editMedication(it)) },
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable(Routes.NEW_MEDICATION) {
+            val vm: MedicationEditViewModel = viewModel(factory = MedicationEditViewModel.factory(session.medications, null))
+            MedicationEditScreen(vm, onClose = { navController.popBackStack() })
+        }
+        composable(
+            Routes.EDIT_MEDICATION,
+            arguments = listOf(navArgument("id") { type = NavType.LongType }),
+        ) { backStackEntry ->
+            val id = backStackEntry.arguments?.getLong("id")
+            val vm: MedicationEditViewModel = viewModel(factory = MedicationEditViewModel.factory(session.medications, id))
+            MedicationEditScreen(vm, onClose = { navController.popBackStack() })
         }
         composable(Routes.LICENCES) {
             LicencesScreen(onBack = { navController.popBackStack() })

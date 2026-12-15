@@ -1,0 +1,1 @@
+Novità: Farmaci. Aggiungi ogni farmaco con i tuoi orari, giorni e unità per dose, registra ogni dose come presa o saltata e tieni il conto delle unità rimaste, con un avviso quando è ora di riordinarlo. Le dosi perse a telefono spento si possono registrare dopo. I backup ora includono i farmaci. I promemoria delle dosi arrivano in una prossima versione.
