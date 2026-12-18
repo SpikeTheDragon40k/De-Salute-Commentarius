@@ -64,6 +64,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -75,6 +78,7 @@ import dev.spike.desalute.R
 import dev.spike.desalute.data.StockBoxes
 import dev.spike.desalute.data.StockView
 import kotlin.math.min
+import kotlin.random.Random
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -148,7 +152,14 @@ private fun StockList(rows: List<MedicationRow>, onEdit: (Long) -> Unit, modifie
             Card(Modifier.fillMaxWidth().clickable { onEdit(m.id) }) {
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Canvas(Modifier.size(40.dp, 44.dp)) {
-                        drawPile(boxes, boxColor(m.name, dark), emptyColor = outline, plain = true)
+                        val w = 26.dp.toPx()
+                        val h = 32.dp.toPx()
+                        val left = 4.dp.toPx()
+                        if (boxes.total == 0) {
+                            drawEmptyBox(left, size.height - 2.dp.toPx(), w, h, outline)
+                        } else {
+                            drawBox(left, size.height - 2.dp.toPx(), w, h, boxColor(m.name, dark), boxes.hasOpen)
+                        }
                     }
                     Spacer(Modifier.width(16.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -173,6 +184,26 @@ private fun StockList(rows: List<MedicationRow>, onEdit: (Long) -> Unit, modifie
 
 private val PILE_WIDTH = 92.dp
 private val PILE_HEIGHT = 118.dp
+
+/** A pile with three or more boxes takes two places on the shelf, so they can spread out. */
+private fun slotsFor(row: MedicationRow, perShelf: Int): Int =
+    if (StockBoxes.of(row.item.medication).total >= 3) min(2, perShelf) else 1
+
+/** Fills shelves left to right, starting a new shelf when the next pile doesn't fit. */
+private fun packShelves(rows: List<MedicationRow>, perShelf: Int): List<List<MedicationRow>> {
+    val shelves = mutableListOf<MutableList<MedicationRow>>()
+    var used = perShelf
+    for (row in rows) {
+        val slots = slotsFor(row, perShelf)
+        if (used + slots > perShelf) {
+            shelves += mutableListOf<MedicationRow>()
+            used = 0
+        }
+        shelves.last() += row
+        used += slots
+    }
+    return shelves
+}
 
 @Composable
 private fun ShelfView(rows: List<MedicationRow>, onEdit: (Long) -> Unit, modifier: Modifier) {
@@ -206,12 +237,13 @@ private fun ShelfView(rows: List<MedicationRow>, onEdit: (Long) -> Unit, modifie
             ) {
                 val perShelf = (maxWidth / PILE_WIDTH).toInt().coerceAtLeast(1)
                 Column(Modifier.padding(top = 12.dp)) {
-                    rows.chunked(perShelf).forEach { shelf ->
+                    packShelves(rows, perShelf).forEach { shelf ->
+                        val free = perShelf - shelf.sumOf { slotsFor(it, perShelf) }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                            shelf.forEach { row -> Pile(row, dark, onEdit) }
-                            repeat(perShelf - shelf.size) { Spacer(Modifier.width(PILE_WIDTH)) }
+                            shelf.forEach { row -> Pile(row, slotsFor(row, perShelf), dark, onEdit) }
+                            if (free > 0) Spacer(Modifier.width(PILE_WIDTH * free))
                         }
-                        Plank(shelf, perShelf, wood, frame, labelColor)
+                        Plank(shelf, perShelf, free, wood, frame, labelColor)
                     }
                 }
             }
@@ -226,8 +258,54 @@ private fun ShelfView(rows: List<MedicationRow>, onEdit: (Long) -> Unit, modifie
     }
 }
 
+/**
+ * Where one box goes in a pile, in dp from the pile's bottom-left corner: [x] is the left edge of
+ * the front face, [lift] how far its bottom sits above the shelf, [rot] a small tilt in degrees.
+ */
+private data class Placed(
+    val x: Float,
+    val lift: Float,
+    val w: Float,
+    val h: Float,
+    val rot: Float,
+    val open: Boolean = false,
+    val label: Boolean = false,
+)
+
+/**
+ * A slightly untidy pile, the way boxes end up in a real cabinet: the front box (the open one,
+ * if any) a little crooked, a couple standing behind it out of line, the rest lying in a loose
+ * stack and maybe one leaning against it. [seed] keeps each medication's pile the same every time.
+ */
+private fun arrange(boxes: StockBoxes, wide: Boolean, seed: Long): List<Placed> {
+    if (boxes.total == 0) return emptyList()
+    val rnd = Random(seed)
+    fun jitter(max: Float) = (rnd.nextFloat() * 2 - 1) * max
+    val out = mutableListOf<Placed>()
+    val frontX = if (wide) 10f + jitter(4f) else 14f + jitter(5f)
+    val front = Placed(frontX, 0f, 52f, 66f, jitter(3f), open = boxes.hasOpen, label = true)
+    var extra = boxes.total - 1
+    // Standing behind the front box: up and to the right, never quite in line.
+    val behind = if (wide) rnd.nextInt(0, min(2, extra - 1).coerceAtLeast(0) + 1) else min(1, extra)
+    for (i in behind downTo 1) {
+        out += Placed(frontX + i * 9f + jitter(3f), i * 5f, 52f, 66f + jitter(4f), jitter(4f))
+    }
+    extra -= behind
+    if (wide && extra > 0) {
+        val lying = min(3, extra)
+        val stackX = 76f + jitter(4f)
+        val stack = (0 until lying).map { i -> Placed(stackX + jitter(6f), i * 21f, 64f, 21f, jitter(2.5f), label = true) }
+        extra -= lying
+        // One more leaning on the stack, top tilted towards it.
+        if (extra > 0) out += Placed(stackX + 68f + jitter(2f), 0f, 30f, 58f, -9f - rnd.nextFloat() * 5f)
+        out += stack
+    }
+    out += front
+    return out
+}
+
 @Composable
-private fun Pile(row: MedicationRow, dark: Boolean, onEdit: (Long) -> Unit) {
+private fun Pile(row: MedicationRow, slots: Int, dark: Boolean, onEdit: (Long) -> Unit) {
     val m = row.item.medication
     val boxes = StockBoxes.of(m)
     val measurer = rememberTextMeasurer()
@@ -235,44 +313,69 @@ private fun Pile(row: MedicationRow, dark: Boolean, onEdit: (Long) -> Unit) {
     val textColor = if (color.luminance() > 0.45f) Color(0xFF1C1B1F) else Color(0xFFF4EFF4)
     val empty = MaterialTheme.colorScheme.outline
     val description = "${m.name}: ${boxesText(boxes)}"
-    val nameStyle = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Medium, color = textColor, textAlign = TextAlign.Center, lineHeight = 13.sp)
+    val nameStyle = TextStyle(fontWeight = FontWeight.Medium, color = textColor, textAlign = TextAlign.Center)
     val emptyStyle = nameStyle.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
-    val badgeBack = MaterialTheme.colorScheme.secondaryContainer
-    val badgeStyle = TextStyle(fontSize = 10.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSecondaryContainer)
+    val placed = remember(boxes, slots, m.id) { arrange(boxes, wide = slots > 1, seed = m.id * 7919 + 17) }
     Canvas(
         Modifier
-            .size(PILE_WIDTH, PILE_HEIGHT)
+            .size(PILE_WIDTH * slots, PILE_HEIGHT)
             .clickable(role = Role.Button) { onEdit(m.id) }
             .semantics { contentDescription = description },
     ) {
-        val front = drawPile(boxes, color, emptyColor = empty)
-        // The name on the front box, wrapped and cut to fit.
-        val pad = 4.dp.toPx()
-        val layout = measurer.measure(
-            m.name,
-            style = if (boxes.total == 0) emptyStyle else nameStyle,
-            overflow = TextOverflow.Ellipsis,
-            maxLines = 4,
-            constraints = Constraints(maxWidth = (front.width - 2 * pad).toInt().coerceAtLeast(1), maxHeight = (front.height - 2 * pad).toInt().coerceAtLeast(1)),
-        )
-        drawText(
-            layout,
-            topLeft = Offset(front.left + (front.width - layout.size.width) / 2, front.top + (front.height - layout.size.height) / 2),
-        )
-        // Piles show at most four boxes: the badge gives the real count.
-        if (boxes.total > 1) {
-            val badge = measurer.measure("×${boxes.total}", style = badgeStyle)
-            val r = maxOf(badge.size.width, badge.size.height) / 2f + 3.dp.toPx()
-            val c = Offset(front.left + r * 0.6f, front.top + front.height - r * 0.6f)
-            drawCircle(badgeBack, r, c)
-            drawText(badge, topLeft = Offset(c.x - badge.size.width / 2f, c.y - badge.size.height / 2f))
+        val bottom = size.height - 2.dp.toPx()
+        if (placed.isEmpty()) {
+            val w = 52.dp.toPx()
+            val h = 66.dp.toPx()
+            val left = (size.width - w) / 2
+            drawEmptyBox(left, bottom, w, h, empty)
+            val name = fitName(measurer, m.name, emptyStyle, (w - 6.dp.toPx()).toInt(), (h - 6.dp.toPx()).toInt(), 4, 12f)
+            drawText(name, topLeft = Offset(left + (w - name.size.width) / 2, bottom - h + (h - name.size.height) / 2))
+            return@Canvas
+        }
+        for (p in placed) {
+            val w = p.w.dp.toPx()
+            val h = p.h.dp.toPx()
+            val left = p.x.dp.toPx()
+            val b = bottom - p.lift.dp.toPx()
+            // Tilt around the corner the box rests on, so it never sinks into the shelf.
+            val pivot = if (p.rot >= 0) Offset(left + w, b) else Offset(left, b)
+            rotate(p.rot, pivot) {
+                drawBox(left, b, w, h, color, p.open)
+                if (p.label) {
+                    val pad = 3.dp.toPx()
+                    val lines = if (h > w) 4 else 1
+                    val name = fitName(measurer, m.name, nameStyle, (w - 2 * pad).toInt(), (h - 2 * pad).toInt(), lines, if (lines == 1) 9f else 12f)
+                    drawText(name, topLeft = Offset(left + (w - name.size.width) / 2, b - h + (h - name.size.height) / 2))
+                }
+            }
         }
     }
 }
 
-/** The shelf board under a row of piles, with each pile's units written on its edge. */
+/**
+ * The largest size (from [largest] sp down to 7 sp) at which the name fits without breaking a
+ * word; very long words are cut with an ellipsis at the smallest size.
+ */
+private fun fitName(measurer: TextMeasurer, name: String, style: TextStyle, maxW: Int, maxH: Int, maxLines: Int, largest: Float): TextLayoutResult {
+    val constraints = Constraints(maxWidth = maxW.coerceAtLeast(1), maxHeight = maxH.coerceAtLeast(1))
+    val words = name.trim().split(Regex("\\s+"))
+    var size = largest
+    while (size >= 7f) {
+        val s = style.copy(fontSize = size.sp, lineHeight = (size + 2f).sp)
+        val widest = words.maxOf { measurer.measure(it, s, softWrap = false, maxLines = 1).size.width }
+        if (widest <= maxW) {
+            val layout = measurer.measure(name, s, overflow = TextOverflow.Ellipsis, maxLines = maxLines, constraints = constraints)
+            if (!layout.hasVisualOverflow) return layout
+        }
+        size -= 1f
+    }
+    val s = style.copy(fontSize = 7.sp, lineHeight = 9.sp)
+    return measurer.measure(name, s, overflow = TextOverflow.Ellipsis, maxLines = maxLines, constraints = constraints)
+}
+
+/** The shelf board under a row of piles, with each pile's count and units written on its edge. */
 @Composable
-private fun Plank(shelf: List<MedicationRow>, perShelf: Int, wood: Color, frame: Color, labelColor: Color) {
+private fun Plank(shelf: List<MedicationRow>, perShelf: Int, free: Int, wood: Color, frame: Color, labelColor: Color) {
     Box(Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
         Canvas(Modifier.matchParentSize()) {
             val depth = 8.dp.toPx()
@@ -288,16 +391,19 @@ private fun Plank(shelf: List<MedicationRow>, perShelf: Int, wood: Color, frame:
         Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
             shelf.forEach { row ->
                 val stock = row.item.medication.stock
+                val units = pluralStringResource(R.plurals.med_units, stock, stock)
+                val total = StockBoxes.of(row.item.medication).total
                 Text(
-                    pluralStringResource(R.plurals.med_units, stock, stock),
+                    if (total > 1) stringResource(R.string.stock_shelf_label, total, units) else units,
                     style = MaterialTheme.typography.labelSmall,
                     color = labelColor,
                     textAlign = TextAlign.Center,
                     maxLines = 1,
-                    modifier = Modifier.width(PILE_WIDTH),
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.width(PILE_WIDTH * slotsFor(row, perShelf)),
                 )
             }
-            repeat(perShelf - shelf.size) { Spacer(Modifier.width(PILE_WIDTH)) }
+            if (free > 0) Spacer(Modifier.width(PILE_WIDTH * free))
         }
     }
 }
@@ -360,75 +466,53 @@ private fun Color.shade(f: Float) = Color(red * f, green * f, blue * f, alpha)
 
 private fun Color.tint(f: Float) = Color(red + (1 - red) * f, green + (1 - green) * f, blue + (1 - blue) * f, alpha)
 
-/** Front face of the frontmost box, for the label. */
-private data class FrontFace(val left: Float, val top: Float, val width: Float, val height: Float)
-
 /**
- * Draws up to four boxes standing one behind the other (2.5D: front, top and side faces), the
- * open one in front with its lid up. An empty stock is a dashed outline.
+ * One box in 2.5D: front face from [left] to left + [w], standing on [bottom], with its top and
+ * right side drawn in perspective. An open box is lighter, shows its inside and has the lid up.
  */
-private fun DrawScope.drawPile(
-    boxes: StockBoxes,
-    color: Color,
-    emptyColor: Color,
-    plain: Boolean = false,
-): FrontFace {
-    val scale = if (plain) size.width / PILE_WIDTH.toPx() * 1.25f else 1f
-    val visible = min(boxes.total, 4)
-    val step = 7.dp.toPx() * scale
-    val depth = 10.dp.toPx() * scale
+private fun DrawScope.drawBox(left: Float, bottom: Float, w: Float, h: Float, color: Color, open: Boolean) {
+    val depth = min(10.dp.toPx(), min(w, h) * 0.35f)
     val dx = depth * 0.75f
     val dy = depth * 0.6f
-    val backShift = (visible - 1).coerceAtLeast(0) * step
-    val w = min(size.width - dx - backShift - 2.dp.toPx(), 64.dp.toPx() * scale)
-    val lid = if (boxes.hasOpen) 12.dp.toPx() * scale else 0f
-    val h = min(size.height - dy - backShift - lid - 2.dp.toPx(), 80.dp.toPx() * scale)
-    val baseLeft = (size.width - w - dx - backShift) / 2
-    val bottom = size.height - 2.dp.toPx()
-    if (visible == 0) {
-        val dash = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))
-        val box = Path().apply {
-            moveTo(baseLeft, bottom); lineTo(baseLeft, bottom - h); lineTo(baseLeft + dx, bottom - h - dy)
-            lineTo(baseLeft + w + dx, bottom - h - dy); lineTo(baseLeft + w + dx, bottom - dy); lineTo(baseLeft + w, bottom); close()
-            moveTo(baseLeft, bottom - h); lineTo(baseLeft + w, bottom - h); lineTo(baseLeft + w, bottom)
-            moveTo(baseLeft + w, bottom - h); lineTo(baseLeft + w + dx, bottom - h - dy)
-        }
-        drawPath(box, emptyColor, style = Stroke(1.5.dp.toPx(), pathEffect = dash))
-        return FrontFace(baseLeft, bottom - h, w, h)
-    }
+    val lid = min(10.dp.toPx(), h * 0.2f)
+    val body = if (open) color.tint(0.35f) else color
     val edge = color.shade(0.55f)
-    var face = FrontFace(0f, 0f, 0f, 0f)
-    // Back to front: each box further back sits up and to the right.
-    for (i in visible - 1 downTo 0) {
-        val left = baseLeft + i * step
-        val b = bottom - i * step * 0.55f
-        val front = i == 0
-        val open = front && boxes.hasOpen
-        val body = if (open) color.tint(0.35f) else color
-        val sidePath = Path().apply {
-            moveTo(left + w, b); lineTo(left + w + dx, b - dy); lineTo(left + w + dx, b - h - dy); lineTo(left + w, b - h); close()
-        }
-        drawPath(sidePath, body.shade(0.78f))
-        drawPath(sidePath, edge, style = Stroke(1.dp.toPx()))
-        val topPath = Path().apply {
-            moveTo(left, b - h); lineTo(left + w, b - h); lineTo(left + w + dx, b - h - dy); lineTo(left + dx, b - h - dy); close()
-        }
-        if (open) {
-            // Inside of the open box, then the lid standing up from the back edge.
-            drawPath(topPath, body.shade(0.45f))
-            val lidPath = Path().apply {
-                moveTo(left + dx, b - h - dy); lineTo(left + w + dx, b - h - dy)
-                lineTo(left + w + dx * 0.6f, b - h - dy - lid); lineTo(left + dx * 0.6f, b - h - dy - lid); close()
-            }
-            drawPath(lidPath, body.tint(0.2f))
-            drawPath(lidPath, edge, style = Stroke(1.dp.toPx()))
-        } else {
-            drawPath(topPath, body.tint(0.3f))
-        }
-        drawPath(topPath, edge, style = Stroke(1.dp.toPx()))
-        drawRect(body, Offset(left, b - h), Size(w, h))
-        drawRect(edge, Offset(left, b - h), Size(w, h), style = Stroke(1.dp.toPx()))
-        if (front) face = FrontFace(left, b - h, w, h)
+    val line = Stroke(1.dp.toPx())
+    val top = bottom - h
+    val side = Path().apply {
+        moveTo(left + w, bottom); lineTo(left + w + dx, bottom - dy); lineTo(left + w + dx, top - dy); lineTo(left + w, top); close()
     }
-    return face
+    drawPath(side, body.shade(0.78f))
+    drawPath(side, edge, style = line)
+    val topFace = Path().apply {
+        moveTo(left, top); lineTo(left + w, top); lineTo(left + w + dx, top - dy); lineTo(left + dx, top - dy); close()
+    }
+    if (open) {
+        drawPath(topFace, body.shade(0.45f))
+        val lidPath = Path().apply {
+            moveTo(left + dx, top - dy); lineTo(left + w + dx, top - dy)
+            lineTo(left + w + dx * 0.6f, top - dy - lid); lineTo(left + dx * 0.6f, top - dy - lid); close()
+        }
+        drawPath(lidPath, body.tint(0.2f))
+        drawPath(lidPath, edge, style = line)
+    } else {
+        drawPath(topFace, body.tint(0.3f))
+    }
+    drawPath(topFace, edge, style = line)
+    drawRect(body, Offset(left, top), Size(w, h))
+    drawRect(edge, Offset(left, top), Size(w, h), style = line)
+}
+
+/** A dashed outline where a medication's boxes would be: its stock is empty. */
+private fun DrawScope.drawEmptyBox(left: Float, bottom: Float, w: Float, h: Float, color: Color) {
+    val dx = 7.5.dp.toPx()
+    val dy = 6.dp.toPx()
+    val dash = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))
+    val box = Path().apply {
+        moveTo(left, bottom); lineTo(left, bottom - h); lineTo(left + dx, bottom - h - dy)
+        lineTo(left + w + dx, bottom - h - dy); lineTo(left + w + dx, bottom - dy); lineTo(left + w, bottom); close()
+        moveTo(left, bottom - h); lineTo(left + w, bottom - h); lineTo(left + w, bottom)
+        moveTo(left + w, bottom - h); lineTo(left + w + dx, bottom - h - dy)
+    }
+    drawPath(box, color, style = Stroke(1.5.dp.toPx(), pathEffect = dash))
 }

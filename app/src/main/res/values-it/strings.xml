@@ -291,6 +291,7 @@
         <item quantity="other">%1$d scatole piene</item>
     </plurals>
     <string name="stock_open_box">1 aperta (%1$d su %2$d)</string>
+    <string name="stock_shelf_label">×%1$d · %2$s</string>
     <string name="stock_no_boxes">Nessuna scatola</string>
     <string name="stock_tap_hint">Tocca una scatola per modificare il farmaco.</string>
     <string name="stock_view_setting">Mostra le scatole in casa come</string>

@@ -292,6 +292,7 @@
         <item quantity="other">%1$d full boxes</item>
     </plurals>
     <string name="stock_open_box">1 open (%1$d of %2$d)</string>
+    <string name="stock_shelf_label">×%1$d · %2$s</string>
     <string name="stock_no_boxes">No boxes</string>
     <string name="stock_tap_hint">Tap a box to edit the medication.</string>
     <string name="stock_view_setting">Show boxes on hand as</string>
