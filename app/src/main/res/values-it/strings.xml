@@ -273,6 +273,30 @@
     <string name="med_add_box">Aggiungi una confezione</string>
     <string name="med_reorder">Sta per finire: è ora di riordinarlo</string>
     <string name="med_left">Rimaste: %1$s</string>
+    <string name="stock_title">Scatole in casa</string>
+    <string name="stock_totals">%1$s · %2$s</string>
+    <plurals name="stock_medications">
+        <item quantity="one">%1$d farmaco</item>
+        <item quantity="many">%1$d farmaci</item>
+        <item quantity="other">%1$d farmaci</item>
+    </plurals>
+    <plurals name="stock_boxes">
+        <item quantity="one">%1$d scatola</item>
+        <item quantity="many">%1$d scatole</item>
+        <item quantity="other">%1$d scatole</item>
+    </plurals>
+    <plurals name="stock_full_boxes">
+        <item quantity="one">%1$d scatola piena</item>
+        <item quantity="many">%1$d scatole piene</item>
+        <item quantity="other">%1$d scatole piene</item>
+    </plurals>
+    <string name="stock_open_box">1 aperta (%1$d su %2$d)</string>
+    <string name="stock_shelf_label">×%1$d · %2$s</string>
+    <string name="stock_no_boxes">Nessuna scatola</string>
+    <string name="stock_tap_hint">Tocca una scatola per modificare il farmaco.</string>
+    <string name="stock_view_setting">Mostra le scatole in casa come</string>
+    <string name="stock_view_list">Elenco</string>
+    <string name="stock_view_shelf">Mensole di un armadietto</string>
     <plurals name="med_units">
         <item quantity="one">%1$d unità</item>
         <item quantity="many">%1$d unità</item>

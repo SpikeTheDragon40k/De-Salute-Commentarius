@@ -50,6 +50,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.spike.desalute.R
 import dev.spike.desalute.data.AppLanguage
 import dev.spike.desalute.data.AutoLockTimeout
+import dev.spike.desalute.data.StockView
 import dev.spike.desalute.reminder.ReminderNotifications
 import dev.spike.desalute.ui.theme.ThemeOption
 
@@ -71,6 +72,11 @@ private fun AppLanguage.labelRes(): Int = when (this) {
 }
 
 @StringRes
+private fun StockView.labelRes(): Int = when (this) {
+    StockView.LIST -> R.string.stock_view_list
+    StockView.SHELF -> R.string.stock_view_shelf
+}
+
 private fun AutoLockTimeout.labelRes(): Int = when (this) {
     AutoLockTimeout.IMMEDIATELY -> R.string.autolock_immediately
     AutoLockTimeout.ONE_MINUTE -> R.string.autolock_one_minute
@@ -225,6 +231,13 @@ fun SettingsScreen(
                     }) { Text(stringResource(R.string.reminder_open_notification_settings)) }
                 }
             }
+
+            Text(
+                text = stringResource(R.string.stock_view_setting),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
+            )
+            RadioGroup(StockView.entries, s.stockView, { it.labelRes() }, viewModel::selectStockView)
 
             HorizontalDivider(Modifier.padding(vertical = 16.dp))
 

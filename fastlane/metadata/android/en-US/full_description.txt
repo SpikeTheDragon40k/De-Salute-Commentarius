@@ -8,6 +8,7 @@
 <li>Glucose (fasting, before or after a meal, bedtime, other), blood pressure with pulse, and weight</li>
 <li>Edit and delete entries, with checks that catch typing mistakes</li>
 <li>Medications with your own schedule: record each dose as taken or skipped, count the units left and see when it is time to reorder</li>
+<li>Boxes on hand: a list, or shelves in a cabinet with each box labelled</li>
 <li>On-time medication reminders that only bring you back to the app; medication names stay hidden unless you choose to show them</li>
 <li>Reminder weekly, on the days you choose or every day, at one time or a different time per day</li>
 <li>PDF report you can show your doctor and CSV for a spreadsheet, optionally with your medication doses</li>

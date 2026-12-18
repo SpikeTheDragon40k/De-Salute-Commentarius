@@ -10,6 +10,9 @@ enum class AppLanguage { SYSTEM, ENGLISH, ITALIAN, LATIN }
 /** How often the reminder fires. Stored by name: never rename a constant. */
 enum class ReminderFrequency { WEEKLY, CHOSEN_DAYS, DAILY }
 
+/** How the stock summary shows the boxes. Stored by name: never rename a constant. */
+enum class StockView { LIST, SHELF }
+
 enum class AutoLockTimeout(val millis: Long) {
     IMMEDIATELY(0),
     ONE_MINUTE(60_000),
@@ -54,4 +57,6 @@ data class AppSettings(
     val doseReminders: Boolean = true,
     /** Show medication names in dose notifications; off = a generic text until unlocked. */
     val doseShowNames: Boolean = false,
+    /** Settings format version 7: list or shelf for the stock summary. */
+    val stockView: StockView = StockView.LIST,
 )

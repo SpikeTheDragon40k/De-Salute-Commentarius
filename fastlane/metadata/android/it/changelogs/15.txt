@@ -1,0 +1,1 @@
+Versione 2.1: scatole in casa. Un nuovo riepilogo, dall'icona a mensole nella schermata dei farmaci, mostra le scatole che hai di ogni farmaco: quelle piene e quella aperta con le unità rimaste. Nelle Impostazioni scegli un semplice elenco o le mensole di un armadietto, con le ante che si aprono e il nome del farmaco su ogni scatola. I backup conservano la scelta.

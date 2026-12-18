@@ -68,6 +68,7 @@ fun MedicationsScreen(
     onEdit: (Long) -> Unit,
     onBack: () -> Unit,
     doseReminders: Boolean = true,
+    onOpenStock: () -> Unit = {},
 ) {
     val ui by viewModel.ui.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -85,6 +86,11 @@ fun MedicationsScreen(
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(painterResource(R.drawable.ic_arrow_back), stringResource(R.string.nav_back))
+                    }
+                },
+                actions = {
+                    IconButton(onClick = onOpenStock) {
+                        Icon(painterResource(R.drawable.ic_shelves), stringResource(R.string.stock_title))
                     }
                 },
             )

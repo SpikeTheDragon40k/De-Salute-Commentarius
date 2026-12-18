@@ -22,6 +22,9 @@ English and Italian.
   On-time notifications at each dose time (several medications at the same time share one); they
   only bring you back to the app, where you record the dose, and one when a medication may be
   running low. Names are hidden unless you choose to show them
+- Boxes on hand: a summary of the boxes you have (full ones and the open one), as a list or as
+  shelves in a cabinet whose doors swing open, with each box labelled with its medication (choose
+  in Settings)
 - Reminder weekly, on the days you choose (e.g. Mon, Wed, Fri) or every day, at one time for all
   days or a different time per day
 - PDF report you can show your doctor and CSV for a spreadsheet, shared through Android's share

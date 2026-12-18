@@ -1,0 +1,1 @@
+Version 2.1: boxes on hand. A new summary, from the shelf icon on the medications screen, shows the boxes you have for each medication: full ones and the open one with the units left in it. In Settings choose a plain list or shelves in a cabinet, with doors that swing open and each box labelled with its medication. Backups keep your choice.

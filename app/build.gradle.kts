@@ -28,8 +28,8 @@ android {
         applicationId = "dev.spike.desalute"
         minSdk = 33
         targetSdk = 37
-        versionCode = 14
-        versionName = "2.0.0"
+        versionCode = 15
+        versionName = "2.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

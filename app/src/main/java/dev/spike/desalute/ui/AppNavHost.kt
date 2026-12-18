@@ -24,6 +24,8 @@ import dev.spike.desalute.ui.medication.MedicationEditScreen
 import dev.spike.desalute.ui.medication.MedicationEditViewModel
 import dev.spike.desalute.ui.medication.MedicationsScreen
 import dev.spike.desalute.ui.medication.MedicationsViewModel
+import dev.spike.desalute.ui.medication.StockScreen
+import dev.spike.desalute.data.StockView
 import dev.spike.desalute.backup.BackupManager
 import dev.spike.desalute.ui.components.AppLocales
 import dev.spike.desalute.ui.settings.BackupViewModel
@@ -39,6 +41,7 @@ object Routes {
     const val LEGIO = "legio"
     const val LICENCES = "licences"
     const val MEDICATIONS = "medications"
+    const val STOCK = "stock"
     const val NEW_MEDICATION = "medication/new"
     const val EDIT_MEDICATION = "medication/{id}"
     const val NEW_ENTRY = "entry/new"
@@ -141,6 +144,16 @@ fun AppNavHost(container: AppContainer, session: Session) {
                 onEdit = { navController.navigate(Routes.editMedication(it)) },
                 onBack = { navController.popBackStack() },
                 doseReminders = container.currentSettings.collectAsStateWithLifecycle().value?.doseReminders ?: true,
+                onOpenStock = { navController.navigate(Routes.STOCK) },
+            )
+        }
+        composable(Routes.STOCK) {
+            val vm: MedicationsViewModel = viewModel(factory = MedicationsViewModel.factory(session.medications, container.clock))
+            StockScreen(
+                viewModel = vm,
+                view = container.currentSettings.collectAsStateWithLifecycle().value?.stockView ?: StockView.LIST,
+                onEdit = { navController.navigate(Routes.editMedication(it)) },
+                onBack = { navController.popBackStack() },
             )
         }
         composable(Routes.NEW_MEDICATION) {
