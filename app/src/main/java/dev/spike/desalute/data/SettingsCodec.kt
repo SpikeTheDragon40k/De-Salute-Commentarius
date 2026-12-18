@@ -16,7 +16,7 @@ import java.time.LocalTime
  * an unknown name falls back to the default, so a downgrade never fails to read.
  */
 object SettingsCodec {
-    const val VERSION = 6
+    const val VERSION = 7
 
     fun encode(s: AppSettings): ByteArray {
         val bytes = ByteArrayOutputStream()
@@ -44,6 +44,7 @@ object SettingsCodec {
             // version 6: dose reminders
             out.writeBoolean(s.doseReminders)
             out.writeBoolean(s.doseShowNames)
+            out.writeUTF(s.stockView.name) // version 7
         }
         return bytes.toByteArray()
     }
@@ -89,6 +90,7 @@ object SettingsCodec {
             }
             val doseReminders = if (version >= 6) input.readBoolean() else d.doseReminders
             val doseShowNames = if (version >= 6) input.readBoolean() else d.doseShowNames
+            val stockView = if (version >= 7) enumOr(input.readUTF(), d.stockView) else d.stockView
             // Fields added in later versions are read here, guarded by `if (version >= N)`.
             return AppSettings(
                 reminderEnabled = reminderEnabled,
@@ -115,6 +117,7 @@ object SettingsCodec {
                 requiredMeasures = required,
                 doseReminders = doseReminders,
                 doseShowNames = doseShowNames,
+                stockView = stockView,
             )
         }
     }

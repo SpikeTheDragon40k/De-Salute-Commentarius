@@ -277,6 +277,26 @@
     <string name="med_add_box">Add a box</string>
     <string name="med_reorder">Running low: time to reorder</string>
     <string name="med_left">Left: %1$s</string>
+    <string name="stock_title">Boxes on hand</string>
+    <string name="stock_totals">%1$s · %2$s</string>
+    <plurals name="stock_medications">
+        <item quantity="one">%1$d medication</item>
+        <item quantity="other">%1$d medications</item>
+    </plurals>
+    <plurals name="stock_boxes">
+        <item quantity="one">%1$d box</item>
+        <item quantity="other">%1$d boxes</item>
+    </plurals>
+    <plurals name="stock_full_boxes">
+        <item quantity="one">%1$d full box</item>
+        <item quantity="other">%1$d full boxes</item>
+    </plurals>
+    <string name="stock_open_box">1 open (%1$d of %2$d)</string>
+    <string name="stock_no_boxes">No boxes</string>
+    <string name="stock_tap_hint">Tap a box to edit the medication.</string>
+    <string name="stock_view_setting">Show boxes on hand as</string>
+    <string name="stock_view_list">List</string>
+    <string name="stock_view_shelf">Shelves in a cabinet</string>
     <plurals name="med_units">
         <item quantity="one">%1$d unit</item>
         <item quantity="other">%1$d units</item>

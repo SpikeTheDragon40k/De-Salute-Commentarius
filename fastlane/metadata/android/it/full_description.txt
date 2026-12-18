@@ -8,6 +8,7 @@
 <li>Glicemia (a digiuno, prima o dopo un pasto, prima di dormire, altro), pressione con pulsazioni e peso</li>
 <li>Modifica ed eliminazione delle misurazioni, con controlli che intercettano gli errori di battitura</li>
 <li>Farmaci con i tuoi orari: registra ogni dose come presa o saltata, tieni il conto delle unità rimaste e vedi quando è ora di riordinarli</li>
+<li>Scatole in casa: un elenco, o le mensole di un armadietto con il nome su ogni scatola</li>
 <li>Promemoria puntuali dei farmaci che ti riportano solo nell'app; i nomi dei farmaci restano nascosti, a meno che tu scelga di mostrarli</li>
 <li>Promemoria settimanale, nei giorni che scegli oppure ogni giorno, alla stessa ora o con un orario per ogni giorno</li>
 <li>Report PDF da mostrare al medico e CSV per un foglio di calcolo, anche con le dosi dei farmaci</li>

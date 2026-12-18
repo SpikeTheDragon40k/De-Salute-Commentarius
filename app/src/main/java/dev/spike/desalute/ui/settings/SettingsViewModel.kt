@@ -12,6 +12,7 @@ import dev.spike.desalute.data.AutoLockTimeout
 import dev.spike.desalute.data.ReminderFrequency
 import dev.spike.desalute.data.RequiredMeasure
 import dev.spike.desalute.data.SettingsRepository
+import dev.spike.desalute.data.StockView
 import dev.spike.desalute.reminder.ReminderScheduler
 import dev.spike.desalute.ui.components.AppLocales
 import dev.spike.desalute.ui.theme.ThemeOption
@@ -78,6 +79,8 @@ class SettingsViewModel(
     fun setDoseReminders(enabled: Boolean) = update { it.copy(doseReminders = enabled) }
 
     fun setDoseShowNames(show: Boolean) = update { it.copy(doseShowNames = show) }
+
+    fun selectStockView(view: StockView) = update { it.copy(stockView = view) }
 
     /** First-run reminder step: save the choice and never show the step again. */
     fun finishReminderOnboarding(enabled: Boolean) = update(reschedule = true) {

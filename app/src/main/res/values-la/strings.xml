@@ -283,6 +283,23 @@
     <string name="med_add_box">Pyxidem adde</string>
     <string name="med_reorder">Mox deficiet: tempus est iterum emendi</string>
     <string name="med_left">Reliquae: %1$s</string>
+    <string name="stock_title">Pyxides domi</string>
+    <string name="stock_totals">%1$s · %2$s</string>
+    <plurals name="stock_medications">
+        <item quantity="other">Medicamenta: %1$d</item>
+    </plurals>
+    <plurals name="stock_boxes">
+        <item quantity="other">Pyxides: %1$d</item>
+    </plurals>
+    <plurals name="stock_full_boxes">
+        <item quantity="other">Plenae: %1$d</item>
+    </plurals>
+    <string name="stock_open_box">una aperta (%1$d ex %2$d)</string>
+    <string name="stock_no_boxes">Nulla pyxis</string>
+    <string name="stock_tap_hint">Tange pyxidem ut medicamentum mutes.</string>
+    <string name="stock_view_setting">Pyxides domi ostende ut</string>
+    <string name="stock_view_list">Index</string>
+    <string name="stock_view_shelf">Plutei armarii</string>
     <plurals name="med_units">
         <item quantity="other">Unitates: %1$d</item>
     </plurals>

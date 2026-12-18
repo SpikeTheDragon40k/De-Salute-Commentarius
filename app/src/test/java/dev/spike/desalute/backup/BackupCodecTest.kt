@@ -16,6 +16,7 @@ import dev.spike.desalute.data.DoseStatus
 import dev.spike.desalute.data.Medication
 import dev.spike.desalute.data.MedicationTime
 import dev.spike.desalute.data.MedicationWithTimes
+import dev.spike.desalute.data.StockView
 import dev.spike.desalute.ui.theme.ThemeOption
 import java.time.DayOfWeek
 import java.time.LocalTime
@@ -250,6 +251,16 @@ class BackupCodecTest {
         val old = BackupCodec.decode(older.toByteArray(), now).settings
         assertEquals(true, old.doseReminders)
         assertEquals(false, old.doseShowNames)
+    }
+
+    @Test
+    fun stockViewTravelsAndOlderBackupsShowTheList() {
+        val custom = settings.copy(stockView = StockView.SHELF)
+        assertEquals(StockView.SHELF, roundTrip(BackupPayload(now, emptyList(), custom)).settings.stockView)
+        val older = String(BackupCodec.encode(BackupPayload(now, emptyList(), custom)))
+            .replace(",\"stockView\":\"SHELF\"", "")
+        assertFalse(older.contains("stock"+"View"))
+        assertEquals(StockView.LIST, BackupCodec.decode(older.toByteArray(), now).settings.stockView)
     }
 
     @Test

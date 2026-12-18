@@ -9,6 +9,7 @@ import dev.spike.desalute.data.EntryWithReadings
 import dev.spike.desalute.data.GlucoseContext
 import dev.spike.desalute.data.GlucoseReading
 import dev.spike.desalute.data.ReminderFrequency
+import dev.spike.desalute.data.StockView
 import dev.spike.desalute.data.RequiredMeasure
 import dev.spike.desalute.data.Completeness
 import dev.spike.desalute.data.DoseLog
@@ -92,6 +93,7 @@ object BackupCodec {
                     "pdfName" to s.pdfName,
                     "doseReminders" to s.doseReminders,
                     "doseShowNames" to s.doseShowNames,
+                    "stockView" to s.stockView.name,
                 )
             },
             "medications" to p.medications.map { item ->
@@ -246,6 +248,7 @@ object BackupCodec {
             // Added in 2.0.0; older backups get the defaults (reminders on, names hidden).
             doseReminders = s["doseReminders"] as? Boolean ?: d.doseReminders,
             doseShowNames = s["doseShowNames"] as? Boolean ?: d.doseShowNames,
+            stockView = StockView.entries.firstOrNull { it.name == s["stockView"] } ?: d.stockView,
         )
         val medications = (root["medications"] as? List<*>).orEmpty().map { raw ->
             val m = raw as? Map<*, *> ?: invalid()

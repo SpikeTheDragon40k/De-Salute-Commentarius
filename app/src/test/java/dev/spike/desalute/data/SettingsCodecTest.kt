@@ -93,11 +93,13 @@ class SettingsCodecTest {
 
     /**
      * Bytes added by version 4 (frequency name, day mask, same-time flag, 7 per-day times),
-     * 5 (required mask) and 6 (two dose flags).
+     * 5 (required mask) and 6 (two dose flags) and 7 (stock view name).
      */
-    private fun v4Tail(s: AppSettings) = 2 + s.reminderFrequency.name.length + 4 + 1 + 7 * 4 + 4 + V6_TAIL
+    private fun v4Tail(s: AppSettings) = 2 + s.reminderFrequency.name.length + 4 + 1 + 7 * 4 + 4 + V6_TAIL + v7Tail(s)
 
     private val V6_TAIL = 2
+
+    private fun v7Tail(s: AppSettings) = 2 + s.stockView.name.length
 
     @Test
     fun legioBestRoundTripsAndVersion1ReadsAsZero() {
@@ -145,7 +147,7 @@ class SettingsCodecTest {
             assertEquals(required, SettingsCodec.decode(SettingsCodec.encode(s)).requiredMeasures)
         }
         // A version 4 record (1.6.x) has no mask: a week needed all three then.
-        val v4 = SettingsCodec.encode(custom.copy(requiredMeasures = emptySet())).let { it.copyOf(it.size - 4 - V6_TAIL) }
+        val v4 = SettingsCodec.encode(custom.copy(requiredMeasures = emptySet())).let { it.copyOf(it.size - 4 - V6_TAIL - v7Tail(custom)) }
         v4[3] = 4
         val old = SettingsCodec.decode(v4)
         assertEquals(Completeness.ALL, old.requiredMeasures)
@@ -156,12 +158,23 @@ class SettingsCodecTest {
     fun doseSettingsRoundTripAndVersion5ReadsAsDefaults() {
         val s = custom.copy(doseReminders = false, doseShowNames = true)
         assertEquals(s, SettingsCodec.decode(SettingsCodec.encode(s)))
-        val v5 = SettingsCodec.encode(s).let { it.copyOf(it.size - V6_TAIL) }
+        val v5 = SettingsCodec.encode(s).let { it.copyOf(it.size - V6_TAIL - v7Tail(s)) }
         v5[3] = 5
         val old = SettingsCodec.decode(v5)
         assertEquals(true, old.doseReminders)
         assertEquals(false, old.doseShowNames)
         assertEquals(custom.pdfName, old.pdfName)
+    }
+
+    @Test
+    fun stockViewRoundTripsAndVersion6ReadsAsList() {
+        val s = custom.copy(stockView = StockView.SHELF, doseShowNames = true)
+        assertEquals(s, SettingsCodec.decode(SettingsCodec.encode(s)))
+        val v6 = SettingsCodec.encode(s).let { it.copyOf(it.size - v7Tail(s)) }
+        v6[3] = 6
+        val old = SettingsCodec.decode(v6)
+        assertEquals(StockView.LIST, old.stockView)
+        assertEquals(true, old.doseShowNames)
     }
 
     @Test

@@ -51,7 +51,7 @@ Full spec: https://claude.ai/artifact/Tp6MBeXc9esZtrehkLmyh4
   the CSV export shares a second file of doses (`DoseReport`).
 - Storage Access Framework for backup files; FileProvider + share sheet for exports.
 - Backup: `DSC1` format, AES-256-GCM, PBKDF2-HMAC-SHA256 with 600,000 iterations,
-  16-byte salt, 12-byte IV, JSON payload (v4: entries, settings incl. dose reminder switches, medications, dose logs;
+  16-byte salt, 12-byte IV, JSON payload (v4: entries, settings incl. dose reminder switches and stock view, medications, dose logs;
   older payloads read with no medications and default dose settings).
 
 ## Layout
@@ -95,7 +95,10 @@ app/schemas/  Room schema JSON (exportSchema = true)
   adds them back. Slots are computed (`DoseSlots`), never stored; unrecorded slots of the last
   7 days are offered for recording afterwards. The app only repeats what the user enters: no dose
   calculation, no interaction checks, no advice.
-- Settings (encrypted DataStore, `SettingsCodec` v6): required measurements, reminder frequency/days/times, dose reminders on/off and show names, language, theme, Romanus-unlocked flag, auto-lock,
+- Boxes on hand (`StockScreen`, from the medications top bar): `StockBoxes` turns stock into full
+  boxes plus one open box; shown as a list or as 2.5D shelves in a cabinet whose doors swing open
+  once (`StockView`, chosen in Settings). Box colours come from the name, never from the amount.
+- Settings (encrypted DataStore, `SettingsCodec` v7): required measurements, reminder frequency/days/times, dose reminders on/off and show names, stock view (list/shelves), language, theme, Romanus-unlocked flag, auto-lock,
   optional PDF name (empty by default), last backup date.
 
 ## Validation (input plausibility, not medical targets)
