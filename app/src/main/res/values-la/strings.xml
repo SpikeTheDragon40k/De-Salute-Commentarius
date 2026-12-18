@@ -347,6 +347,23 @@
     <string name="export_include_meds">Medicamenta adde</string>
     <string name="export_include_meds_pdf">Paginam addit cum dosibus sumptis, omissis et non notatis cuiusque medicamenti.</string>
     <string name="export_include_meds_csv">Alterum documentum addit cum omnibus dosibus temporis.</string>
+    <string name="charts_title">Cursus valorum</string>
+    <string name="chart_glucose">Glucosum (mg/dL)</string>
+    <string name="chart_pressure">Pressio sanguinis (mmHg)</string>
+    <string name="chart_pulse">Pulsus (bpm)</string>
+    <string name="chart_weight">Pondus (kg)</string>
+    <string name="chart_other_glucose">Aliae mensurae</string>
+    <string name="chart_systolic">Systolica</string>
+    <string name="chart_diastolic">Diastolica</string>
+    <plurals name="chart_readings">
+        <item quantity="other">Mensurae: %1$d</item>
+    </plurals>
+    <string name="chart_caption">%1$s · a %2$s ad %3$s</string>
+    <string name="charts_empty">Nulla mensura hoc tempore.</string>
+    <string name="charts_notice">Tabulae tantum valores a te inscriptos ostendunt, ordine dierum iunctos. Non sunt iudicium.</string>
+    <string name="charts_to_pdf">PDF medico para</string>
+    <string name="export_include_charts">Tabulas adde</string>
+    <string name="export_include_charts_hint">Paginam addit cum tabula cuiusque mensurae per id tempus.</string>
     <string name="report_meds_title">Medicamenta</string>
     <string name="report_meds_col_name">Medicamentum</string>
     <string name="report_meds_col_taken">Sumptae</string>

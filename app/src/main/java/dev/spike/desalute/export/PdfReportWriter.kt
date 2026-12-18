@@ -17,7 +17,9 @@ import dev.spike.desalute.data.Weight
 import dev.spike.desalute.ui.components.LocalizedDates
 import dev.spike.desalute.ui.components.labelRes
 import java.io.OutputStream
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 
 /** A4 report drawn with the platform PdfDocument: no third-party PDF library. */
 class PdfReportWriter(private val context: Context) {
@@ -62,6 +64,7 @@ class PdfReportWriter(private val context: Context) {
         today: LocalDate,
         out: OutputStream,
         medications: List<MedicationSummary> = emptyList(),
+        charts: List<Chart> = emptyList(),
     ) {
         // Measure every row, then split into pages so the footer can say "page X of Y".
         val heights = model.rows.map { row ->
@@ -87,7 +90,8 @@ class PdfReportWriter(private val context: Context) {
             pages.last().sumOf { heights[it].toDouble() }.toFloat()
         val summaryOnNewPage = lastY + SUMMARY_HEIGHT > TABLE_BOTTOM
         val medPages = medications.chunked(MED_ROWS_PER_PAGE)
-        val pageCount = pages.size + (if (summaryOnNewPage) 1 else 0) + medPages.size
+        val chartPages = if (charts.isEmpty()) 0 else 1
+        val pageCount = pages.size + (if (summaryOnNewPage) 1 else 0) + chartPages + medPages.size
 
         val doc = PdfDocument()
         try {
@@ -111,6 +115,13 @@ class PdfReportWriter(private val context: Context) {
                 pageNumber++
                 val page = doc.startPage(PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, pageNumber).create())
                 drawSummary(page.canvas, model, TABLE_TOP)
+                drawFooter(page.canvas, pageNumber, pageCount)
+                doc.finishPage(page)
+            }
+            if (chartPages > 0) {
+                pageNumber++
+                val page = doc.startPage(PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, pageNumber).create())
+                drawCharts(page.canvas, charts)
                 drawFooter(page.canvas, pageNumber, pageCount)
                 doc.finishPage(page)
             }
@@ -231,6 +242,64 @@ class PdfReportWriter(private val context: Context) {
         val note = s(R.string.report_meds_note)
         StaticLayout.Builder.obtain(note, 0, note.length, muted, (PAGE_WIDTH - 2 * MARGIN).toInt()).build()
             .let { layout -> c.withTranslation(MARGIN, y + 8f) { layout.draw(this) } }
+    }
+
+    private val chartPainter = ChartPainter(
+        ChartStyle(
+            text = Color.rgb(90, 90, 90),
+            grid = Color.rgb(215, 215, 215),
+            // Muted, neutral inks that only tell the lines apart.
+            colors = mapOf(
+                SeriesRole.FASTING_GLUCOSE to Color.rgb(47, 79, 111),
+                SeriesRole.OTHER_GLUCOSE to Color.rgb(140, 110, 60),
+                SeriesRole.SYSTOLIC to Color.rgb(47, 79, 111),
+                SeriesRole.DIASTOLIC to Color.rgb(140, 110, 60),
+                SeriesRole.PULSE to Color.rgb(90, 80, 120),
+                SeriesRole.WEIGHT to Color.rgb(47, 79, 111),
+            ),
+            textSize = 7.5f,
+            line = 1.2f,
+            dot = 1.8f,
+        ),
+    )
+
+    /** One page with up to four charts, one under the other, each with its count and dates. */
+    private fun drawCharts(c: Canvas, charts: List<Chart>) {
+        var y = TABLE_TOP + 14f
+        c.drawText(s(R.string.charts_title), MARGIN, y, title)
+        y += 14f
+        val block = (TABLE_BOTTOM - y) / 4f
+        val zone = ZoneId.systemDefault()
+        fun date(ms: Long) = Instant.ofEpochMilli(ms).atZone(zone).toLocalDate().format(dates)
+        for (chart in charts) {
+            var top = y + 12f
+            c.drawText(s(ChartLabels.title(chart.kind)), MARGIN, top, bold)
+            val count = context.resources.getQuantityString(R.plurals.chart_readings, chart.count, chart.count)
+            val caption = s(R.string.chart_caption, count, date(chart.from), date(chart.to))
+            c.drawText(caption, PAGE_WIDTH - MARGIN - muted.measureText(caption), top, muted)
+            top += 6f
+            if (ChartLabels.needsLegend(chart)) {
+                var x = MARGIN
+                for (series in chart.series) {
+                    x += chartPainter.drawLegendItem(c, series.role, series.joined, s(ChartLabels.legend(series.role)), x, top + 10f)
+                }
+                top += 12f
+            }
+            chartPainter.draw(
+                c,
+                chart,
+                MARGIN,
+                top + 4f,
+                PAGE_WIDTH - 2 * MARGIN,
+                y + block - top - 10f,
+                formatValue = { ChartLabels.value(chart.kind, it, locale) },
+                formatDate = ::date,
+            )
+            y += block
+        }
+        val note = s(R.string.charts_notice)
+        StaticLayout.Builder.obtain(note, 0, note.length, muted, (PAGE_WIDTH - 2 * MARGIN).toInt()).build()
+            .let { layout -> c.withTranslation(MARGIN, y) { layout.draw(this) } }
     }
 
     private fun drawFooter(c: Canvas, page: Int, pages: Int) {

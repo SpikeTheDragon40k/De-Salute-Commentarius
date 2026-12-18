@@ -25,6 +25,8 @@ import dev.spike.desalute.ui.medication.MedicationEditViewModel
 import dev.spike.desalute.ui.medication.MedicationsScreen
 import dev.spike.desalute.ui.medication.MedicationsViewModel
 import dev.spike.desalute.ui.medication.StockScreen
+import dev.spike.desalute.ui.charts.ChartsScreen
+import dev.spike.desalute.ui.charts.ChartsViewModel
 import dev.spike.desalute.data.StockView
 import dev.spike.desalute.backup.BackupManager
 import dev.spike.desalute.ui.components.AppLocales
@@ -42,6 +44,7 @@ object Routes {
     const val LICENCES = "licences"
     const val MEDICATIONS = "medications"
     const val STOCK = "stock"
+    const val CHARTS = "charts"
     const val NEW_MEDICATION = "medication/new"
     const val EDIT_MEDICATION = "medication/{id}"
     const val NEW_ENTRY = "entry/new"
@@ -80,6 +83,7 @@ fun AppNavHost(container: AppContainer, session: Session) {
                 onOpenExport = { navController.navigate(Routes.EXPORT) },
                 onOpenMedications = { navController.navigate(Routes.MEDICATIONS) },
                 onOpenLegio = { navController.navigate(Routes.LEGIO) },
+                onOpenCharts = { navController.navigate(Routes.CHARTS) },
             )
         }
         composable(Routes.NEW_ENTRY) {
@@ -115,6 +119,10 @@ fun AppNavHost(container: AppContainer, session: Session) {
                 onBeforeShare = { container.autoLock.allowNextAbsence(AutoLock.OWN_ACTIVITY_ALLOWANCE_MS) },
                 onBack = { navController.popBackStack() },
             )
+        }
+        composable(Routes.CHARTS) {
+            val vm: ChartsViewModel = viewModel(factory = ChartsViewModel.factory(session.entries, container.clock))
+            ChartsScreen(vm, onOpenExport = { navController.navigate(Routes.EXPORT) }, onBack = { navController.popBackStack() })
         }
         composable(Routes.SETTINGS) {
             val vm: SettingsViewModel = viewModel(factory = SettingsViewModel.factory(container))
