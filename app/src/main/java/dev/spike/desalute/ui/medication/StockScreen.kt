@@ -44,6 +44,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.StrokeCap
+import dev.spike.desalute.ui.theme.LocalPalette
+import dev.spike.desalute.ui.theme.Palette
+import dev.spike.desalute.ui.theme.RomanusColors
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -205,13 +213,56 @@ private fun packShelves(rows: List<MedicationRow>, perShelf: Int): List<List<Med
     return shelves
 }
 
+/** Colours of the cabinet: plain, or marble and bronze with the Romanus theme. */
+private data class CabinetLook(
+    val roman: Boolean,
+    val frame: Color,
+    val edge: Color,
+    val inside: Color,
+    val plank: Color,
+    val plankTop: Color,
+    val plankLabel: Color,
+    val door: Color,
+    val vein: Color?,
+    val knob: Color,
+)
+
+@Composable
+private fun cabinetLook(): CabinetLook {
+    val c = MaterialTheme.colorScheme
+    return if (LocalPalette.current == Palette.ROMANUS) {
+        CabinetLook(
+            roman = true,
+            frame = RomanusColors.Marble,
+            edge = RomanusColors.Stone.copy(alpha = 0.6f),
+            inside = Color(0xFFE4DACA),
+            plank = RomanusColors.Bronze,
+            plankTop = Color(0xFFB08A48),
+            plankLabel = Color(0xFFFBF5E6),
+            door = RomanusColors.Marble,
+            vein = Color(0xFFC9BFB0),
+            knob = RomanusColors.Bronze,
+        )
+    } else {
+        CabinetLook(
+            roman = false,
+            frame = c.surfaceContainerHighest,
+            edge = c.outline,
+            inside = c.surfaceContainerHigh,
+            plank = c.surfaceContainerHighest,
+            plankTop = c.surfaceContainerHighest.copy(alpha = 0.7f),
+            plankLabel = c.onSurfaceVariant,
+            door = c.surfaceContainerHighest,
+            vein = null,
+            knob = c.outline,
+        )
+    }
+}
+
 @Composable
 private fun ShelfView(rows: List<MedicationRow>, onEdit: (Long) -> Unit, modifier: Modifier) {
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val frame = MaterialTheme.colorScheme.outline
-    val inside = MaterialTheme.colorScheme.surfaceContainerHigh
-    val wood = MaterialTheme.colorScheme.surfaceContainerHighest
-    val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val look = cabinetLook()
     Column(
         modifier.verticalScroll(rememberScrollState()).padding(horizontal = 28.dp, vertical = 16.dp),
     ) {
@@ -230,24 +281,25 @@ private fun ShelfView(rows: List<MedicationRow>, onEdit: (Long) -> Unit, modifie
             BoxWithConstraints(
                 Modifier
                     .fillMaxWidth()
-                    .border(6.dp, wood, RoundedCornerShape(6.dp))
-                    .border(1.dp, frame, RoundedCornerShape(6.dp))
+                    .marble(look, seed = 3)
+                    .border(1.dp, look.edge, RoundedCornerShape(6.dp))
                     .padding(6.dp)
-                    .background(inside),
+                    .border(1.dp, look.edge.copy(alpha = 0.5f))
+                    .background(look.inside),
             ) {
                 val perShelf = (maxWidth / PILE_WIDTH).toInt().coerceAtLeast(1)
                 Column(Modifier.padding(top = 12.dp)) {
                     packShelves(rows, perShelf).forEach { shelf ->
                         val free = perShelf - shelf.sumOf { slotsFor(it, perShelf) }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                            shelf.forEach { row -> Pile(row, slotsFor(row, perShelf), dark, onEdit) }
+                            shelf.forEach { row -> Pile(row, slotsFor(row, perShelf), dark, look.roman, onEdit) }
                             if (free > 0) Spacer(Modifier.width(PILE_WIDTH * free))
                         }
-                        Plank(shelf, perShelf, free, wood, frame, labelColor)
+                        Plank(shelf, perShelf, free, look)
                     }
                 }
             }
-            Doors(Modifier.matchParentSize(), wood, frame)
+            Doors(Modifier.matchParentSize(), look)
         }
         Text(
             stringResource(R.string.meds_notice),
@@ -255,6 +307,27 @@ private fun ShelfView(rows: List<MedicationRow>, onEdit: (Long) -> Unit, modifie
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 24.dp),
         )
+    }
+}
+
+/** The frame's surface: a plain fill, or marble with a few soft grey veins (the same every time). */
+private fun Modifier.marble(look: CabinetLook, seed: Int): Modifier = drawBehind {
+    drawRoundRect(look.frame, cornerRadius = CornerRadius(6.dp.toPx()))
+    val vein = look.vein ?: return@drawBehind
+    val rnd = Random(seed)
+    repeat(5) {
+        val path = Path()
+        var x = rnd.nextFloat() * size.width
+        var y = 0f
+        path.moveTo(x, y)
+        while (y < size.height) {
+            val nx = x + (rnd.nextFloat() - 0.5f) * size.width * 0.35f
+            val ny = y + size.height * (0.12f + rnd.nextFloat() * 0.15f)
+            path.quadraticTo((x + nx) / 2 + (rnd.nextFloat() - 0.5f) * 30f, (y + ny) / 2, nx, ny)
+            x = nx
+            y = ny
+        }
+        drawPath(path, vein.copy(alpha = 0.35f + rnd.nextFloat() * 0.4f), style = Stroke(0.6.dp.toPx() + rnd.nextFloat() * 1.dp.toPx()))
     }
 }
 
@@ -305,11 +378,11 @@ private fun arrange(boxes: StockBoxes, wide: Boolean, seed: Long): List<Placed> 
 }
 
 @Composable
-private fun Pile(row: MedicationRow, slots: Int, dark: Boolean, onEdit: (Long) -> Unit) {
+private fun Pile(row: MedicationRow, slots: Int, dark: Boolean, roman: Boolean, onEdit: (Long) -> Unit) {
     val m = row.item.medication
     val boxes = StockBoxes.of(m)
     val measurer = rememberTextMeasurer()
-    val color = boxColor(m.name, dark)
+    val color = if (roman) clayColor(m.name) else boxColor(m.name, dark)
     val textColor = if (color.luminance() > 0.45f) Color(0xFF1C1B1F) else Color(0xFFF4EFF4)
     val empty = MaterialTheme.colorScheme.outline
     val description = "${m.name}: ${boxesText(boxes)}"
@@ -325,27 +398,45 @@ private fun Pile(row: MedicationRow, slots: Int, dark: Boolean, onEdit: (Long) -
         val bottom = size.height - 2.dp.toPx()
         if (placed.isEmpty()) {
             val w = 52.dp.toPx()
-            val h = 66.dp.toPx()
+            val h = (if (roman) 76 else 66).dp.toPx()
             val left = (size.width - w) / 2
-            drawEmptyBox(left, bottom, w, h, empty)
+            if (roman) drawAmphora(left, bottom, w, h, empty, open = true, outline = true) else drawEmptyBox(left, bottom, w, h, empty)
             val name = fitName(measurer, m.name, emptyStyle, (w - 6.dp.toPx()).toInt(), (h - 6.dp.toPx()).toInt(), 4, 12f)
             drawText(name, topLeft = Offset(left + (w - name.size.width) / 2, bottom - h + (h - name.size.height) / 2))
             return@Canvas
         }
         for (p in placed) {
             val w = p.w.dp.toPx()
-            val h = p.h.dp.toPx()
+            // Amphorae stand a little taller than boxes.
+            val h = (if (roman && p.h > p.w) p.h * 1.15f else p.h).dp.toPx()
             val left = p.x.dp.toPx()
             val b = bottom - p.lift.dp.toPx()
             // Tilt around the corner the box rests on, so it never sinks into the shelf.
             val pivot = if (p.rot >= 0) Offset(left + w, b) else Offset(left, b)
             rotate(p.rot, pivot) {
-                drawBox(left, b, w, h, color, p.open)
+                val standing = h > w
+                if (!roman) drawBox(left, b, w, h, color, p.open)
+                else if (standing) drawAmphora(left, b, w, h, color, p.open)
+                else drawScroll(left, b, w, h, color)
                 if (p.label) {
+                    // Where the name goes: the box front, the amphora's belly or the scroll's middle.
+                    val area = when {
+                        !roman -> Rect(left, b - h, left + w, b)
+                        standing -> Rect(left + w * 0.15f, b - h * 0.66f, left + w * 0.85f, b - h * 0.22f)
+                        else -> Rect(left + w * 0.24f, b - h, left + w - h * 0.4f, b)
+                    }
                     val pad = 3.dp.toPx()
-                    val lines = if (h > w) 4 else 1
-                    val name = fitName(measurer, m.name, nameStyle, (w - 2 * pad).toInt(), (h - 2 * pad).toInt(), lines, if (lines == 1) 9f else 12f)
-                    drawText(name, topLeft = Offset(left + (w - name.size.width) / 2, b - h + (h - name.size.height) / 2))
+                    val lines = if (standing) 4 else 1
+                    val name = fitName(
+                        measurer,
+                        m.name,
+                        if (roman && !standing) nameStyle.copy(color = RomanusColors.Ink) else nameStyle,
+                        (area.width - 2 * pad).toInt(),
+                        (area.height - 2 * pad).toInt(),
+                        lines,
+                        if (lines == 1) 9f else 12f,
+                    )
+                    drawText(name, topLeft = Offset(area.left + (area.width - name.size.width) / 2, area.top + (area.height - name.size.height) / 2))
                 }
             }
         }
@@ -375,7 +466,7 @@ private fun fitName(measurer: TextMeasurer, name: String, style: TextStyle, maxW
 
 /** The shelf board under a row of piles, with each pile's count and units written on its edge. */
 @Composable
-private fun Plank(shelf: List<MedicationRow>, perShelf: Int, free: Int, wood: Color, frame: Color, labelColor: Color) {
+private fun Plank(shelf: List<MedicationRow>, perShelf: Int, free: Int, look: CabinetLook) {
     Box(Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
         Canvas(Modifier.matchParentSize()) {
             val depth = 8.dp.toPx()
@@ -383,10 +474,15 @@ private fun Plank(shelf: List<MedicationRow>, perShelf: Int, free: Int, wood: Co
                 moveTo(0f, 0f); lineTo(size.width, 0f)
                 lineTo(size.width - depth, -depth); lineTo(depth, -depth); close()
             }
-            drawPath(top, wood.copy(alpha = 0.7f))
-            drawRect(wood, Offset.Zero, size)
-            drawLine(frame, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx())
-            drawLine(frame, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx())
+            drawPath(top, look.plankTop)
+            if (look.roman) {
+                // Bronze catches the light along its edge.
+                drawRect(Brush.verticalGradient(listOf(look.plankTop, look.plank, look.plank.copy(red = look.plank.red * 0.8f))), Offset.Zero, size)
+            } else {
+                drawRect(look.plank, Offset.Zero, size)
+            }
+            drawLine(look.edge, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx())
+            drawLine(look.edge, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx())
         }
         Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
             shelf.forEach { row ->
@@ -396,7 +492,7 @@ private fun Plank(shelf: List<MedicationRow>, perShelf: Int, free: Int, wood: Co
                 Text(
                     if (total > 1) stringResource(R.string.stock_shelf_label, total, units) else units,
                     style = MaterialTheme.typography.labelSmall,
-                    color = labelColor,
+                    color = look.plankLabel,
                     textAlign = TextAlign.Center,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -413,7 +509,7 @@ private fun Plank(shelf: List<MedicationRow>, perShelf: Int, free: Int, wood: Co
  * time the screen is shown. They stop just past edge-on, outside the cabinet, so nothing is hidden.
  */
 @Composable
-private fun Doors(modifier: Modifier, wood: Color, frame: Color) {
+private fun Doors(modifier: Modifier, look: CabinetLook) {
     var opened by rememberSaveable { mutableStateOf(false) }
     val angle = remember { Animatable(if (opened) OPEN_ANGLE else 0f) }
     LaunchedEffect(Unit) {
@@ -423,7 +519,6 @@ private fun Doors(modifier: Modifier, wood: Color, frame: Color) {
         }
     }
     val camera = 12f * LocalDensity.current.density
-    val knob = MaterialTheme.colorScheme.outline
     Row(modifier) {
         for (left in listOf(true, false)) {
             Box(
@@ -435,18 +530,30 @@ private fun Doors(modifier: Modifier, wood: Color, frame: Color) {
                         rotationY = if (left) -angle.value else angle.value
                         cameraDistance = camera
                     }
-                    .background(wood, RoundedCornerShape(4.dp))
-                    .border(1.dp, frame, RoundedCornerShape(4.dp))
+                    .marble(look.copy(frame = look.door), seed = if (left) 11 else 29)
+                    .border(1.dp, look.edge, RoundedCornerShape(4.dp))
                     .padding(10.dp)
-                    .border(1.dp, frame.copy(alpha = 0.5f), RoundedCornerShape(3.dp)),
+                    .border(1.dp, look.edge.copy(alpha = 0.5f), RoundedCornerShape(3.dp)),
             ) {
-                Box(
-                    Modifier
-                        .align(if (left) Alignment.CenterEnd else Alignment.CenterStart)
-                        .padding(horizontal = 6.dp)
-                        .size(8.dp, 28.dp)
-                        .background(knob, CircleShape),
-                )
+                val align = if (left) Alignment.CenterEnd else Alignment.CenterStart
+                if (look.roman) {
+                    // A bronze ring pull.
+                    Box(
+                        Modifier
+                            .align(align)
+                            .padding(horizontal = 4.dp)
+                            .size(18.dp)
+                            .border(3.dp, look.knob, CircleShape),
+                    )
+                } else {
+                    Box(
+                        Modifier
+                            .align(align)
+                            .padding(horizontal = 6.dp)
+                            .size(8.dp, 28.dp)
+                            .background(look.knob, CircleShape),
+                    )
+                }
             }
         }
     }
@@ -515,4 +622,87 @@ private fun DrawScope.drawEmptyBox(left: Float, bottom: Float, w: Float, h: Floa
         moveTo(left + w, bottom - h); lineTo(left + w + dx, bottom - h - dy)
     }
     drawPath(box, color, style = Stroke(1.5.dp.toPx(), pathEffect = dash))
+}
+
+/** Terracotta, sienna, ochre and umber clays, picked by name like the plain boxes' colours. */
+private val CLAYS = listOf(Color(0xFFC0694E), Color(0xFFA9583C), Color(0xFFC39147), Color(0xFF8E6346), Color(0xFFCB8768), Color(0xFFB07A4F))
+
+private fun clayColor(name: String): Color = CLAYS[Math.floorMod(name.trim().lowercase().hashCode(), CLAYS.size)]
+
+/**
+ * An amphora seen from the front: pointed toe, round belly, narrow neck with two handles and a
+ * rim, shaded left to right. A closed one has its cork in; an open one shows its dark mouth.
+ * [outline] draws only a dashed outline (an empty stock).
+ */
+private fun DrawScope.drawAmphora(left: Float, bottom: Float, w: Float, h: Float, color: Color, open: Boolean, outline: Boolean = false) {
+    val cx = left + w / 2
+    fun px(f: Float) = cx + w * f
+    fun py(f: Float) = bottom - h * f
+    val body = Path().apply {
+        moveTo(px(-0.06f), py(0.06f))
+        cubicTo(px(-0.30f), py(0.20f), px(-0.50f), py(0.38f), px(-0.47f), py(0.55f))
+        cubicTo(px(-0.45f), py(0.68f), px(-0.30f), py(0.75f), px(-0.14f), py(0.77f))
+        lineTo(px(-0.12f), py(0.93f))
+        lineTo(px(0.12f), py(0.93f))
+        lineTo(px(0.14f), py(0.77f))
+        cubicTo(px(0.30f), py(0.75f), px(0.45f), py(0.68f), px(0.47f), py(0.55f))
+        cubicTo(px(0.50f), py(0.38f), px(0.30f), py(0.20f), px(0.06f), py(0.06f))
+        close()
+    }
+    val handles = Path().apply {
+        moveTo(px(-0.12f), py(0.88f))
+        cubicTo(px(-0.42f), py(0.90f), px(-0.42f), py(0.76f), px(-0.30f), py(0.71f))
+        moveTo(px(0.12f), py(0.88f))
+        cubicTo(px(0.42f), py(0.90f), px(0.42f), py(0.76f), px(0.30f), py(0.71f))
+    }
+    val rimTop = py(1f)
+    val rimH = h * 0.07f
+    if (outline) {
+        val dash = Stroke(1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx())))
+        drawPath(body, color, style = dash)
+        drawPath(handles, color, style = dash)
+        drawRect(color, Offset(px(-0.19f), rimTop), Size(w * 0.38f, rimH), style = dash)
+        return
+    }
+    val edge = color.shade(0.55f)
+    val line = Stroke(1.dp.toPx())
+    drawPath(handles, color.shade(0.8f), style = Stroke(w * 0.07f, cap = StrokeCap.Round))
+    drawRect(color.shade(0.75f), Offset(px(-0.06f), py(0.07f)), Size(w * 0.12f, h * 0.07f))
+    drawPath(body, Brush.horizontalGradient(listOf(color.tint(0.3f), color, color.shade(0.68f)), startX = px(-0.47f), endX = px(0.47f)))
+    drawPath(body, edge, style = line)
+    // Rim, then the cork or the open mouth on top.
+    drawRoundRect(color.shade(0.85f), Offset(px(-0.19f), rimTop), Size(w * 0.38f, rimH), CornerRadius(rimH / 2))
+    drawRoundRect(edge, Offset(px(-0.19f), rimTop), Size(w * 0.38f, rimH), CornerRadius(rimH / 2), style = line)
+    if (open) {
+        drawOval(Color(0xFF3A2A20), Offset(px(-0.13f), rimTop - rimH * 0.15f), Size(w * 0.26f, rimH * 0.5f))
+    } else {
+        drawOval(Color(0xFFB89668), Offset(px(-0.12f), rimTop - rimH * 0.7f), Size(w * 0.24f, rimH * 0.9f))
+        drawOval(edge, Offset(px(-0.12f), rimTop - rimH * 0.7f), Size(w * 0.24f, rimH * 0.9f), style = line)
+    }
+}
+
+/** A papyrus scroll lying down, with wooden rod ends and a ribbon in the medication's colour. */
+private fun DrawScope.drawScroll(left: Float, bottom: Float, w: Float, h: Float, ribbon: Color) {
+    val papyrus = Color(0xFFE9DAB2)
+    val r = h / 2
+    val x0 = left + r * 0.5f
+    val x1 = left + w - r * 0.5f
+    val top = bottom - h
+    val edge = Color(0xFF8A7650)
+    val line = Stroke(1.dp.toPx())
+    val rod = Color(0xFF6B4A2E)
+    drawCircle(rod, r * 0.38f, Offset(x0 - r * 0.15f, bottom - r))
+    drawRoundRect(
+        Brush.verticalGradient(listOf(papyrus.tint(0.4f), papyrus, papyrus.shade(0.8f)), startY = top, endY = bottom),
+        Offset(x0, top),
+        Size(x1 - x0, h),
+        CornerRadius(r * 0.3f),
+    )
+    drawRoundRect(edge, Offset(x0, top), Size(x1 - x0, h), CornerRadius(r * 0.3f), style = line)
+    drawRect(ribbon, Offset(x0 + (x1 - x0) * 0.12f, top), Size(4.dp.toPx(), h))
+    // The rolled end: an oval with the spiral of the sheet.
+    drawOval(papyrus.shade(0.9f), Offset(x1 - r * 0.5f, top), Size(r, h))
+    drawOval(edge, Offset(x1 - r * 0.5f, top), Size(r, h), style = line)
+    drawOval(edge.copy(alpha = 0.6f), Offset(x1 - r * 0.3f, top + h * 0.22f), Size(r * 0.6f, h * 0.56f), style = line)
+    drawCircle(rod, r * 0.38f, Offset(x1 + r * 0.15f, bottom - r))
 }
