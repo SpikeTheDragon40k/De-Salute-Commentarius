@@ -11,7 +11,8 @@
 <li>Scatole in casa: un elenco, o le mensole di un armadietto con il nome su ogni scatola</li>
 <li>Promemoria puntuali dei farmaci che ti riportano solo nell'app; i nomi dei farmaci restano nascosti, a meno che tu scelga di mostrarli</li>
 <li>Promemoria settimanale, nei giorni che scegli oppure ogni giorno, alla stessa ora o con un orario per ogni giorno</li>
-<li>Report PDF da mostrare al medico e CSV per un foglio di calcolo, anche con le dosi dei farmaci</li>
+<li>Grafici dell'andamento di ogni misurazione</li>
+<li>Report PDF da mostrare al medico, con i grafici, e CSV per un foglio di calcolo, anche con le dosi dei farmaci</li>
 <li>Backup cifrato con passphrase e ripristino</li>
 <li>Temi chiaro, scuro e Dracula; italiano e inglese</li>
 </ul>

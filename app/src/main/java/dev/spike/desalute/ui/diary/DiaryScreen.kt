@@ -64,6 +64,7 @@ fun DiaryScreen(
     onOpenExport: () -> Unit,
     onOpenMedications: () -> Unit = {},
     onOpenLegio: () -> Unit = {},
+    onOpenCharts: () -> Unit = {},
 ) {
     val ui by viewModel.ui.collectAsStateWithLifecycle()
 
@@ -86,6 +87,12 @@ fun DiaryScreen(
                     }
                 },
                 actions = {
+                    IconButton(onClick = onOpenCharts) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_chart),
+                            contentDescription = stringResource(R.string.charts_title),
+                        )
+                    }
                     IconButton(onClick = onOpenMedications) {
                         Icon(
                             painter = painterResource(R.drawable.ic_medication),

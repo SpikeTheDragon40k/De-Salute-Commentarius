@@ -29,9 +29,12 @@ italiano e in inglese.
   (si sceglie nelle Impostazioni)
 - Promemoria settimanale, nei giorni che scegli (es. lun, mer, ven) oppure ogni giorno, alla stessa
   ora o con un orario diverso per ogni giorno
+- Andamento: un grafico per ogni misurazione negli ultimi 3 mesi, nell'ultimo anno o da sempre
+  (glicemia a digiuno come linea, le altre glicemie come punti, sistolica e diastolica insieme). I
+  grafici uniscono solo i valori che hai inserito; niente è segnato come buono o cattivo
 - Report PDF da mostrare al medico e CSV per un foglio di calcolo, condivisi con il menu di
-  condivisione di Android, anche con i farmaci (una pagina di riepilogo nel PDF, tutte le dosi in un
-  secondo CSV)
+  condivisione di Android, anche con una pagina di grafici e con i farmaci (una pagina di riepilogo
+  nel PDF, tutte le dosi in un secondo CSV)
 - Backup cifrato con passphrase e ripristino
 - Temi chiaro, scuro e Dracula (o come il sistema)
 

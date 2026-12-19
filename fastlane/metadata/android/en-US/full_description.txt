@@ -11,7 +11,8 @@
 <li>Boxes on hand: a list, or shelves in a cabinet with each box labelled</li>
 <li>On-time medication reminders that only bring you back to the app; medication names stay hidden unless you choose to show them</li>
 <li>Reminder weekly, on the days you choose or every day, at one time or a different time per day</li>
-<li>PDF report you can show your doctor and CSV for a spreadsheet, optionally with your medication doses</li>
+<li>Charts of each measurement over time</li>
+<li>PDF report you can show your doctor, with charts, and CSV for a spreadsheet, optionally with your medication doses</li>
 <li>Passphrase-encrypted backup and restore</li>
 <li>Light, Dark and Dracula themes; English and Italian</li>
 </ul>

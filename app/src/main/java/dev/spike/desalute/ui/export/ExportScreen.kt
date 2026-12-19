@@ -124,6 +124,25 @@ fun ExportScreen(viewModel: ExportViewModel, onBeforeShare: () -> Unit, onBack: 
                 }
                 Switch(checked = s.includeMedications, onCheckedChange = null)
             }
+            if (s.format == ExportFormat.PDF) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .toggleable(value = s.includeCharts, role = Role.Switch, onValueChange = viewModel::setIncludeCharts)
+                        .padding(top = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.export_include_charts), style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            stringResource(R.string.export_include_charts_hint),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(checked = s.includeCharts, onCheckedChange = null)
+                }
+            }
 
             Text(
                 stringResource(R.string.export_privacy_note),

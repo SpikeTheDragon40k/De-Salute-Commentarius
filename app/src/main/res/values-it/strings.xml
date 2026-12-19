@@ -349,6 +349,25 @@
     <string name="export_include_meds">Includi i farmaci</string>
     <string name="export_include_meds_pdf">Aggiunge una pagina con le dosi prese, saltate e non registrate di ogni farmaco.</string>
     <string name="export_include_meds_csv">Aggiunge un secondo file con tutte le dosi del periodo.</string>
+    <string name="charts_title">Andamento</string>
+    <string name="chart_glucose">Glicemia (mg/dL)</string>
+    <string name="chart_pressure">Pressione (mmHg)</string>
+    <string name="chart_pulse">Battito (bpm)</string>
+    <string name="chart_weight">Peso (kg)</string>
+    <string name="chart_other_glucose">Altre misurazioni</string>
+    <string name="chart_systolic">Sistolica</string>
+    <string name="chart_diastolic">Diastolica</string>
+    <plurals name="chart_readings">
+        <item quantity="one">%1$d misurazione</item>
+        <item quantity="many">%1$d misurazioni</item>
+        <item quantity="other">%1$d misurazioni</item>
+    </plurals>
+    <string name="chart_caption">%1$s · da %2$s a %3$s</string>
+    <string name="charts_empty">Nessuna misurazione in questo periodo.</string>
+    <string name="charts_notice">I grafici mostrano solo i valori che hai inserito, uniti in ordine di data. Non sono una valutazione.</string>
+    <string name="charts_to_pdf">Crea un PDF per il medico</string>
+    <string name="export_include_charts">Includi i grafici</string>
+    <string name="export_include_charts_hint">Aggiunge una pagina con il grafico di ogni misurazione nel periodo.</string>
     <string name="report_meds_title">Farmaci</string>
     <string name="report_meds_col_name">Farmaco</string>
     <string name="report_meds_col_taken">Prese</string>

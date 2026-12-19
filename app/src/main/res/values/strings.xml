@@ -347,6 +347,24 @@
     <string name="export_include_meds">Include medications</string>
     <string name="export_include_meds_pdf">Adds a page with the doses taken, skipped and not recorded for each medication.</string>
     <string name="export_include_meds_csv">Adds a second file with every dose in the period.</string>
+    <string name="charts_title">Trends</string>
+    <string name="chart_glucose">Glucose (mg/dL)</string>
+    <string name="chart_pressure">Blood pressure (mmHg)</string>
+    <string name="chart_pulse">Pulse (bpm)</string>
+    <string name="chart_weight">Weight (kg)</string>
+    <string name="chart_other_glucose">Other readings</string>
+    <string name="chart_systolic">Systolic</string>
+    <string name="chart_diastolic">Diastolic</string>
+    <plurals name="chart_readings">
+        <item quantity="one">%1$d reading</item>
+        <item quantity="other">%1$d readings</item>
+    </plurals>
+    <string name="chart_caption">%1$s · from %2$s to %3$s</string>
+    <string name="charts_empty">No readings in this period.</string>
+    <string name="charts_notice">The charts only show the values you entered, joined in date order. They are not an assessment.</string>
+    <string name="charts_to_pdf">Create a PDF for your doctor</string>
+    <string name="export_include_charts">Include charts</string>
+    <string name="export_include_charts_hint">Adds a page with a chart of each measurement over the period.</string>
     <string name="report_meds_title">Medications</string>
     <string name="report_meds_col_name">Medication</string>
     <string name="report_meds_col_taken">Taken</string>

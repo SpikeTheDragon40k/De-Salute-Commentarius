@@ -12,6 +12,7 @@ import dev.spike.desalute.export.DoseReport
 import dev.spike.desalute.export.DoseReportModel
 import java.time.ZonedDateTime
 import dev.spike.desalute.data.SettingsRepository
+import dev.spike.desalute.export.Charts
 import dev.spike.desalute.export.CsvWriter
 import dev.spike.desalute.export.DateRange
 import dev.spike.desalute.export.PdfReportWriter
@@ -38,6 +39,8 @@ data class ExportState(
     val format: ExportFormat = ExportFormat.PDF,
     /** Medications page in the PDF, or a second file with the dose history next to the CSV. */
     val includeMedications: Boolean = true,
+    /** A page of charts in the PDF. */
+    val includeCharts: Boolean = true,
     val busy: Boolean = false,
     val failed: Boolean = false,
     /** Finished files waiting to be handed to the share sheet. */
@@ -58,6 +61,7 @@ class ExportViewModel(
     fun setPreset(p: RangePreset) = _state.update { it.copy(preset = p) }
     fun setFormat(f: ExportFormat) = _state.update { it.copy(format = f) }
     fun setIncludeMedications(include: Boolean) = _state.update { it.copy(includeMedications = include) }
+    fun setIncludeCharts(include: Boolean) = _state.update { it.copy(includeCharts = include) }
     fun setCustomFrom(d: LocalDate) = _state.update { it.copy(customFrom = d) }
     fun setCustomTo(d: LocalDate) = _state.update { it.copy(customTo = d) }
 
@@ -79,7 +83,8 @@ class ExportViewModel(
                     when (s.format) {
                         ExportFormat.PDF -> ShareHelper.newFiles(context, "desalute-report-$day.pdf").onEach { f ->
                             f.outputStream().use { out ->
-                                PdfReportWriter(context).write(model, settings.current().pdfName, day, out, doses.summaries)
+                                val charts = if (s.includeCharts) Charts.build(model.entries) else emptyList()
+                                PdfReportWriter(context).write(model, settings.current().pdfName, day, out, doses.summaries, charts)
                             }
                         }
                         ExportFormat.CSV -> {

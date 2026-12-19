@@ -49,6 +49,10 @@ Full spec: https://claude.ai/artifact/Tp6MBeXc9esZtrehkLmyh4
 - `android.graphics.pdf.PdfDocument` for the PDF report; hand-written CSV writer. With "Include
   medications", the PDF adds a per-medication page (taken, skipped, not recorded, as needed) and
   the CSV export shares a second file of doses (`DoseReport`).
+- Charts (Trends screen from the diary top bar, and a PDF page with "Include charts"): `Charts`
+  builds the data (pure Kotlin, tested), `ChartPainter` draws it on a platform `Canvas`, so the app
+  (Compose `nativeCanvas`) and the PDF share one drawing. Neutral inks, round grid values only; no
+  target bands or good/bad colours.
 - Storage Access Framework for backup files; FileProvider + share sheet for exports.
 - Backup: `DSC1` format, AES-256-GCM, PBKDF2-HMAC-SHA256 with 600,000 iterations,
   16-byte salt, 12-byte IV, JSON payload (v4: entries, settings incl. dose reminder switches and stock view, medications, dose logs;

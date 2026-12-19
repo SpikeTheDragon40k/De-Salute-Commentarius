@@ -27,8 +27,12 @@ English and Italian.
   in Settings)
 - Reminder weekly, on the days you choose (e.g. Mon, Wed, Fri) or every day, at one time for all
   days or a different time per day
+- Trends: a chart of each measurement over the last 3 months, the last year or everything (fasting
+  glucose as a line, other glucose readings as dots, systolic and diastolic together). The charts
+  only join the values you entered; nothing is marked as good or bad
 - PDF report you can show your doctor and CSV for a spreadsheet, shared through Android's share
-  sheet, optionally with the medications (a summary page in the PDF, every dose in a second CSV)
+  sheet, optionally with a page of charts and with the medications (a summary page in the PDF,
+  every dose in a second CSV)
 - Passphrase-encrypted backup and restore
 - Light, Dark and Dracula themes (or follow the system)
 
