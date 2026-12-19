@@ -75,6 +75,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -314,6 +315,10 @@ private fun ShelfView(rows: List<MedicationRow>, onEdit: (Long) -> Unit, modifie
 private fun Modifier.marble(look: CabinetLook, seed: Int): Modifier = drawBehind {
     drawRoundRect(look.frame, cornerRadius = CornerRadius(6.dp.toPx()))
     val vein = look.vein ?: return@drawBehind
+    clipRect { drawVeins(vein, seed) }
+}
+
+private fun DrawScope.drawVeins(vein: Color, seed: Int) {
     val rnd = Random(seed)
     repeat(5) {
         val path = Path()
@@ -422,10 +427,10 @@ private fun Pile(row: MedicationRow, slots: Int, dark: Boolean, roman: Boolean, 
                     // Where the name goes: the box front, the amphora's belly or the scroll's middle.
                     val area = when {
                         !roman -> Rect(left, b - h, left + w, b)
-                        standing -> Rect(left + w * 0.15f, b - h * 0.66f, left + w * 0.85f, b - h * 0.22f)
+                        standing -> Rect(left + w * 0.06f, b - h * 0.68f, left + w * 0.94f, b - h * 0.2f)
                         else -> Rect(left + w * 0.24f, b - h, left + w - h * 0.4f, b)
                     }
-                    val pad = 3.dp.toPx()
+                    val pad = (if (roman) 1 else 3).dp.toPx()
                     val lines = if (standing) 4 else 1
                     val name = fitName(
                         measurer,
@@ -460,8 +465,9 @@ private fun fitName(measurer: TextMeasurer, name: String, style: TextStyle, maxW
         }
         size -= 1f
     }
+    // A word too long even at 7 sp: one line cut with an ellipsis, never a word split in two.
     val s = style.copy(fontSize = 7.sp, lineHeight = 9.sp)
-    return measurer.measure(name, s, overflow = TextOverflow.Ellipsis, maxLines = maxLines, constraints = constraints)
+    return measurer.measure(name, s, overflow = TextOverflow.Ellipsis, softWrap = false, maxLines = 1, constraints = constraints)
 }
 
 /** The shelf board under a row of piles, with each pile's count and units written on its edge. */
